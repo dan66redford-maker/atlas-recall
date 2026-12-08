@@ -109,10 +109,10 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin
 /* map marks */
 .grat path { fill: none; stroke: #ffffff; stroke-opacity: 0.06; vector-effect: non-scaling-stroke; stroke-width: 0.6; }
 .land path { stroke: var(--sea); stroke-width: 0.7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.land path.c.in { fill: var(--sand); cursor: pointer; }
+.land path.c.in { fill: var(--kc, var(--sand)); cursor: pointer; }
 .land path.c.out { fill: var(--slate); cursor: pointer; }
 .land path.terr { fill: var(--terr); }
-.marks .mk .dot { fill: var(--sand); stroke: var(--sea); }
+.marks .mk .dot { fill: var(--kc, var(--sand)); stroke: var(--sea); }
 .marks .mk.out .dot { fill: var(--slate); }
 .marks .mk .hit { fill: transparent; cursor: pointer; }
 .marks .ring { fill: none; stroke: var(--accent); vector-effect: non-scaling-stroke; stroke-width: 2.5; pointer-events: none; }
@@ -279,9 +279,109 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin
   .g-bar i { transition: none; }
 }
 
+/* ---- continent colours: soft tints, so the bright answer colours (green / amber / red / cyan) still stand out ---- */
+:root { --c-af: #e8a87c; --c-as: #ee8fa6; --c-eu: #c3a0ea; --c-na: #ead48f; --c-sa: #9fd6a4; --c-oc: #86b6f2; }
+.k-af { --kc: var(--c-af); } .k-as { --kc: var(--c-as); } .k-eu { --kc: var(--c-eu); }
+.k-na { --kc: var(--c-na); } .k-sa { --kc: var(--c-sa); } .k-oc { --kc: var(--c-oc); }
+.k-us-ne { --kc: var(--c-eu); } .k-us-mw { --kc: var(--c-na); } .k-us-s { --kc: var(--c-af); } .k-us-w { --kc: var(--c-oc); }
+.chip .sw { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(10, 24, 36, 0.4); }
+
+/* ---- resource emblems ---- */
+.embs .emb { pointer-events: none; }
+.embs .emb .eb { fill: #f6f1e4; stroke: var(--ink); stroke-width: 1; }
+.zoomctl button.embt { display: grid; place-items: center; padding: 0; }
+.zoomctl button.embt:not(.on) svg { opacity: .35; filter: grayscale(1); }
+.zoomctl button.embt.on { border-color: var(--accent); }
+.embs-row { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.embtag { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.embtag svg { flex: none; background: #f6f1e4; border-radius: 50%; padding: 3px; box-sizing: content-box; }
+details.key summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 16px; }
+details.key .keygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 10px; }
+details.key .embtag { font-size: 13px; }
+
+/* ---- opening ---- */
+#splash { position: fixed; inset: 0; z-index: 50; background: var(--ink); transition: opacity .45s ease; cursor: pointer; }
+#splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .5s ease-in; }
+#splash .sp-t { position: absolute; left: 0; right: 0; bottom: 17%; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: clamp(30px, 9vw, 46px); letter-spacing: -0.02em; opacity: 0; transform: translateY(12px); transition: opacity .6s ease .25s, transform .6s ease .25s; }
+#splash.t .sp-t { opacity: 1; transform: none; }
+#splash.out { opacity: 0; pointer-events: none; }
+#splash.out canvas { transform: scale(1.5); }
+
+/* ---- results scene: the ship's distance is the score (to scale), the weather is how it went ---- */
+.r-hero { position: relative; border-radius: var(--r); overflow: hidden; aspect-ratio: 360 / 160; background: var(--sea); width: 100%; max-width: 620px; }
+.r-hero svg { display: block; width: 100%; height: 100%; }
+.r-hero .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r-hero.t4 { --s0: #123f63; --s1: #3d9ab3; --w1: #1f7396; --w2: #185d80; --w3: #124a69; --ra: 1.5deg; --rb: .6px; --rp: 2.6s; --wp: 7s; }
+.r-hero.t3 { --s0: #12324d; --s1: #2c6d8c; --w1: #1c6182; --w2: #16506e; --w3: #11405b; --ra: 3deg; --rb: 1px; --rp: 2.1s; --wp: 5s; }
+.r-hero.t2 { --s0: #1a2a38; --s1: #3c5566; --w1: #294d61; --w2: #203f52; --w3: #193342; --ra: 6deg; --rb: 1.8px; --rp: 1.5s; --wp: 3.2s; }
+.r-hero.t1 { --s0: #0a121b; --s1: #1e2c39; --w1: #1c3444; --w2: #162a37; --w3: #10202b; --ra: 11deg; --rb: 3px; --rp: 1.05s; --wp: 2s; }
+.r-hero .s0 { stop-color: var(--s0); } .r-hero .s1 { stop-color: var(--s1); }
+.r-hero .w1 path { fill: var(--w1); } .r-hero .w2 path { fill: var(--w2); } .r-hero .w3 path { fill: var(--w3); }
+.r-hero .wv { animation: hwave var(--wp) linear infinite; }
+.r-hero .w2 { animation-duration: calc(var(--wp) * .72); }
+.r-hero .w3 { animation-duration: calc(var(--wp) * .55); }
+@keyframes hwave { to { transform: translateX(-40px); } }
+.r-hero .rock { animation: hrock var(--rp) ease-in-out infinite alternate; }
+.r-hero .bob { animation: hrock calc(var(--rp) * 1.35) ease-in-out infinite alternate-reverse; }
+@keyframes hrock { from { transform: rotate(calc(var(--ra) * -1)) translateY(calc(var(--rb) * -1)); } to { transform: rotate(var(--ra)) translateY(var(--rb)); } }
+.r-hero .hull { fill: #7a4a2b; } .r-hero .trim { fill: #e8dcbc; } .r-hero .mast { fill: #2c1f14; }
+.r-hero .sail { fill: #f6f2e7; } .r-hero .sail.s2 { fill: #d9d1be; } .r-hero .pen { fill: var(--accent); }
+.r-hero .sand { fill: #d9cba7; } .r-hero .trunk { fill: none; stroke: #7a4a2b; stroke-width: 2.4; stroke-linecap: round; }
+.r-hero .frond { fill: #2f9b57; stroke: #2f9b57; stroke-width: .8; stroke-linejoin: round; }
+.r-hero .pole { stroke: #eef3f6; stroke-width: 1.2; } .r-hero .flag { fill: var(--warn); }
+.r-hero .sun circle { fill: #ffd45c; } .r-hero .rays path { stroke: #ffd45c; stroke-width: 2; stroke-linecap: round; }
+.r-hero .rays { animation: hspin 16s linear infinite; }
+@keyframes hspin { to { transform: rotate(360deg); } }
+.r-hero .cl ellipse { fill: #e6eef3; opacity: .92; } .r-hero.t2 .cl ellipse { fill: #8a98a3; } .r-hero.t1 .cl ellipse { fill: #45525e; }
+.r-hero .cl .dr { animation: hdrift 8s ease-in-out infinite alternate; }
+.r-hero .cl.c2 .dr { animation-duration: 11s; animation-direction: alternate-reverse; }
+@keyframes hdrift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+.r-hero .rain path { stroke: #9fc4dc; stroke-width: 1; stroke-linecap: round; opacity: .55; }
+.r-hero .rain { animation: hrain .45s linear infinite; }
+@keyframes hrain { to { transform: translate(-8px, 22px); } }
+.r-hero .bolt { fill: #fff6b0; opacity: 0; animation: hbolt 3.4s steps(1) infinite; }
+@keyframes hbolt { 0%, 100% { opacity: 0; } 46% { opacity: 1; } 49% { opacity: 0; } 52% { opacity: .9; } 56% { opacity: 0; } }
+.r-hero .tk { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; }
+.r-hero .tn { fill: rgba(255, 255, 255, 0.8); font: 600 7.5px var(--font-mono); text-anchor: middle; }
+.r-hero .bb { fill: #d03b3b; } .r-hero .bp { stroke: #eef3f6; stroke-width: 1; } .r-hero .bf { fill: #eef3f6; }
+.r-hero .bt { fill: #eef3f6; font: 600 7px var(--font-mono); text-anchor: middle; }
+.r-hero .rf { fill: #3a4652; } .r-hero .rf2 { fill: #56636f; }
+.r-hero .bub circle { fill: none; stroke: #cfe6f2; stroke-width: .8; opacity: 0; }
+.r-hero.sunk .bub circle { animation: hbub 1.9s ease-out infinite; }
+.r-hero.sunk .bub circle:nth-child(2) { animation-delay: .6s; } .r-hero.sunk .bub circle:nth-child(3) { animation-delay: 1.2s; }
+@keyframes hbub { 0% { transform: translateY(7px); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-13px); opacity: 0; } }
+/* the explorer (100 only): steps off, walks up the sand, plants the flag, cheers */
+.r-hero .col { visibility: hidden; }
+.r-hero.landed .col { visibility: visible; }
+.r-hero .ccape { fill: #1f4e5f; } .r-hero .ccoat { fill: #b5362b; } .r-hero .cface { fill: #f1c9a5; } .r-hero .chair { fill: #9aa0a8; } .r-hero .chat { fill: #20242a; }
+.r-hero .cleg { stroke: #2c1f14; stroke-width: 1.3; stroke-linecap: round; } .r-hero .cbelt { stroke: #f2b90f; stroke-width: .7; }
+.r-hero .carm { stroke: #b5362b; stroke-width: 1.2; stroke-linecap: round; } .r-hero .cbrim { stroke: #20242a; stroke-width: 1; stroke-linecap: round; }
+.r-hero .cmove { transform: translate(16px, 0); }
+.r-hero .ccloth { transform-origin: 5px -13.4px; }
+.r-hero.landed .cmove { animation: cland 2.2s linear both; }
+.r-hero.landed .cbob { animation: cstep 2.2s linear both; }
+.r-hero.landed .cflag { animation: cplant 2.2s linear both; }
+.r-hero.landed .ccloth { animation: cfurl 2.2s linear both; }
+@keyframes cland { 0% { transform: translate(0, 3px); opacity: 0; } 10% { transform: translate(0, 0); opacity: 1; } 18% { transform: translate(0, 0); } 21% { transform: translate(2.5px, -5.5px); } 24% { transform: translate(5px, -8px); } 27% { transform: translate(7.5px, -5.5px); } 30% { transform: translate(10px, 1px); } 52%, 100% { transform: translate(16px, 0); } }
+@keyframes cstep { 0%, 30% { transform: translateY(0); } 34% { transform: translateY(-1.2px); } 38% { transform: translateY(0); } 42% { transform: translateY(-1.2px); } 46% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } 54%, 76% { transform: translateY(0); } 84% { transform: translateY(-4.5px); } 91% { transform: translateY(0); } 95% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
+@keyframes cplant { 0%, 52% { transform: translateY(-4px); } 58% { transform: translateY(2px); } 64%, 100% { transform: translateY(0); } }
+@keyframes cfurl { 0%, 60% { transform: scaleX(.15); } 72% { transform: scaleX(1.12); } 78%, 100% { transform: scaleX(1); } }
+.r-hero:not(.go) * { animation-play-state: paused !important; }
+
+.pvbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 1px dashed var(--warn); border-radius: var(--r); padding: 6px 8px; font-size: 12px; color: var(--warn); }
+.pvbar b { font-family: var(--font-mono); letter-spacing: .06em; margin-right: 2px; }
+.pvbar button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  #splash, #splash canvas, #splash .sp-t { transition: none; }
+  .r-hero * { animation: none !important; }
+}
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="em-oil" viewBox="0 0 16 16"><path d="M8 1.6S3.6 7 3.6 10.1a4.4 4.4 0 0 0 8.8 0C12.4 7 8 1.6 8 1.6z" fill="#16161d"/><path d="M6 10.4c.1 1.1.8 1.9 1.8 2.1" fill="none" stroke="#a3a6bd" stroke-width="1.1" stroke-linecap="round"/></symbol><symbol id="em-gas" viewBox="0 0 16 16"><path d="M8.3 1.4c.4 2.6 3.7 4 3.7 7.7a4 4 0 0 1-8 0c0-1.9 1-3 1.8-4 .2 1 .7 1.6 1.3 1.8-.3-2 .1-3.9 1.2-5.500z" fill="#2f7fe0"/><path d="M8 8.4c.5 1 1.6 1.6 1.6 2.9a1.6 1.6 0 0 1-3.2 0c0-1.2 1.1-1.9 1.6-2.900z" fill="#d4ebff"/></symbol><symbol id="em-gold" viewBox="0 0 16 16"><path d="M4.6 5.5h6.8l2.4 6H2.2z" fill="#f2b90f" stroke="#8f6400" stroke-width=".9" stroke-linejoin="round"/><path d="M5.800 7.300h4.400" stroke="#fff4c2" stroke-width="1.1" stroke-linecap="round"/></symbol><symbol id="em-gem" viewBox="0 0 16 16"><path d="M4.6 3h6.8l3 3.6L8 14 1.6 6.600z" fill="#58c8f2" stroke="#136a99" stroke-width=".9" stroke-linejoin="round"/><path d="M1.6 6.6h12.8M6.2 3l-1 3.6L8 14l2.8-7.4-1-3.600" fill="none" stroke="#136a99" stroke-width=".7" stroke-linejoin="round"/></symbol><symbol id="em-ore" viewBox="0 0 16 16"><path d="M2.6 11.6 4.4 5.8 8 2.6l4.2 2.2 1.4 4.6-2.2 3.4H5z" fill="#b8673b" stroke="#5e2c12" stroke-width=".9" stroke-linejoin="round"/><path d="M8 2.6 7.4 7.6 4.4 5.8M7.4 7.6l4 5.2M7.4 7.6l6.2 1.8" fill="none" stroke="#5e2c12" stroke-width=".6"/><circle cx="9.9" cy="5.900" r="1" fill="#ffe2bd"/></symbol><symbol id="em-coal" viewBox="0 0 16 16"><path d="M2.6 11.6 4.4 5.8 8 2.6l4.2 2.2 1.4 4.6-2.2 3.4H5z" fill="#2a2a31" stroke="#000" stroke-width=".9" stroke-linejoin="round"/><path d="M8 2.6 7.4 7.6 4.4 5.8M7.4 7.6l4 5.2M7.4 7.6l6.2 1.8" fill="none" stroke="#6a6c78" stroke-width=".6"/><path d="M9.300 5.200l1.600.800" stroke="#b9bbc7" stroke-width="1" stroke-linecap="round"/></symbol><symbol id="em-rock" viewBox="0 0 16 16"><path d="M7 8 8.400 4l3.400-.8 2.400 3-1 6.600H9.400z" fill="#d8d2c4" stroke="#615b4e" stroke-width=".9" stroke-linejoin="round"/><path d="M1.800 12.800 3 9l3-1.600L8.600 9l.8 3.800z" fill="#b5ad9b" stroke="#615b4e" stroke-width=".9" stroke-linejoin="round"/></symbol><symbol id="em-fish" viewBox="0 0 16 16"><path d="M1.400 8c2-3.200 5.600-4.100 8.600-2.300 1 .6 1.800 1.400 2.300 2.300-.5.900-1.300 1.700-2.300 2.300C7 12.100 3.400 11.200 1.400 8z" fill="#3f8fd8"/><path d="M11.600 8l3.200-3v6z" fill="#3f8fd8"/><circle cx="4.700" cy="7.400" r=".9" fill="#fff"/></symbol><symbol id="em-wood" viewBox="0 0 16 16"><rect x="7.100" y="10.600" width="1.800" height="3.800" fill="#7a4a21"/><path d="M8 1.400l3.400 4.800H9.800l3 4.800H3.200l3-4.800H4.600z" fill="#2f9b57"/></symbol><symbol id="em-coffee" viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="4.400" ry="5.900" transform="rotate(28 8 8)" fill="#7a4a2b"/><path d="M6.400 3.400c2.400 2-.6 5.400 3.200 9.200" fill="none" stroke="#ecd4b4" stroke-width="1.1" stroke-linecap="round"/></symbol><symbol id="em-cocoa" viewBox="0 0 16 16"><g transform="rotate(-24 8 8)"><path d="M8 1.600c2.600 1.200 3.800 3.600 3.800 6.400S10.600 13.200 8 14.400C5.400 13.200 4.200 10.800 4.200 8S5.400 2.800 8 1.600z" fill="#d6772a" stroke="#7d3608" stroke-width=".9"/><path d="M8 2.400v11.200M6.200 3.800c-.7 2.800-.7 5.600 0 8.400M9.800 3.800c.7 2.800.7 5.600 0 8.400" stroke="#7d3608" stroke-width=".6" fill="none"/></g></symbol><symbol id="em-tea" viewBox="0 0 16 16"><path d="M5.400 1.600c-.8 1 .8 1.600 0 2.800M8.200 1.600c-.8 1 .8 1.600 0 2.800" fill="none" stroke="#6fb28f" stroke-width="1" stroke-linecap="round"/><path d="M2.800 6.200h8.400v3.200a4.200 4.200 0 0 1-8.400 0z" fill="#2e9464"/><path d="M11.200 7.200h1a1.700 1.700 0 0 1 0 3.400h-1.300" fill="none" stroke="#2e9464" stroke-width="1.200"/></symbol><symbol id="em-grain" viewBox="0 0 16 16"><path d="M8 14.600V7" stroke="#a87812" stroke-width="1.100" stroke-linecap="round"/><ellipse cx="8" cy="3.300" rx="1.500" ry="2.300" fill="#e3b23c"/><ellipse cx="5.700" cy="6.200" rx="1.300" ry="2.200" transform="rotate(-32 5.700 6.200)" fill="#e3b23c"/><ellipse cx="10.300" cy="6.200" rx="1.300" ry="2.200" transform="rotate(32 10.300 6.200)" fill="#e3b23c"/><ellipse cx="5.700" cy="9.800" rx="1.300" ry="2.200" transform="rotate(-32 5.700 9.800)" fill="#e3b23c"/><ellipse cx="10.300" cy="9.800" rx="1.300" ry="2.200" transform="rotate(32 10.300 9.800)" fill="#e3b23c"/></symbol><symbol id="em-fruit" viewBox="0 0 16 16"><path d="M2.800 4.400c.3 4.800 3.800 8 9.800 7.400.6-.1.900-.7.500-1.100C9.600 10.400 6.200 8.600 4.600 4.200c-.3-.8-1.800-.7-1.800.2z" fill="#f4cf2b" stroke="#9a7000" stroke-width=".8" stroke-linejoin="round"/><path d="M3.300 3.900l-.5-1.300" stroke="#6b4b12" stroke-width="1.200" stroke-linecap="round"/></symbol><symbol id="em-palm" viewBox="0 0 16 16"><path d="M8.300 14.400c-.3-3 .1-5.400.9-7.400" stroke="#8a5a2b" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M9.200 7C7.400 4.400 4.800 4.100 2.400 5.600c2.500-.3 4.800.3 6.800 1.400zm0 0c2.200-2.300 4.400-2.300 6-.4-2-.6-4-.4-6 .4zm0 0C8.100 4.300 8.900 2.600 10.900 1.600 9.900 3.300 9.500 5.100 9.200 7zm0 0c-2.200.2-4 1.400-4.800 3.600C5.700 8.900 7.300 7.800 9.200 7zm0 0c2.200.4 3.700 1.700 4.200 3.800-1-1.800-2.400-3-4.200-3.800z" fill="#2f9b57" stroke="#2f9b57" stroke-width=".7" stroke-linejoin="round"/></symbol><symbol id="em-sugar" viewBox="0 0 16 16"><rect x="2.400" y="7.200" width="6" height="6" rx=".8" fill="#fff" stroke="#5f86ad" stroke-width=".9"/><rect x="7.600" y="3" width="6" height="6" rx=".8" fill="#fff" stroke="#5f86ad" stroke-width=".9"/><path d="M4.200 9.400h2.400M9.400 5.200h2.400" stroke="#b9cde0" stroke-width=".9" stroke-linecap="round"/></symbol><symbol id="em-cotton" viewBox="0 0 16 16"><path d="M8 15v-4M8 11l-3.200-1.200M8 11l3.200-1.200" stroke="#7a4a21" stroke-width="1.200" stroke-linecap="round" fill="none"/><circle cx="5.300" cy="7.200" r="2.900" fill="#fff" stroke="#8a93a0" stroke-width=".8"/><circle cx="10.700" cy="7.200" r="2.900" fill="#fff" stroke="#8a93a0" stroke-width=".8"/><circle cx="8" cy="4.400" r="2.900" fill="#fff" stroke="#8a93a0" stroke-width=".8"/></symbol><symbol id="em-cattle" viewBox="0 0 16 16"><path d="M4.800 5.400C3.200 5.200 2.200 4 2.200 2.400M11.200 5.400c1.600-.2 2.600-1.400 2.600-3" fill="none" stroke="#6b5136" stroke-width="1.200" stroke-linecap="round"/><path d="M4.400 4.800h7.200l-.8 6.400a2.800 2.800 0 0 1-5.600 0z" fill="#a8703c"/><ellipse cx="8" cy="11.800" rx="2.700" ry="2" fill="#f3c9b0"/><circle cx="6.300" cy="7.400" r=".8" fill="#1d1410"/><circle cx="9.700" cy="7.400" r=".8" fill="#1d1410"/><circle cx="7.100" cy="11.800" r=".5" fill="#8a5a48"/><circle cx="8.900" cy="11.800" r=".5" fill="#8a5a48"/></symbol><symbol id="em-spice" viewBox="0 0 16 16"><polygon points="8.00,1.40 9.03,5.51 12.67,3.33 10.49,6.97 14.60,8.00 10.49,9.03 12.67,12.67 9.03,10.49 8.00,14.60 6.97,10.49 3.33,12.67 5.51,9.03 1.40,8.00 5.51,6.97 3.33,3.33 6.97,5.51" fill="#a2452a" stroke="#5f2110" stroke-width=".7" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.500" fill="#f0c58a"/></symbol><symbol id="em-grapes" viewBox="0 0 16 16"><path d="M8 4V2.200M8 2.800c1.200-1.400 2.800-1.400 3.800-.4-1.200.9-2.600 1-3.800.4z" fill="#2f9b57" stroke="#2f9b57" stroke-width=".9" stroke-linecap="round"/><g fill="#7a3fb0"><circle cx="5.400" cy="6" r="2"/><circle cx="8" cy="6" r="2"/><circle cx="10.600" cy="6" r="2"/><circle cx="6.700" cy="8.900" r="2"/><circle cx="9.300" cy="8.900" r="2"/><circle cx="8" cy="11.900" r="2"/></g><circle cx="7.400" cy="5.400" r=".6" fill="#c9a3ea"/></symbol><symbol id="em-olive" viewBox="0 0 16 16"><path d="M2.400 3.600c3-.8 6.400.2 9.800 2.800" fill="none" stroke="#6b5a2a" stroke-width="1" stroke-linecap="round"/><path d="M7.200 3.600c1.800-2 4-2.200 5.600-1.200-1.400 1.600-3.600 2-5.600 1.200z" fill="#6fae4a"/><ellipse cx="5.600" cy="9.400" rx="2.700" ry="3.600" transform="rotate(18 5.600 9.400)" fill="#56722a"/><ellipse cx="11" cy="10.400" rx="2.400" ry="3.200" transform="rotate(-14 11 10.400)" fill="#7d9a36"/><circle cx="4.900" cy="8.200" r=".7" fill="#c7d99a"/></symbol><symbol id="em-flower" viewBox="0 0 16 16"><path d="M8 15V9.400" stroke="#2f9b57" stroke-width="1.300" stroke-linecap="round"/><path d="M8 13c-1.800 0-2.800-1-3-2.400 1.600 0 2.600.8 3 2.400z" fill="#2f9b57"/><g fill="#e2457a"><circle cx="8" cy="3.300" r="2.200"/><circle cx="5.300" cy="5.300" r="2.200"/><circle cx="10.700" cy="5.300" r="2.200"/><circle cx="6.300" cy="8.300" r="2.200"/><circle cx="9.700" cy="8.300" r="2.200"/></g><circle cx="8" cy="6.100" r="1.700" fill="#ffd45c"/></symbol><symbol id="em-tobacco" viewBox="0 0 16 16"><path d="M13.600 2.200c.6 5.800-2.400 10.800-8.800 11.400C3.200 9 6.600 3.400 13.600 2.200z" fill="#b08a3c" stroke="#6a4d14" stroke-width=".8" stroke-linejoin="round"/><path d="M2.400 14.400C5.600 10.400 9 6.600 12.600 3.600M6.200 10.400l-.4-2.600M8.600 7.800l-.2-2.400M7 10l2.800.200M9.400 7.400l2.400.200" fill="none" stroke="#6a4d14" stroke-width=".7" stroke-linecap="round"/></symbol><symbol id="em-nut" viewBox="0 0 16 16"><path d="M3.600 7.200c0 4.200 2 7.200 4.400 7.200s4.400-3 4.400-7.200z" fill="#b9793a" stroke="#6b3d12" stroke-width=".8" stroke-linejoin="round"/><path d="M2.800 7.200c0-2.600 2.200-4.200 5.200-4.200s5.200 1.600 5.200 4.200z" fill="#7a4a21" stroke="#4a2a0c" stroke-width=".8" stroke-linejoin="round"/><path d="M8 3V1.400" stroke="#4a2a0c" stroke-width="1.200" stroke-linecap="round"/><path d="M6 9.400c.2 1.600.8 2.800 1.600 3.400" fill="none" stroke="#e7bd8b" stroke-width=".9" stroke-linecap="round"/></symbol><symbol id="em-gear" viewBox="0 0 16 16"><polygon points="12.86,6.83 14.65,7.16 14.65,8.84 12.86,9.17 12.26,10.61 13.29,12.11 12.11,13.29 10.61,12.26 9.17,12.86 8.84,14.65 7.16,14.65 6.83,12.86 5.39,12.26 3.89,13.29 2.71,12.11 3.74,10.61 3.14,9.17 1.35,8.84 1.35,7.16 3.14,6.83 3.74,5.39 2.71,3.89 3.89,2.71 5.39,3.74 6.83,3.14 7.16,1.35 8.84,1.35 9.17,3.14 10.61,3.74 12.11,2.71 13.29,3.89 12.26,5.39" fill="#5f7285" stroke="#2c3a47" stroke-width=".7" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.200" fill="#f6f1e4" stroke="#2c3a47" stroke-width=".7"/></symbol><symbol id="em-coin" viewBox="0 0 16 16"><ellipse cx="8" cy="11.400" rx="5.400" ry="2.400" fill="#c98f0a" stroke="#7a5600" stroke-width=".8"/><ellipse cx="8" cy="9" rx="5.400" ry="2.400" fill="#e3a91a" stroke="#7a5600" stroke-width=".8"/><ellipse cx="8" cy="6.400" rx="5.400" ry="2.400" fill="#f7cf45" stroke="#7a5600" stroke-width=".8"/><ellipse cx="8" cy="6.400" rx="2.800" ry="1.100" fill="none" stroke="#a87a06" stroke-width=".7"/></symbol><symbol id="em-tour" viewBox="0 0 16 16"><path d="M6 5V3.400c0-.5.400-.9.900-.9h2.200c.5 0 .9.400.9.900V5" fill="none" stroke="#2c3a47" stroke-width="1.200"/><rect x="2.400" y="5" width="11.200" height="8.400" rx="1.500" fill="#1fa6a0" stroke="#0d5c59" stroke-width=".8"/><path d="M5.400 5v8.400M10.600 5v8.400" stroke="#0d5c59" stroke-width="1"/></symbol><symbol id="em-shirt" viewBox="0 0 16 16"><path d="M5.400 2.400 1.600 4.800l1.600 2.800 1.600-.9v7h6.400v-7l1.600.9 1.600-2.800-3.800-2.400c-.4 1-1.400 1.600-2.600 1.600s-2.200-.6-2.600-1.600z" fill="#e2574c" stroke="#8a2a22" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="em-power" viewBox="0 0 16 16"><path d="M9.600 1.400 3.600 9h3.800l-1.200 5.600L12.400 7H8.600z" fill="#ffd21f" stroke="#8f6400" stroke-width=".9" stroke-linejoin="round"/></symbol><symbol id="em-pill" viewBox="0 0 16 16"><g transform="rotate(-40 8 8)"><rect x="1.800" y="5.200" width="12.400" height="5.600" rx="2.800" fill="#fff" stroke="#8a2a22" stroke-width=".9"/><path d="M8 5.200h3.400a2.800 2.800 0 0 1 0 5.600H8z" fill="#e2574c" stroke="#8a2a22" stroke-width=".9"/></g></symbol><symbol id="em-ship" viewBox="0 0 16 16"><path d="M1.400 9.600h13.200l-1.800 3.800H3.200z" fill="#274b6e" stroke="#12283d" stroke-width=".8" stroke-linejoin="round"/><rect x="3.600" y="6.200" width="2.800" height="3.400" fill="#e2574c"/><rect x="6.600" y="6.200" width="2.800" height="3.400" fill="#f2b90f"/><rect x="6.600" y="2.800" width="2.800" height="3.200" fill="#2f9b57"/><rect x="10.800" y="4.400" width="1.900" height="5.200" fill="#e9eef2" stroke="#12283d" stroke-width=".6"/></symbol></defs></svg>
+<div id="splash"><canvas id="splashC"></canvas><div class="sp-t">Atlas Recall</div></div>
 <div id="app">
   <header class="topbar">
     <div class="brand">
@@ -331,13 +431,14 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin
       </div>
       <div class="mapwrap">
         <div class="mapbox" id="gameMap"><div class="loading">Loading the map</div></div>
-        <div class="zoomctl"><button id="gZin" aria-label="Zoom in">+</button><button id="gZout" aria-label="Zoom out">&minus;</button><button id="gZfit" class="fit" aria-label="Fit the area">FIT</button></div>
+        <div class="zoomctl"><button id="gEmbT" class="embt on" aria-label="Show or hide resource emblems" title="Emblems"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#em-gem"/></svg></button><button id="gZin" aria-label="Zoom in">+</button><button id="gZout" aria-label="Zoom out">&minus;</button><button id="gZfit" class="fit" aria-label="Fit the area">FIT</button></div>
       </div>
       <div class="answer" id="answer"></div>
     </section>
 
     <!-- RESULTS -->
     <section class="screen" id="scr-results" hidden>
+      <div class="r-hero" id="rHero"></div>
       <div class="r-head">
         <div class="r-title" id="rTitle"></div>
         <div class="r-score" id="rScore"></div>
@@ -364,9 +465,10 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 16px; margin
       </div>
       <div class="mapwrap tall">
         <div class="mapbox" id="exMap"><div class="loading">Loading the map</div></div>
-        <div class="zoomctl"><button id="eZin" aria-label="Zoom in">+</button><button id="eZout" aria-label="Zoom out">&minus;</button><button id="eZfit" class="fit" aria-label="Fit the area">FIT</button></div>
+        <div class="zoomctl"><button id="eEmbT" class="embt on" aria-label="Show or hide resource emblems" title="Emblems"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#em-gem"/></svg></button><button id="eZin" aria-label="Zoom in">+</button><button id="eZout" aria-label="Zoom out">&minus;</button><button id="eZfit" class="fit" aria-label="Fit the area">FIT</button></div>
       </div>
       <div class="card info" id="exInfo"></div>
+      <details class="card key" id="embKey"><summary>Emblem key</summary><div class="keygrid" id="embKeyGrid"></div><p class="note">One or two emblems per country: what it is best known for digging up, growing or making. Checked against the top export of each country, December 2026.</p></details>
     </section>
 
     <!-- PROGRESS -->
@@ -1028,6 +1130,208 @@ WA: "Grows well over half of the country's apples."
 };
 </script>
 <script>
+/* Resource emblems. code|label ; code|label (first one is drawn on the map).
+   What each country is best known for digging up, growing or making. Checked Dec 2026 against each country's top goods export. */
+window.GEO_EMBLEMS = {"DZA":"gas|Natural gas;oil|Oil",
+"EGY":"oil|Oil & gas;cotton|Cotton",
+"LBY":"oil|Oil",
+"MAR":"rock|Phosphate & fertilizer;fish|Sardines",
+"SDN":"gold|Gold;cattle|Livestock",
+"TUN":"olive|Olive oil;shirt|Clothing",
+"BEN":"cotton|Cotton;nut|Cashews",
+"BFA":"gold|Gold;cotton|Cotton",
+"CPV":"fish|Tuna;tour|Tourism",
+"CIV":"cocoa|Cocoa;nut|Cashews",
+"GMB":"nut|Cashews & peanuts;fish|Fish",
+"GHA":"gold|Gold;cocoa|Cocoa",
+"GIN":"ore|Bauxite;gold|Gold",
+"GNB":"nut|Cashews",
+"LBR":"ore|Iron ore;wood|Rubber",
+"MLI":"gold|Gold;cotton|Cotton",
+"MRT":"ore|Iron ore;fish|Fish",
+"NER":"ore|Uranium;gold|Gold",
+"NGA":"oil|Oil;gas|Natural gas",
+"SEN":"gold|Gold;fish|Fish",
+"SLE":"ore|Iron & titanium ore;gem|Diamonds",
+"TGO":"rock|Phosphate;cotton|Cotton",
+"AGO":"oil|Oil;gem|Diamonds",
+"CMR":"oil|Oil;cocoa|Cocoa",
+"CAF":"gold|Gold;gem|Diamonds",
+"TCD":"oil|Oil;cattle|Livestock",
+"COG":"oil|Oil;wood|Timber",
+"COD":"ore|Copper & cobalt;gem|Diamonds",
+"GNQ":"oil|Oil;gas|Natural gas",
+"GAB":"oil|Oil;ore|Manganese",
+"STP":"cocoa|Cocoa",
+"BDI":"gold|Gold;coffee|Coffee",
+"COM":"spice|Cloves & vanilla",
+"DJI":"ship|Port & shipping",
+"ERI":"ore|Zinc & copper;gold|Gold",
+"ETH":"coffee|Coffee;flower|Cut flowers",
+"KEN":"tea|Tea;flower|Cut flowers",
+"MDG":"spice|Vanilla;ore|Nickel",
+"MWI":"tobacco|Tobacco;tea|Tea",
+"MUS":"fish|Tuna;sugar|Sugar",
+"MOZ":"coal|Coal;gas|Natural gas",
+"RWA":"gold|Gold;ore|Tin & coltan",
+"SYC":"fish|Tuna;tour|Tourism",
+"SOM":"cattle|Sheep, goats & camels;fish|Fish",
+"SSD":"oil|Oil",
+"TZA":"gold|Gold;gem|Tanzanite",
+"UGA":"coffee|Coffee;gold|Gold",
+"ZMB":"ore|Copper",
+"ZWE":"gold|Gold;tobacco|Tobacco",
+"BWA":"gem|Diamonds",
+"SWZ":"sugar|Sugar & drink syrup",
+"LSO":"gem|Diamonds;shirt|Clothing",
+"NAM":"gem|Diamonds;ore|Uranium",
+"ZAF":"ore|Platinum;gold|Gold",
+"ARM":"ore|Copper;gold|Gold",
+"AZE":"oil|Oil;gas|Natural gas",
+"BHR":"oil|Oil;ore|Aluminium",
+"GEO":"grapes|Wine;ore|Copper",
+"IRN":"oil|Oil;gas|Natural gas",
+"IRQ":"oil|Oil",
+"ISR":"gear|Tech;gem|Cut diamonds",
+"JOR":"rock|Potash & phosphate;shirt|Clothing",
+"KWT":"oil|Oil",
+"LBN":"gem|Jewellery & gold",
+"OMN":"oil|Oil;gas|Natural gas",
+"PSE":"rock|Building stone;olive|Olives",
+"QAT":"gas|Natural gas;oil|Oil",
+"SAU":"oil|Oil",
+"SYR":"olive|Olive oil;oil|Oil",
+"TUR":"nut|Hazelnuts;gear|Cars & textiles",
+"ARE":"oil|Oil;coin|Trade & finance",
+"YEM":"oil|Oil;fish|Fish",
+"AFG":"nut|Dried fruit & nuts;gem|Lapis lazuli",
+"BGD":"shirt|Clothing",
+"BTN":"power|Hydropower;ore|Ferro-alloys",
+"IND":"grain|Rice;spice|Spices",
+"KAZ":"oil|Oil;ore|Uranium",
+"KGZ":"gold|Gold",
+"MDV":"fish|Tuna;tour|Tourism",
+"NPL":"spice|Cardamom;power|Hydropower",
+"PAK":"shirt|Textiles & cotton;grain|Rice",
+"LKA":"tea|Tea;shirt|Clothing",
+"TJK":"gold|Gold;cotton|Cotton",
+"TKM":"gas|Natural gas;cotton|Cotton",
+"UZB":"gold|Gold;cotton|Cotton",
+"CHN":"gear|Electronics & machines;ore|Rare earths",
+"JPN":"gear|Cars & electronics",
+"MNG":"coal|Coal;ore|Copper",
+"PRK":"coal|Coal;ore|Iron & zinc ore",
+"KOR":"gear|Chips, cars & ships",
+"TWN":"gear|Computer chips",
+"BRN":"oil|Oil;gas|Natural gas",
+"KHM":"shirt|Clothing;grain|Rice",
+"IDN":"coal|Coal;palm|Palm oil",
+"LAO":"power|Hydropower;ore|Copper & gold",
+"MYS":"palm|Palm oil;gear|Electronics",
+"MMR":"gas|Natural gas;gem|Jade & rubies",
+"PHL":"palm|Coconuts;gear|Electronics",
+"SGP":"coin|Trade & finance;gear|Electronics",
+"THA":"grain|Rice & rubber;gear|Cars & electronics",
+"TLS":"oil|Oil;coffee|Coffee",
+"VNM":"coffee|Coffee & rice;gear|Phones & electronics",
+"AUT":"gear|Cars & machinery;wood|Timber",
+"BEL":"pill|Medicines & chemicals;gem|Diamond trading",
+"FRA":"grapes|Wine;gear|Aircraft & cars",
+"DEU":"gear|Cars & machines;coal|Brown coal",
+"LIE":"gear|Precision tools;coin|Banking",
+"LUX":"coin|Banking;ore|Steel",
+"MCO":"coin|Banking & casinos;tour|Tourism",
+"NLD":"flower|Flowers & bulbs;gear|Chip-making machines",
+"CHE":"coin|Banking & watches;pill|Medicines",
+"DNK":"cattle|Pork & dairy;pill|Medicines",
+"EST":"wood|Timber;gear|Electronics",
+"FIN":"wood|Timber & paper;gear|Machinery",
+"ISL":"fish|Fish;ore|Aluminium",
+"IRL":"cattle|Beef & dairy;pill|Medicines",
+"LVA":"wood|Timber",
+"LTU":"wood|Timber & furniture;grain|Wheat",
+"NOR":"oil|Oil & gas;fish|Salmon",
+"SWE":"wood|Timber & paper;gear|Cars & machines",
+"GBR":"coin|Banking;oil|North Sea oil",
+"ALB":"shirt|Clothing & shoes;ore|Chromium",
+"AND":"tour|Skiing & shopping",
+"BIH":"wood|Timber & furniture;power|Electricity",
+"HRV":"tour|Tourism;ship|Shipbuilding",
+"CYP":"tour|Tourism;cattle|Halloumi cheese",
+"GRC":"olive|Olive oil;ship|Shipping",
+"ITA":"grapes|Wine;gear|Machines & cars",
+"XKX":"ore|Lead, zinc & nickel;coal|Brown coal",
+"MLT":"tour|Tourism;gear|Electronics",
+"MNE":"tour|Tourism;ore|Aluminium",
+"MKD":"gear|Car parts;ore|Steel & nickel",
+"PRT":"wood|Cork;gear|Cars",
+"SMR":"tour|Tourism",
+"SRB":"ore|Copper;grain|Maize",
+"SVN":"pill|Medicines;wood|Timber",
+"ESP":"olive|Olive oil;gear|Cars",
+"VAT":"tour|Pilgrims & visitors",
+"BLR":"rock|Potash;cattle|Dairy",
+"BGR":"flower|Rose oil;ore|Copper",
+"CZE":"gear|Cars",
+"HUN":"gear|Cars & electronics;grain|Maize & wheat",
+"MDA":"grapes|Wine;grain|Sunflower & grain",
+"POL":"coal|Coal;gear|Car parts & machines",
+"ROU":"grain|Wheat & maize;gear|Cars",
+"RUS":"oil|Oil;gas|Natural gas",
+"SVK":"gear|Cars",
+"UKR":"grain|Wheat & sunflower;ore|Iron & steel",
+"CAN":"oil|Oil;wood|Timber",
+"USA":"oil|Oil & gas;grain|Maize & soybeans",
+"MEX":"ore|Silver;gear|Cars & electronics",
+"GTM":"coffee|Coffee;fruit|Bananas",
+"BLZ":"sugar|Sugar;fruit|Bananas & citrus",
+"HND":"coffee|Coffee;fruit|Bananas",
+"SLV":"shirt|Clothing;coffee|Coffee",
+"NIC":"gold|Gold;coffee|Coffee",
+"CRI":"fruit|Bananas & pineapples;gear|Medical devices",
+"PAN":"ship|Canal & shipping;fruit|Bananas",
+"ATG":"tour|Tourism",
+"BHS":"tour|Tourism;coin|Offshore banking",
+"BRB":"tour|Tourism;sugar|Rum & sugar",
+"CUB":"tobacco|Cigars;sugar|Sugar",
+"DMA":"tour|Tourism;fruit|Bananas",
+"DOM":"gold|Gold;tour|Tourism",
+"GRD":"spice|Nutmeg;fish|Tuna",
+"HTI":"shirt|Clothing;flower|Vetiver perfume oil",
+"JAM":"ore|Bauxite & alumina;tour|Tourism",
+"KNA":"tour|Tourism;gear|Electronics",
+"LCA":"tour|Tourism;fruit|Bananas",
+"VCT":"tour|Tourism;fruit|Bananas",
+"TTO":"gas|Natural gas;oil|Oil",
+"ARG":"grain|Soy, maize & wheat;cattle|Beef",
+"BOL":"gold|Gold;gas|Natural gas",
+"BRA":"grain|Soybeans;coffee|Coffee",
+"CHL":"ore|Copper;fish|Salmon",
+"COL":"oil|Oil;coffee|Coffee",
+"ECU":"oil|Oil;fruit|Bananas",
+"GUY":"oil|Oil;gold|Gold",
+"PRY":"grain|Soybeans;power|Hydropower",
+"PER":"ore|Copper;gold|Gold",
+"SUR":"gold|Gold;oil|Oil",
+"URY":"cattle|Beef;wood|Wood pulp",
+"VEN":"oil|Oil",
+"AUS":"ore|Iron ore;coal|Coal",
+"FJI":"sugar|Sugar;tour|Tourism",
+"KIR":"fish|Tuna;palm|Coconuts",
+"MHL":"fish|Tuna;ship|Ship registry",
+"FSM":"fish|Tuna",
+"NRU":"rock|Phosphate;fish|Tuna",
+"NZL":"cattle|Dairy, lamb & wool;wood|Timber",
+"PLW":"tour|Diving & tourism;fish|Tuna",
+"PNG":"gas|Natural gas;gold|Gold",
+"WSM":"palm|Coconuts;fish|Fish",
+"SLB":"wood|Timber;fish|Tuna",
+"TON":"fish|Fish;palm|Coconuts",
+"TUV":"fish|Tuna",
+"VUT":"palm|Coconuts & kava;tour|Tourism"};
+window.GEO_EMBLEM_KEYS = [["oil", "Oil"], ["gas", "Natural gas"], ["coal", "Coal"], ["gold", "Gold"], ["gem", "Diamonds & gems"], ["ore", "Metal ores"], ["rock", "Stone & minerals"], ["power", "Hydropower"], ["fish", "Fish"], ["wood", "Timber"], ["grain", "Grain & soy"], ["coffee", "Coffee"], ["cocoa", "Cocoa"], ["tea", "Tea"], ["sugar", "Sugar"], ["fruit", "Bananas & fruit"], ["palm", "Coconut & palm oil"], ["nut", "Nuts"], ["olive", "Olives"], ["grapes", "Wine"], ["spice", "Spices"], ["flower", "Flowers"], ["tobacco", "Tobacco"], ["cotton", "Cotton"], ["cattle", "Livestock & dairy"], ["shirt", "Clothing"], ["gear", "Factories & tech"], ["pill", "Medicines"], ["coin", "Banking & trade"], ["ship", "Shipping"], ["tour", "Tourism"]];
+</script>
+<script>
 (function () {
 'use strict';
 const DATA = window.GEO_DATA;
@@ -1066,6 +1370,10 @@ const ITEMS = { world: DATA.countries, us: DATA.states };
 const BYID = { world: new Map(DATA.countries.map(c => [c.id, c])), us: new Map(DATA.states.map(s => [s.id, s])) };
 const item = (scope, id) => BYID[scope].get(id);
 const NOUN = { world: ['country', 'countries'], us: ['state', 'states'] };
+// colour group of a place: its continent, or its US region
+const kcls = (scope, id) => { const it = item(scope, id); return it ? 'k-' + (scope === 'world' ? it.cont : it.region) : ''; };
+const EMB = {}; Object.entries(window.GEO_EMBLEMS || {}).forEach(([id, v]) => { EMB[id] = v.split(';').map(p => p.split('|')); });
+const embTag = (c, l, sz = 18) => `<span class="embtag"><svg viewBox="0 0 16 16" width="${sz}" height="${sz}" aria-hidden="true"><use href="#em-${c}"/></svg>${esc(l)}</span>`;
 
 function setItems(scope, setId) {
   const all = ITEMS[scope];
@@ -1292,6 +1600,7 @@ class MapView {
     this.gGrat = this.root.append('g').attr('class', 'grat');
     this.gLand = this.root.append('g').attr('class', 'land');
     this.gMark = this.root.append('g').attr('class', 'marks');
+    this.gEmb = this.root.append('g').attr('class', 'embs');
     this.gLab = this.root.append('g').attr('class', 'labels');
     if (!this.opts.static) {
       this.zoom = d3.zoom().scaleExtent([1, 90])
@@ -1348,7 +1657,7 @@ class MapView {
       .attr('d', d => path(d.geo) || '')
       .attr('data-id', d => d.cid)
       .attr('data-terr', d => d.cid ? null : d.name)
-      .attr('class', d => d.cid ? 'c ' + (inSet.has(d.cid) ? 'in' : 'out') : 'terr');
+      .attr('class', d => d.cid ? 'c ' + (inSet.has(d.cid) ? 'in' : 'out') + ' ' + kcls(c.scope, d.cid) : 'terr');
     // per-item screen info
     this.info = new Map(); const marks = [];
     ITEMS[c.scope].forEach(it => {
@@ -1366,7 +1675,7 @@ class MapView {
     });
     const mk = this.gMark.selectAll('g.mk').data(marks, d => d).join(enter => { const g = enter.append('g').attr('class', 'mk'); g.append('circle').attr('class', 'hit'); g.append('circle').attr('class', 'dot'); return g; });
     mk.attr('data-id', d => d).attr('transform', d => `translate(${this.info.get(d).pos.map(v => v.toFixed(1)).join(',')})`)
-      .attr('class', d => 'mk ' + (inSet.has(d) ? 'in' : 'out'));
+      .attr('class', d => 'mk ' + (inSet.has(d) ? 'in' : 'out') + ' ' + kcls(c.scope, d));
     this.gMark.selectAll('circle.ring').remove();
     // zoom limits
     if (this.zoom) {
@@ -1375,6 +1684,7 @@ class MapView {
       this.svg.call(this.zoom.transform, d3.zoomIdentity);
     }
     this.k = 1; this.t = d3.zoomIdentity;
+    this._drawEmblems();
     this._drawLabels();
     this._paintAll();
     if (this.ringId) this.ring(this.ringId);
@@ -1413,16 +1723,52 @@ class MapView {
       if (ok) placed.push(box);
       o.n.style.display = ok ? '' : 'none';
     });
+    this._layoutEmblems();
   }
   _applyK() {
     if (!this.gMark) return;
     const k = this.k || 1;
+    if (this.gEmb && this.info) { const info = this.info; this.gEmb.selectAll('g.emb').attr('transform', function (d) { const inf = info.get(d); if (!inf) return this.getAttribute('transform'); const p = inf.pos, o = this.__off || [0, 0]; return `translate(${p[0] + o[0] / k},${p[1] + o[1] / k}) scale(${1 / k})`; }); }
     this.gMark.selectAll('circle.dot').attr('r', 4.5 / k).attr('stroke-width', 1.4 / k);
     this.gMark.selectAll('circle.hit').attr('r', 11 / k);
     this.gMark.selectAll('circle.ring').attr('r', d => d.r / k);
     const fs = (this.cfg && this.cfg.scope === 'us' ? 10 : 10.5) / k;
     this.gLab.selectAll('text').attr('font-size', fs).attr('stroke-width', 2.6 / k)
       .attr('y', (d, i, n) => { const y = +n[i].getAttribute('data-y'); return this.info.get(d).marker ? y - 8 / k : y + 3.5 / k; });
+  }
+  // resource emblems: one small badge per country in play; big countries first, more appear as you zoom in
+  setEmblems(on) { this.embOn = on; this._drawEmblems(); }
+  _drawEmblems() {
+    if (!this.gEmb) return;
+    const c = this.cfg; const on = this.opts.emblems && this.embOn !== false && c && c.scope === 'world' && this.info && this.inSet;
+    const data = on ? [...this.inSet].filter(id => this.info.has(id) && EMB[id]) : [];
+    this.gEmb.selectAll('g.emb').data(data, d => d).join(enter => {
+      const g = enter.append('g').attr('class', 'emb'); g.append('circle').attr('class', 'eb').attr('r', 7.5);
+      g.append('use').attr('x', -5.5).attr('y', -5.5).attr('width', 11).attr('height', 11).attr('href', d => '#em-' + EMB[d][0][0]);
+      return g;
+    });
+    this._layoutEmblems();
+  }
+  _layoutEmblems() {
+    if (!this.gEmb || !this.info || !this.size[0]) return;
+    const t = this.t || d3.zoomIdentity, k = t.k, [W, H] = this.size;
+    const named = new Set(); if (this.gLab) this.gLab.selectAll('text').each(function (d) { if (this.style.display !== 'none') named.add(d); });
+    const nodes = this.gEmb.selectAll('g.emb').nodes().map(n => ({ n, id: n.__data__, inf: this.info.get(n.__data__) })).filter(o => o.inf).sort((a, b) => b.inf.size - a.inf.size);
+    const placed = [];
+    nodes.forEach(o => {
+      const s = o.inf.size * k; let ox = 0, oy = 0, ok;
+      if (o.inf.marker) { ok = k >= 2.5; ox = 10; oy = named.has(o.id) ? 9 : -9; }
+      else if (named.has(o.id)) { ok = s >= 46; oy = -13; }
+      else ok = s >= 26;
+      const [px, py] = t.apply(o.inf.pos); const x = px + ox, y = py + oy;
+      const box = [x - 8.5, y - 8.5, x + 8.5, y + 8.5];
+      if (ok) ok = box[0] > 0 && box[2] < W && box[1] > 0 && box[3] < H;
+      if (ok) ok = !placed.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+      if (ok) placed.push(box);
+      o.n.style.display = ok ? '' : 'none';
+      o.n.__off = [ox, oy];
+      o.n.setAttribute('transform', `translate(${o.inf.pos[0] + ox / k},${o.inf.pos[1] + oy / k}) scale(${1 / k})`);
+    });
   }
   setState(id, s) { if (s) this.state.set(id, s); else this.state.delete(id); this._paint(id); }
   clearStates() { this.state.clear(); this._paintAll(); }
@@ -1584,12 +1930,12 @@ function dialog(title, text, yes, no = 'Cancel') {
 }
 function renderPicker(el, scope, setId, mode, onPick) {
   const top = parentOf(scope, setId);
-  const chip = (o, on) => {
+  const chip = (o, on, sw) => {
     const n = setItems(scope, o.id).length; const best = Store.best(scope, mode, o.id);
-    return `<button class="chip${on ? ' on' : ''}" data-set="${o.id}" title="${n} ${NOUN[scope][1]}${best != null ? ', best ' + best + '%' : ''}">${esc(o.label)} <small>${n}</small>${best != null ? `<em class="best">${best}%</em>` : ''}</button>`;
+    return `<button class="chip${on ? ' on' : ''}" data-set="${o.id}" title="${n} ${NOUN[scope][1]}${best != null ? ', best ' + best + '%' : ''}">${sw && o.id !== scope ? `<i class="sw k-${o.id}" style="background:var(--kc)"></i>` : ''}${esc(o.label)} <small>${n}</small>${best != null ? `<em class="best">${best}%</em>` : ''}</button>`;
   };
   const subs = subLevels(scope, top);
-  el.innerHTML = `<div class="chips">${topLevels(scope).map(o => chip(o, o.id === top)).join('')}</div>` +
+  el.innerHTML = `<div class="chips">${topLevels(scope).map(o => chip(o, o.id === top, true)).join('')}</div>` +
     (subs.length ? `<div class="chips sub">${subs.map(o => chip(o, o.id === setId)).join('')}</div>` : '');
   $$('.chip', el).forEach(b => b.onclick = () => onPick(b.dataset.set));
   // keep the selected chip of each row in view, scrolling only the row sideways
@@ -1646,13 +1992,13 @@ function renderPlay() {
 
 /* ---------- GAME ---------- */
 let R = null; // current round
-const gameMap = new MapView($('#gameMap'), { onTap: id => onMapTap(id), onTerr: n => onTerrTap(n), onDraw: () => afterGameDraw() });
+const gameMap = new MapView($('#gameMap'), { emblems: true, onTap: id => onMapTap(id), onTerr: n => onTerrTap(n), onDraw: () => afterGameDraw() });
 $('#gZin').onclick = () => gameMap.zoomBy(1.8); $('#gZout').onclick = () => gameMap.zoomBy(1 / 1.8); $('#gZfit').onclick = () => gameMap.fit();
 
 function startRound(cfg) {
   const viewSet = cfg.kind === 'normal' ? cfg.setId : viewSetFor(cfg.scope, cfg.ids);
   R = Object.assign({}, cfg, { viewSet, i: 0, results: [], t0: Date.now(), cur: null, tries: 0, hint: false, waiting: false, done: false });
-  showScreen('game'); $('#pFact').innerHTML = '';
+  showScreen('game'); $('#pFact').innerHTML = ''; $('#gEmbT').hidden = cfg.scope !== 'world';
   gameMap.clearStates(); gameMap.clearRing(); gameMap.setNames([]);
   const inSet = cfg.kind === 'normal' ? null : new Set(setItems(cfg.scope, viewSet).map(i => i.id));
   gameMap.show(cfg.scope, viewSet, { inSet }).then(() => { if (R && !R.cur) nextQ(); });
@@ -1905,7 +2251,10 @@ function showResults() {
   showScreen('results');
   const { a, prev } = R.summary; const scope = R.scope;
   $('#rTitle').textContent = `${MODES[R.mode].label} · ${setLabel(scope, R.setId)}`;
-  $('#rScore').textContent = a.sc + '%';
+  $('#scr-results').scrollTop = 0;
+  const bestPrev = prev.length ? Math.max(...prev.map(p => p.sc)) : null;
+  const hero = $('#rHero'); hero.className = 'r-hero t' + tierOf(a.sc); hero.dataset.run = String(Date.now()); hero.innerHTML = heroScene(a.sc, bestPrev);
+  playHero(a.sc, bestPrev != null && a.sc > bestPrev);
   $('#rSub').textContent = `${a.ft} of ${a.n} right first try · ${fmtTime(a.d)}` + (a.hn ? ` · ${a.hn} hint${a.hn > 1 ? 's' : ''}` : '');
   const chips = [];
   if (prev.length) {
@@ -1988,7 +2337,7 @@ function lineChart(el, pts, opt) {
 const EX = { labels: false, sel: null };
 Object.defineProperty(EX, 'scope', { get: () => Prefs.p.scope, set: v => { Prefs.p.scope = v; Prefs.save(); } });
 Object.defineProperty(EX, 'set', { get: () => Prefs.p.set });
-const exMap = new MapView($('#exMap'), { onTap: id => exSelect(id), onTerr: n => { exMap.setState(EX.sel, null); EX.sel = null; $('#exInfo').innerHTML = `<div class="i-name">${esc(n)}</div><div class="i-row">${esc(DATA.TERRITORIES[n.toLowerCase()] || 'Not a country in this game')}</div>`; } });
+const exMap = new MapView($('#exMap'), { emblems: true, onTap: id => exSelect(id), onTerr: n => { exMap.setState(EX.sel, null); EX.sel = null; $('#exInfo').innerHTML = `<div class="i-name">${esc(n)}</div><div class="i-row">${esc(DATA.TERRITORIES[n.toLowerCase()] || 'Not a country in this game')}</div>`; } });
 $('#eZin').onclick = () => exMap.zoomBy(1.8); $('#eZout').onclick = () => exMap.zoomBy(1 / 1.8); $('#eZfit').onclick = () => exMap.fit();
 function renderExplore() {
   const scope = EX.scope, setId = EX.set[scope];
@@ -1998,6 +2347,7 @@ function renderExplore() {
   $('#exLabels').checked = EX.labels;
   $('#exLabels').onchange = () => { EX.labels = $('#exLabels').checked; exMap.setLabels(EX.labels); };
   $('#exQuiz').onclick = () => showScreen('play');
+  $('#eEmbT').hidden = scope !== 'world'; $('#embKey').hidden = scope !== 'world';
   exMap.clearStates();
   exMap.show(scope, setId, { labels: EX.labels });
   if (EX.sel && item(scope, EX.sel)) exSelect(EX.sel); else exEmpty();
@@ -2019,6 +2369,7 @@ function exSelect(id) {
     $('#exInfo').innerHTML = `<div class="i-name">${esc(it.name)}</div>
       <div class="i-row"><span class="il">Capital</span><b>${esc(it.capital)}</b></div>
       <div class="i-row"><span class="il">Region</span><span>${esc(where)}</span></div>
+      ${scope === 'world' && EMB[id] ? `<div class="i-row"><span class="il">Known for</span><div class="embs-row">${EMB[id].map(e => embTag(e[0], e[1])).join('')}</div></div>` : ''}
       <div class="i-row"><span class="il">${nb.length ? 'Borders' : 'Closest'}</span><div class="nbrs">${(nb.length ? nb : near).map(n => `<button data-id="${n}">${esc(item(scope, n).name)}</button>`).join('') || '<span>None</span>'}</div></div>
       ${it.note ? `<div class="i-note">${esc(it.note)}</div>` : ''}
       ${factOf(scope, id) ? `<div class="i-fact"><b>Did you know?</b> ${esc(factOf(scope, id))}</div>` : ''}
@@ -2094,14 +2445,176 @@ $('#prReset').onclick = async () => {
   if (yes) { Store.reset(); renderProgress(); }
 };
 
+
+/* ---------- results scene ----------
+   The ship sails from 0 to the island at 100; where it stops is the score, drawn to scale.
+   The buoy marks your best earlier round in this area. The weather is the tier: storm (<45), choppy (45-69), fair (70-89), clear (90+). */
+const HERO = { x0: 34, x1: 300, y: 112 };
+const heroX = v => HERO.x0 + (HERO.x1 - HERO.x0) * v / 100;
+function tierOf(sc) { return sc >= 90 ? 4 : sc >= 70 ? 3 : sc >= 45 ? 2 : 1; }
+function wavePath(amp, y, phase) { let d = `M${-120 + phase} ${y}`; for (let x = -120 + phase; x < 520; x += 40) d += `q10 ${-amp} 20 0t20 0`; return d + 'V170H-120z'; }
+function heroScene(sc, best) {
+  const T = tierOf(sc), amp = [0, 8.5, 5.5, 3.2, 2][T], y = HERO.y;
+  const cloud = (x, yy, s, c) => `<g class="cl ${c}" transform="translate(${x},${yy}) scale(${s})"><g class="dr"><ellipse rx="22" ry="9"/><ellipse cx="-12" cy="-6" rx="11" ry="8"/><ellipse cx="6" cy="-9" rx="14" ry="10"/></g></g>`;
+  const clouds = T === 4 ? '' : T === 3 ? cloud(72, 36, 1, 'c1') + cloud(205, 26, .8, 'c2')
+    : cloud(48, 32, 1.25, 'c1') + cloud(160, 24, 1.5, 'c2') + cloud(272, 34, 1.2, 'c1') + (T === 1 ? cloud(108, 44, 1.4, 'c2') + cloud(332, 22, 1.3, 'c2') : '');
+  const rain = T === 1 ? `<g class="rain">${Array.from({ length: 28 }, (_, i) => `<path d="M${6 + i * 13 + (i % 3) * 3} ${40 + (i * 37 % 56)}l-4 11"/>`).join('')}</g>` : '';
+  const bolt = T === 1 ? '<path class="bolt" d="M170 40l-12 22h9l-7 20 19-27h-10l8-15z"/>' : '';
+  const sun = T >= 3 ? `<g class="sun" transform="translate(${T === 4 ? 250 : 292},34)">${T === 4 ? '<g class="rays">' + Array.from({ length: 8 }, (_, i) => `<path d="M0 -20v-7" transform="rotate(${i * 45})"/>`).join('') + '</g>' : ''}<circle r="${T === 4 ? 14 : 12}"/></g>` : '';
+  const ticks = [0, 25, 50, 75, 100].map(v => `<path class="tk" d="M${heroX(v)} 145v${v % 50 ? 4 : 6}"/>` + (v % 50 === 0 ? `<text class="tn" x="${heroX(v)}" y="158">${v}</text>` : '')).join('');
+  const buoy = best != null ? `<g transform="translate(${heroX(best).toFixed(1)},${y})"><g class="bob"><path class="bb" d="M-4.5 3h9l-2-9h-5z"/><path class="bp" d="M0 -6v-10"/><path class="bf" d="M0 -16l8 2.500-8 2.500z"/></g></g>` : '';
+  // a perfect round: a little old-time explorer steps off the ship and plants the flag
+  const explorer = sc === 100 ? `<g class="col" transform="translate(306,106)"><g class="cmove"><g class="cbob"><path class="ccape" d="M-2.2 -8.600L-4.600 -1.800L-.4 -2.600z"/><path class="cleg" d="M-1 -3.600v3.600M1.100 -3.600v3.600"/><path class="ccoat" d="M-2.200 -8.700h4.400l.7 5.600h-5.800z"/><path class="cbelt" d="M-2.700 -5.300h5.400"/><path class="carm" d="M1.800 -7.600L5 -6.400"/><circle class="cface" cy="-10.700" r="2.100"/><path class="chair" d="M-2.100 -11c-.7 1.600-.5 2.800.1 3.400l1-.9z"/><path class="chat" d="M-3.300 -11.700c.9-2.800 5.700-2.800 6.600 0l-.7 .9h-5.200z"/><path class="cbrim" d="M-3.800 -11.300h7.600"/></g><g class="cflag"><path class="pole" d="M5 0v-16"/><path class="flag ccloth" d="M5 -16l8.500 2.600-8.500 2.600z"/></g></g></g>` : '';
+  // under 70 the trip ends badly: a rock waits just ahead of where a choppy round stops; a storm round goes under
+  const sx = heroX(sc);
+  const reef = T === 2 ? `<g class="reef" transform="translate(${(sx + 12).toFixed(1)},${y})"><path class="rf" d="M0 8l3 -13 4 4 4 -10 5 8 3 -3 4 14z"/><path class="rf2" d="M11 -11l-4 10 4 5 2 -8z"/></g>` : '';
+  const bubbles = T === 1 ? `<g class="bub" transform="translate(${sx.toFixed(1)},${y})"><circle cx="-7" cy="2" r="1.6"/><circle cx="2" cy="4" r="1.2"/><circle cx="8" cy="1" r="1.9"/></g>` : '';
+  const bestLab = best != null ? `<path class="bf" d="M${heroX(best).toFixed(1)} 143l-3 -5h6z"/><text class="bt" x="${heroX(best).toFixed(1)}" y="135">best</text>` : '';
+  return `<svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your ship sailed ${sc} percent of the way to the island${best != null ? ', best before was ' + best : ''}">
+<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs>
+<rect width="360" height="160" fill="url(#hsky)"/>${sun}${clouds}${bolt}${rain}
+<g class="isle"><path class="sand" d="M296 120c8-10 20-15 34-15s24 5 30 10v8h-64z"/><g transform="translate(8,0)"><path class="trunk" d="M337 106c-1-8 0-15 3-21"/><path class="frond" d="M340 85c-5-5-11-5-15-1 5-1 10 0 15 1zm0 0c5-5 11-4 14 0-5-1-9-1-14 0zm0 0c-1-6 2-10 6-11-3 3-5 7-6 11zm0 0c-5 1-8 4-9 9 2-4 5-7 9-9zm0 0c5 1 8 4 9 9-2-4-5-7-9-9z"/></g>${sc === 100 ? '' : '<path class="pole" d="M300 116v-27"/><path class="flag" d="M300 89l11 3.500-11 3.500z"/>'}</g>
+<g class="wv w1"><path d="${wavePath(amp * .7, y - 3, 0)}"/></g>${buoy}${reef}
+<g id="hShip" transform="translate(${HERO.x0},${y})"><g class="rock"><path class="hull" d="M-17 -6h34l-5.500 10h-23z"/><path class="trim" d="M-17 -6h34l-1.200 2.200h-31.600z"/><rect class="mast" x="-.8" y="-35" width="1.600" height="29"/><path class="sail" d="M2.200 -33q15 11 0 25z"/><path class="sail s2" d="M-2 -30q-12 10 0 22z"/><path class="pen" d="M.8 -35l8 2.400-8 2.400z"/></g></g>${explorer}
+<g class="wv w2"><path d="${wavePath(amp, y + 3, 14)}"/></g><g class="wv w3"><path d="${wavePath(amp * .8, y + 12, 27)}"/></g>${bubbles}
+<g>${ticks}${bestLab}</g></svg><canvas class="confetti" id="hConf"></canvas>`;
+}
+function playHero(sc, newBest) {
+  const hero = $('#rHero'), ship = $('#hShip'), num = $('#rScore'), run = hero.dataset.run, T = tierOf(sc);
+  const set = v => { ship.setAttribute('transform', `translate(${heroX(v).toFixed(1)},${HERO.y})`); num.textContent = Math.round(v) + '%'; };
+  if (REDUCED || !window.IntersectionObserver) { set(sc); hero.classList.add('landed'); shipFate(hero, T, sc, run, true); return; }
+  set(0);
+  const go = () => {
+    hero.classList.add('go');
+    const t0 = performance.now(), dur = 900 + sc * 9;
+    const step = now => {
+      if (!hero.isConnected || hero.dataset.run !== run) return;
+      const p = clamp((now - t0) / dur, 0, 1), e = T === 2 ? Math.pow(p, 1.25) : 1 - Math.pow(1 - p, 3); set(sc * e);
+      if (p < 1) requestAnimationFrame(step); else {
+        set(sc); hero.classList.add('landed'); shipFate(hero, T, sc, run);
+        if (sc === 100) setTimeout(() => { if (hero.isConnected && hero.dataset.run === run) confetti($('#hConf'), 327 / 360); }, 1350);
+        else if (newBest || sc >= 90) confetti($('#hConf'), heroX(sc) / 360);
+      }
+    };
+    requestAnimationFrame(step);
+  };
+  // motion starts only once the whole scene is on screen
+  const io = new IntersectionObserver(es => { if (es.some(e => e.intersectionRatio >= 0.98)) { io.disconnect(); go(); } }, { threshold: [0.98] });
+  io.observe(hero);
+}
+// how the trip ends under 70. Storm (under 45): the ship goes down, and the mast top stays above water to mark how far you got.
+// Choppy (45-69): it runs onto the rock and sticks there. The ship never moves sideways, so its place still shows the score.
+const FATE = { 1: 'translate(0px, 25px) rotate(-13deg)', 2: 'translate(2px, -2px) rotate(-14deg)' };
+function shipFate(hero, T, sc, run, instant) {
+  const rock = hero.querySelector('#hShip .rock'), end = FATE[T]; if (!rock || !end) return;
+  const done = () => { rock.style.transform = end; if (T === 1) hero.classList.add('sunk'); };
+  const cur = getComputedStyle(rock).transform; rock.style.animation = 'none';
+  if (instant || !rock.animate) { done(); return; }
+  const from = cur && cur !== 'none' ? cur : 'translate(0px, 0px) rotate(0deg)';
+  const frames = T === 1
+    ? [{ transform: from }, { transform: 'translate(0px, 2px) rotate(-24deg)', offset: .3 }, { transform: end }]
+    : [{ transform: from }, { transform: 'translate(4px, -4px) rotate(-19deg)', offset: .14 }, { transform: 'translate(1px, -1px) rotate(-10deg)', offset: .4 }, { transform: 'translate(2.5px, -2.5px) rotate(-16deg)', offset: .7 }, { transform: end }];
+  if (T === 2) confetti($('#hConf'), (heroX(sc) + 18) / 360, { cols: ['#7a4a2b', '#b9793a', '#e8dcbc', '#cfe6f2', '#ffffff'], n: 34, v: .55, fy: .66 });
+  const a = rock.animate(frames, { duration: T === 1 ? 2600 : 900, easing: T === 1 ? 'ease-in' : 'ease-out', fill: 'forwards' });
+  a.onfinish = () => { if (hero.dataset.run === run) done(); };
+}
+function confetti(cv, fx, o = {}) {
+  if (!cv || REDUCED) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const cols = o.cols || ['#e8a87c', '#ee8fa6', '#c3a0ea', '#ead48f', '#9fd6a4', '#86b6f2', '#4cc9f0', '#fab219'];
+  const ps = Array.from({ length: o.n || 90 }, (_, i) => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = (2 + Math.random() * 4.4) * (o.v || 1); return { x: W * fx, y: H * (o.fy || .6), vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, r: 2 + Math.random() * 2.6, c: cols[i % cols.length], s: Math.random() * 6, w: .2 + Math.random() * .3 }; });
+  const t0 = performance.now();
+  const step = now => {
+    const t = now - t0; ctx.clearRect(0, 0, W, H); if (t > 2300 || !cv.isConnected) return;
+    ctx.globalAlpha = clamp(1 - (t - 1500) / 800, 0, 1);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .12; p.vx *= .99; p.s += p.w; ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.s); ctx.fillRect(-p.r, -p.r * .5, p.r * 2, p.r * Math.abs(Math.cos(p.s)) + .6); ctx.restore(); });
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- opening: the globe turns once and each continent lights up in its colour ---------- */
+const KHEX = { af: '#e8a87c', as: '#ee8fa6', eu: '#c3a0ea', na: '#ead48f', sa: '#9fd6a4', oc: '#86b6f2' };
+const LIGHT_AT = { oc: 0, na: 320, sa: 560, eu: 950, af: 1100, as: 1250 };
+let LITE = null;
+// a light copy of the coastlines (main outlines only, fewer points) so the globe can redraw every frame
+function liteGeo(G) {
+  if (LITE) return LITE;
+  const groups = { x: [] }; Object.keys(KHEX).forEach(k => { groups[k] = []; });
+  G.shapes.forEach(s => {
+    const key = s.cid ? item('world', s.cid).cont : 'x';
+    polygonsOf(s.geo).forEach(p => {
+      const r = p[0]; if (!r || r.length < 24) return;
+      const st = r.length > 600 ? 9 : r.length > 200 ? 6 : r.length > 60 ? 3 : 2;
+      const o = r.filter((_, i) => i % st === 0); if (o.length < 4) return;
+      o.push(o[0]); groups[key].push([o]);
+    });
+  });
+  LITE = Object.entries(groups).map(([k, polys]) => ({ k, geo: { type: 'MultiPolygon', coordinates: polys } }));
+  return LITE;
+}
+function runSplash(force) {
+  const el = $('#splash'); if (!el) return;
+  if (REDUCED && !force) { el.hidden = true; return; }
+  el.hidden = false; el.classList.remove('out', 't');
+  const cv = $('#splashC'), ctx = cv.getContext('2d'); let W = 0, H = 0, raf = 0, done = false;
+  const fit = () => { W = el.clientWidth; H = el.clientHeight; const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  fit();
+  const finish = () => { if (done) return; done = true; clearTimeout(guard); el.classList.add('out'); setTimeout(() => { cancelAnimationFrame(raf); el.hidden = true; }, 500); };
+  const guard = setTimeout(finish, 6000);
+  el.onclick = finish;
+  loadScope('world').then(G => {
+    const groups = liteGeo(G), grat = d3.geoGraticule10(), sphere = { type: 'Sphere' };
+    const start = () => {
+      fit(); el.classList.add('t');
+      const t0 = performance.now(), SPIN = 1700, HOLD = 2150;
+      const frame = now => {
+        if (el.hidden) return;
+        const t = now - t0, e = d3.easeCubicInOut(clamp(t / SPIN, 0, 1));
+        const r = Math.min(W * 0.36, H * 0.27) * (0.86 + 0.14 * d3.easeCubicOut(clamp(t / 600, 0, 1)));
+        const proj = d3.geoOrthographic().translate([W / 2, H * 0.42]).scale(r).clipAngle(90).rotate([165 - 180 * e, -14]);
+        const path = d3.geoPath(proj, ctx);
+        ctx.clearRect(0, 0, W, H); ctx.globalAlpha = clamp(t / 300, 0, 1);
+        const cx = W / 2, cy = H * 0.42, glow = ctx.createRadialGradient(cx, cy, r * 0.96, cx, cy, r * 1.22); glow.addColorStop(0, 'rgba(76, 201, 240, 0.38)'); glow.addColorStop(1, 'rgba(76, 201, 240, 0)');
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.22, 0, 2 * Math.PI); ctx.fillStyle = glow; ctx.fill();
+        ctx.beginPath(); path(sphere); ctx.fillStyle = '#0f2638'; ctx.fill();
+        ctx.beginPath(); path(grat); ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)'; ctx.lineWidth = 1; ctx.stroke();
+        groups.forEach(g => {
+          const lit = g.k in KHEX ? d3.easeCubicOut(clamp((t - LIGHT_AT[g.k]) / 380, 0, 1)) : 0;
+          ctx.beginPath(); path(g.geo); ctx.fillStyle = g.k in KHEX ? d3.interpolateRgb('#3d5569', KHEX[g.k])(lit) : '#2b4152'; ctx.fill();
+        });
+        ctx.beginPath(); path(sphere); ctx.strokeStyle = 'rgba(76, 201, 240, 0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (t > HOLD) finish();
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    // motion starts only when the page is actually in view
+    if (document.visibilityState !== 'hidden') start();
+    else document.addEventListener('visibilitychange', function f() { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', f); start(); } });
+  }).catch(finish);
+}
+function embInit() {
+  const on = Prefs.p.emb !== false;
+  [['#gEmbT', gameMap], ['#eEmbT', exMap]].forEach(([s, m]) => {
+    const b = $(s); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); m.setEmblems(on);
+    b.onclick = () => { Prefs.p.emb = !on; Prefs.save(); embInit(); };
+  });
+  $('#embKeyGrid').innerHTML = (window.GEO_EMBLEM_KEYS || []).map(k => embTag(k[0], k[1], 16)).join('');
+}
+
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
 Store.init();
 Store.on(() => { if (current === 'play') renderPlay(); if (current === 'progress') renderProgress(); });
 Store.emitStatus();
+embInit();
 showScreen('play');
 loadScope('world').catch(() => { });
+runSplash();
 window.__atlas = { Store, GEO, startRound, matches, norm };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
