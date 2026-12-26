@@ -1,14 +1,25 @@
 // Atlas Recall offline cache. Bump VERSION whenever index.html changes so phones pick up the update.
-const VERSION = 'atlas-v6';
+// Bump FILMS only when a file in films/ is replaced (the films are big; a page update should not make phones fetch them again).
+const VERSION = 'atlas-v7', FILMS = 'atlas-films-v1';
+// Kept from the start: the page, the icons, and the three films every player meets (the opening, the harbour, the grounding).
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const FIRST_FILMS = ['./films/sail.json', './films/land.json', './films/reef.json'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // the films are fetched alongside, not as a condition: a slow line must not stop the game installing
+  caches.open(FILMS).then(c => Promise.all(FIRST_FILMS.map(u => c.match(u).then(hit => hit || c.add(u).catch(() => { }))))).catch(() => { });
+});
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== FILMS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Network first for the page (so updates arrive when online), cache first for everything else.
+// A creature film (one per creature and boat, 2 to 3 MB) is kept the first time it is played, so it works offline from then on.
 self.addEventListener('fetch', e => {
-  const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(VERSION).then(x => x.put('./index.html', c)); return res; }).catch(() => caches.match('./index.html')));
     return;
   }
-  e.respondWith(caches.match(r).then(hit => hit || fetch(r)));
+  e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+    if (res.ok && u.pathname.includes('/films/')) { const c = res.clone(); caches.open(FILMS).then(x => x.put(r, c)); }
+    return res;
+  })));
 });
