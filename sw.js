@@ -1,9 +1,9 @@
 // Atlas Recall offline cache. Bump VERSION whenever index.html changes so phones pick up the update.
 // Bump FILMS only when a file in films/ is replaced (the films are big; a page update should not make phones fetch them again).
-const VERSION = 'atlas-v7', FILMS = 'atlas-films-v1';
+const VERSION = 'atlas-v8', FILMS = 'atlas-films-v1';
 // Kept from the start: the page, the icons, and the three films every player meets (the opening, the harbour, the grounding).
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
-const FIRST_FILMS = ['./films/sail.json', './films/land.json', './films/reef.json'];
+const FIRST_FILMS = ['./films/sail.json', './films/land.json', './films/reef.json', './flags.json', './music/shanty.mp3'];      // plus the flags and the song: also big, also rarely replaced
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
   // the films are fetched alongside, not as a condition: a slow line must not stop the game installing
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
-    if (res.ok && u.pathname.includes('/films/')) { const c = res.clone(); caches.open(FILMS).then(x => x.put(r, c)); }
+    if (res.ok && res.status === 200 && /\/films\/|flags\.json$|\/music\//.test(u.pathname)) { const c = res.clone(); caches.open(FILMS).then(x => x.put(r, c)); }
     return res;
   })));
 });
