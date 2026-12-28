@@ -817,6 +817,7 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
 #duFoot { flex: none; display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #duFoot:empty { display: none; } #duFoot .btn { min-height: 50px; } #duFoot details { font-size: 13px; color: var(--muted); } #duFoot summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 #scr-duel.end #duFoot { grid-template-columns: 1fr 1fr; } #scr-duel.end #duFriend, #scr-duel.end #duNew:first-child { grid-column: 1 / 3; }
 @media (max-width: 350px) { .du-p { padding: 6px; column-gap: 6px; } .du-p b { font-size: 12px; } }
+#duFlat { display: none; } #duGlobe.flat .globebox { display: none; } #duGlobe.flat #duFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -850,7 +851,7 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
       <div id="duTag"></div>
       <div id="duRow" aria-hidden="true"></div>
       <div class="du-ask"><div id="duMain" aria-live="polite"></div><div id="duBar"><i></i></div><div id="duFb" class="p-fb" aria-live="polite"></div></div>
-      <div id="duGlobe"></div>
+      <div id="duGlobe"><div class="mapbox" id="duFlat"></div></div>
       <div id="duFoot"></div>
     </section>
 
@@ -4690,7 +4691,7 @@ const Duel = {
     this.reset(); if (current !== 'duel') showScreen('duel'); $('#duGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); HomeGlobe.aim('world', 'world');
     this.want = code || null; this.paint(); this.join(); Flags.load().catch(() => { }).then(() => { if (current === 'duel') this.paint(); }); loadScope('world').catch(() => { });
   },
-  reset() { this.run++; clearTimeout(this.t); cancelAnimationFrame(this.clock); this.clock = 0; this.d = null; this.seen = this.shown = -1; this.busy = false; this.fails = 0; this.msg = ''; this.dead = false; this.since = Date.now(); this.started = false; this.ending = this.ended = null; },
+  reset() { $('#duGlobe').classList.remove('flat'); this.run++; clearTimeout(this.t); cancelAnimationFrame(this.clock); this.clock = 0; this.d = null; this.seen = this.shown = -1; this.busy = false; this.fails = 0; this.msg = ''; this.dead = false; this.since = Date.now(); this.started = false; this.ending = this.ended = null; },
   async join() {
     const s = Daily.load(), run = this.run, r = await this.rpc('duel_join', { p_device: s.device, p_country: this.who(), p_name_a: s.a, p_name_n: s.n, p_code: this.want }); if (run !== this.run) return;
     if (!r) { this.msg = 'No connection. Trying again'; this.paint(); this.t = setTimeout(() => this.join(), 2500); return; }
@@ -4712,21 +4713,28 @@ const Duel = {
   },
   // ---- playing
   g() { return HomeGlobe.g(); },
+  // a browser without 3D gets the flat map instead, so nobody is left with a globe they cannot tap
+  flat() { return $('#duGlobe').classList.contains('flat') ? this.map : null; },
+  async field() {
+    if (HomeGlobe.can()) { HomeGlobe.start($('#duGlobe'), new Set(ITEMS.world.map(i => i.id)), id => this.tap(id), n => this.live() && this.say(`That's ${n}`)); return; }
+    $('#duGlobe').classList.add('flat'); const M = this.map || (this.map = new MapView($('#duFlat'), { onTap: id => this.tap(id), onTerr: n => this.live() && this.say(`That's ${n}`) }));
+    await M.show('world', 'world', { inSet: new Set(ITEMS.world.map(i => i.id)) }); M.clearStates(); M.clearRing(); M.setNames([]); if (this.d) this.d.log.forEach(l => this.mark(l));
+  },
   play() {
-    const d = this.d; if (!this.started) { this.started = true; if (HomeGlobe.can()) HomeGlobe.start($('#duGlobe'), new Set(ITEMS.world.map(i => i.id)), id => this.tap(id), n => this.live() && this.say(`That's ${n}`)); this.seen = 0; }
+    const d = this.d; if (!this.started) { this.started = true; this.field(); this.seen = 0; }
     while (this.seen < d.log.length) { const l = d.log[this.seen++]; if (this.seen === d.log.length) this.over(l); else this.mark(l); }
     this.paint(); if (d.st === 'play') { if (!this.clock) this.tickClock(); } else { cancelAnimationFrame(this.clock); this.clock = 0; if (this.ended === d.id) this.finish(); else if (this.ending !== d.id) { this.ending = d.id; const run = this.run; setTimeout(() => { if (run === this.run) { this.ended = d.id; this.finish(); } }, d.st === 'done' ? 2600 : 0); } }
   },
-  mark(l) { const g = this.g(); if (!g) return; g.state.set(l.id, l.w === 'me' ? 'ok' : l.w === 'op' ? 'retry' : 'miss'); g.named = g.named.filter(x => x !== l.id).concat(l.id); HomeGlobe.kick(); },
+  mark(l) { const c = l.w === 'me' ? 'ok' : l.w === 'op' ? 'retry' : 'miss', M = this.flat(); if (M) { M.setState(l.id, c); M.addName(l.id); return; } const g = this.g(); if (!g) return; g.state.set(l.id, c); g.named = g.named.filter(x => x !== l.id).concat(l.id); HomeGlobe.kick(); },
   over(l) {
-    const g = this.g(), name = item('world', l.id).name, sec = (l.ms / 1000).toFixed(1) + 's'; this.mark(l); this.busy = false;
+    const g = this.g(), name = item('world', l.id).name, sec = (l.ms / 1000).toFixed(1) + 's'; this.mark(l); this.busy = false; const M = this.flat(); if (M) { M.reveal(l.id); M.ring(l.id); }
     if (g) { g.ring = l.id; HomeGlobe.goTo(l.id); if (l.w === 'me' && !REDUCED) g.pop = { id: l.id, col: '#2fb84a', t: performance.now() }; }
     if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); Sound.play('pop'); } else { this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
   },
   live() { const d = this.d; return !!d && d.st === 'play' && this.now() >= d.at && this.now() < d.at + this.MS && d.me.w < 3; },
   async tap(id) {
     const d = this.d; if (!this.live() || this.busy) return; const g = this.g(), right = id === d.q; this.busy = true;
-    if (!right) { g.flash.set(id, { t: performance.now(), ms: 900 }); HomeGlobe.kick(); buzz(40); Sound.play('wrong'); this.say(`That's ${item('world', id).name}` + (d.me.w === 2 ? '. Out this round' : ''), 'bad'); } else { buzz(18); this.say('Got it?'); }
+    if (!right) { if (this.flat()) this.map.flash(id); else { g.flash.set(id, { t: performance.now(), ms: 900 }); HomeGlobe.kick(); } buzz(40); Sound.play('wrong'); this.say(`That's ${item('world', id).name}` + (d.me.w === 2 ? '. Out this round' : ''), 'bad'); } else { buzz(18); this.say('Got it?'); }
     const rd = d.rd, r = await this.rpc('duel_tap', { p_id: d.id, p_device: this.dev(), p_rd: rd, p_pick: Board.ids().indexOf(id) }); this.busy = false;
     if (r && r.ok) this.take(r); else if (this.d === d) this.say('No connection. Tap again', 'bad');
   },
@@ -4736,7 +4744,7 @@ const Duel = {
     const d = this.d; if (!d || d.st !== 'play' || current !== 'duel') { this.clock = 0; return; } this.clock = requestAnimationFrame(() => this.tickClock());
     const t = this.now() - d.at, main = $('#duMain'), bar = $('#duBar i');
     if (t < 0) { const first = d.rd === 0, n = Math.ceil(-t / 1000), x = first ? (n > 3 ? 'Ready' : String(n)) : t > -1100 ? 'Next' : item('world', d.log[d.log.length - 1].id).name; if (main.textContent !== x) main.textContent = x; bar.style.transform = 'scaleX(1)'; return; }
-    if (this.shown !== d.rd) { this.shown = d.rd; main.textContent = item('world', d.q).name; again(main, 'swap'); this.say(d.rd === 0 ? 'Tap it first' : ''); const g = this.g(); if (g) { g.ring = null; HomeGlobe.ease(); } }
+    if (this.shown !== d.rd) { this.shown = d.rd; main.textContent = item('world', d.q).name; again(main, 'swap'); this.say(d.rd === 0 ? 'Tap it first' : ''); const g = this.g(); if (g) { g.ring = null; HomeGlobe.ease(); } if (this.flat()) { this.map.clearRing(); this.map.fit(); } }
     bar.style.transform = `scaleX(${clamp(1 - t / this.MS, 0, 1).toFixed(3)})`; bar.classList.toggle('low', t > this.MS - 5000);
   },
   // ---- what is on screen
