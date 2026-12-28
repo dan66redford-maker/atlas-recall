@@ -798,6 +798,25 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
 @media (max-height: 700px) { #scr-practice .preview { display: none; } #scr-practice { justify-content: space-evenly; } }
 @media (max-height: 600px) { #scr-practice { gap: 5px; padding-top: 2px; padding-bottom: 6px; } #scr-practice .mode, #scr-practice .chip, #scr-practice .row-btns .btn { min-height: 42px; } #scr-practice .mode-cap { display: none; } #scr-practice .start-bar .btn { min-height: 48px; } }
 @media (max-width: 340px) { #scr-practice .mode b { font-size: 12px; } #scr-practice .chip { font-size: 12px; } }
+
+/* ---- Duel (Dec 28): two faces, one country, one globe ---- */
+.go2 { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; } .go2:has(#duelBtn[hidden]) { grid-template-columns: 1fr; }
+#duelBtn { min-height: 66px; font-family: var(--font-display); font-weight: 700; font-size: 24px; border-radius: 18px; border: 2px solid #fab219; background: transparent; color: #fab219; } #duelBtn[hidden] { display: none; }
+#scr-duel { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: hidden; padding-top: 6px; } #scr-duel[hidden] { display: none; }
+.du-head { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; flex: none; }
+.du-p { height: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 7px 9px; border-radius: 12px; background: var(--panel); border-bottom: 3px solid #2fb84a; min-height: 52px; }
+#duOp { border-bottom-color: #fab219; } #duOp.blank { border-bottom-color: var(--line); color: var(--muted); }
+.du-p .pic { grid-row: 1 / 3; width: 34px; height: 25px; font-size: 26px; line-height: 25px; display: grid; place-items: center; overflow: hidden; border-radius: 3px; } .du-p .pic img { width: 100%; height: 100%; object-fit: cover; display: block; } .du-p .pic.q { font: 700 20px var(--font-display); border: 0; }
+.du-p b { grid-column: 2 / 4; font-size: 13.5px; line-height: 1.15; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .du-p em { font: 700 21px var(--font-display); font-style: normal; font-variant-numeric: tabular-nums; } #scr-duel.lobby .du-p b { grid-row: 1 / 3; }
+.du-p .tries { grid-column: 2; grid-row: 2; display: flex; gap: 4px; } .du-p em { grid-column: 3; grid-row: 2; line-height: 1.1; } .tries i { width: 8px; height: 8px; border-radius: 50%; background: var(--text); } .tries i.x { background: transparent; box-shadow: inset 0 0 0 1.5px #e04848; }
+#duRow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; flex: none; min-height: 8px; } #duRow i { height: 8px; border-radius: 2px; background: var(--panel); } #duRow i.now { box-shadow: inset 0 0 0 1.5px var(--text); } #duRow i.me { background: #2fb84a; } #duRow i.op { background: #fab219; } #duRow i.no { background: #6b2f38; }
+.du-ask { flex: none; text-align: center; } #duMain { font: 700 clamp(27px, 8vw, 38px)/1.1 var(--font-display); min-height: 1.1em; } #scr-duel.lobby #duMain { font-size: clamp(22px, 6.4vw, 30px); }
+#duFb { min-height: 1.4em; font-size: 15px; text-align: center; } #duTag { font-size: 13px; color: var(--muted); text-align: right; } #duTag:empty { display: none; }
+#duBar { height: 5px; border-radius: 3px; background: var(--panel); overflow: hidden; margin: 6px 0 2px; } #duBar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; } #duBar i.low { background: #e04848; } #scr-duel:not(.on) #duBar { visibility: hidden; }
+#duGlobe { flex: 1; min-height: 120px; margin: 0 -16px; position: relative; } #duGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; } #scr-duel.on .globebox { touch-action: none; }
+#duFoot { flex: none; display: grid; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #duFoot:empty { display: none; } #duFoot .btn { min-height: 50px; } #duFoot details { font-size: 13px; color: var(--muted); } #duFoot summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+#scr-duel.end #duFoot { grid-template-columns: 1fr 1fr; } #scr-duel.end #duFriend, #scr-duel.end #duNew:first-child { grid-column: 1 / 3; }
+@media (max-width: 350px) { .du-p { padding: 6px; column-gap: 6px; } .du-p b { font-size: 12px; } }
 </style>
 </head>
 <body>
@@ -820,9 +839,19 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
     <section class="screen" id="scr-play">
       <div class="hero"><div class="globebox" id="playGlobe"><canvas class="g2"></canvas><canvas class="g3"></canvas></div></div>
       <div class="front">
-        <button class="btn primary" id="goBtn">Play</button>
+        <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button></div>
         <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       </div>
+    </section>
+
+    <!-- DUEL -->
+    <section class="screen" id="scr-duel" hidden>
+      <div class="du-head"><button class="icon-btn" id="duBack" aria-label="Leave the duel"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="du-p" id="duMe"></div><div class="du-p" id="duOp"></div></div>
+      <div id="duTag"></div>
+      <div id="duRow" aria-hidden="true"></div>
+      <div class="du-ask"><div id="duMain" aria-live="polite"></div><div id="duBar"><i></i></div><div id="duFb" class="p-fb" aria-live="polite"></div></div>
+      <div id="duGlobe"></div>
+      <div id="duFoot"></div>
     </section>
 
     <!-- LEADERBOARD -->
@@ -2638,10 +2667,11 @@ function renderPicker(el, scope, setId, mode, onPick) {
 /* ---------- screens ---------- */
 let current = 'play';
 function showScreen(name) {
+  if (current === 'duel' && name !== 'duel') Duel.close();
   current = name;
-  ['play', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  ['play', 'duel', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
   const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name;
-  $('#tabs').hidden = name === 'game';
+  $('#tabs').hidden = name === 'game' || name === 'duel';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
   if (name === 'progress') { PR.track = null; renderProgress(); }
   if (name === 'explore') renderExplore();
@@ -4400,7 +4430,7 @@ const HomeGlobe = (() => {
   }
   function frame(now) {
     raf = 0;
-    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && !(current === 'game' && game)) || document.hidden || !fit()) return;
+    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && !(current === 'game' && game)) || document.hidden || !fit()) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (game) { if (gameFrame(now, dt)) raf = requestAnimationFrame(frame); else last = 0; return; }
     if (REDUCED) { lon = want.spin ? 15 : want.lon; lat = want.lat; zoom = want.zoom; draw(0); still = true; return; }
@@ -4628,6 +4658,132 @@ const Board = {
 $('#rankBtn').onclick = () => showScreen('board');
 $('#bdBack').onclick = () => showScreen('play');
 
+/* ---------- DUEL (Dec 28) ----------
+   Two people, the same seven countries. First right tap takes the round; a wrong tap costs points, three and you are out of it.
+   The database is the referee (duel.sql). This side draws, and asks "what now?" about once a second.
+   What goes out: a flag, two numbers that pick a made-up name, a random id for this phone, which country was tapped. Nothing typed. */
+const Duel = {
+  N: 7, MS: 20000, d: null, off: 0, rtt: 1e9, run: 0, t: 0, clock: 0, seen: -1, shown: -1, busy: false, fails: 0, since: 0,
+  now() { return Date.now() + this.off; },
+  who() { const s = Daily.load(); return s.c || s.dc || (s.dc = Daily.guess()); },
+  async rpc(fn, b) {
+    const t0 = Date.now(), run = this.run;
+    try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+      const r = await fetch(`${Daily.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: c.signal });
+      clearTimeout(t); if (!r.ok) throw 0; const j = this.clean(await r.json()), took = Date.now() - t0; if (run !== this.run) return null;
+      if (j.now && took <= this.rtt + 40) { this.rtt = Math.min(this.rtt, took); this.off = j.now - (t0 + took / 2); }      // the referee's clock, read off the quickest answer
+      this.fails = 0; return j;
+    } catch (e) { if (run === this.run) this.fails++; return null; }
+  },
+  // nothing from the network is drawn unchecked
+  clean(j) {
+    const I = (v, m = 1e15) => (Number.isFinite(+v) ? clamp(Math.round(+v), 0, m) : 0), P = p => p && typeof p === 'object' ? { c: Daily.codes().includes(p.c) ? p.c : '', a: I(p.a, 63), n: I(p.n, 63), p: I(p.p, 700), w: I(p.w, 3) } : null, S = (v, o) => (o.includes(v) ? v : null);
+    if (!j || !j.ok) return { ok: false, why: String(j && j.why || '').replace(/[^a-z]/g, '').slice(0, 12) };
+    return { ok: true, id: /^[0-9a-f-]{36}$/.test(j.id || '') ? j.id : null, kind: S(j.kind, ['stranger', 'friend', 'recorded', 'computer']), st: S(j.st, ['wait', 'meet', 'play', 'done', 'left', 'gone']), code: /^[A-Z2-9]{6}$/.test(j.code || '') ? j.code : null, rd: I(j.rd, 7), now: I(j.now), at: I(j.at), q: j.q == null ? null : Board.ids()[I(j.q, 196)], left: S(j.left, ['me', 'op']), next: j.next === true, me: P(j.me), op: P(j.op),
+      log: (Array.isArray(j.log) ? j.log : []).slice(0, 7).map(l => ({ id: Board.ids()[I(l.q, 196)], w: S(l.w, ['me', 'op']), ms: I(l.ms, 20000), p: I(l.p, 100) })) };
+  },
+  dev() { return Daily.load().device; },
+  // ---- getting in
+  open(code) {
+    if (!this.who()) return Daily.pickFlag(c => { Daily.load().dc = c; Daily.save(); this.open(code); });
+    this.reset(); if (current !== 'duel') showScreen('duel'); $('#duGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); HomeGlobe.aim('world', 'world');
+    this.want = code || null; this.paint(); this.join(); Flags.load().catch(() => { }).then(() => { if (current === 'duel') this.paint(); }); loadScope('world').catch(() => { });
+  },
+  reset() { this.run++; clearTimeout(this.t); cancelAnimationFrame(this.clock); this.clock = 0; this.d = null; this.seen = this.shown = -1; this.busy = false; this.fails = 0; this.msg = ''; this.dead = false; this.since = Date.now(); this.started = false; this.ending = this.ended = null; },
+  async join() {
+    const s = Daily.load(), run = this.run, r = await this.rpc('duel_join', { p_device: s.device, p_country: this.who(), p_name_a: s.a, p_name_n: s.n, p_code: this.want }); if (run !== this.run) return;
+    if (!r) { this.msg = 'No connection. Trying again'; this.paint(); this.t = setTimeout(() => this.join(), 2500); return; }
+    if (!r.ok) { this.msg = { full: 'That duel is taken', nolink: 'That link has expired', busy: 'Too many duels from here. Try later', closed: 'Duels are closed for now' }[r.why] || 'That did not work'; this.dead = true; this.paint(); return; }
+    this.msg = ''; this.take(r); if (this.want === 'new' && r.code) this.send();
+  },
+  link() { return `${Share.home}#duel=${this.d.code}`; },
+  send() { Share.send('Duel me on the map. First to tap the country wins:', this.link(), $('#duSend')); },
+  // ---- the heartbeat
+  next(ms) { clearTimeout(this.t); const run = this.run; this.t = setTimeout(async () => { const r = await this.rpc('duel_state', { p_id: this.d.id, p_device: this.dev() }); if (run !== this.run) return; if (r && r.ok) this.take(r); else { if (this.fails > 2) this.say('No connection. Trying again', 'bad'); this.next(1500); } }, ms); },
+  async take(r) {
+    const old = this.d; if (old && old.id === r.id && (r.log.length < old.log.length)) return this.next(700);      // an older answer that arrived late
+    if (!old || old.st !== r.st) this.since = Date.now(); this.d = r; const waited = Date.now() - this.since;
+    if (r.st === 'gone' || (r.st === 'meet' && r.kind === 'stranger' && !this.again && waited > 7000)) { this.quit(); return this.open(); }
+    if (r.st === 'wait' && r.kind === 'stranger' && waited > 12000) { const s = await this.rpc('duel_solo', { p_id: r.id, p_device: this.dev() }); if (s && s.ok) return this.take(s); }
+    if (r.st === 'play' || r.st === 'done' || r.st === 'left') this.play(); else this.paint();
+    if (r.st === 'done' || r.st === 'left') { if (waited < 60000 && r.op && (r.kind === 'stranger' || r.kind === 'friend') && r.left !== 'op') this.next(1800); return; }
+    this.next(r.st === 'play' ? 650 : r.kind === 'friend' ? 1500 : 900);
+  },
+  // ---- playing
+  g() { return HomeGlobe.g(); },
+  play() {
+    const d = this.d; if (!this.started) { this.started = true; if (HomeGlobe.can()) HomeGlobe.start($('#duGlobe'), new Set(ITEMS.world.map(i => i.id)), id => this.tap(id), n => this.live() && this.say(`That's ${n}`)); this.seen = 0; }
+    while (this.seen < d.log.length) { const l = d.log[this.seen++]; if (this.seen === d.log.length) this.over(l); else this.mark(l); }
+    this.paint(); if (d.st === 'play') { if (!this.clock) this.tickClock(); } else { cancelAnimationFrame(this.clock); this.clock = 0; if (this.ended === d.id) this.finish(); else if (this.ending !== d.id) { this.ending = d.id; const run = this.run; setTimeout(() => { if (run === this.run) { this.ended = d.id; this.finish(); } }, d.st === 'done' ? 2600 : 0); } }
+  },
+  mark(l) { const g = this.g(); if (!g) return; g.state.set(l.id, l.w === 'me' ? 'ok' : l.w === 'op' ? 'retry' : 'miss'); g.named = g.named.filter(x => x !== l.id).concat(l.id); HomeGlobe.kick(); },
+  over(l) {
+    const g = this.g(), name = item('world', l.id).name, sec = (l.ms / 1000).toFixed(1) + 's'; this.mark(l); this.busy = false;
+    if (g) { g.ring = l.id; HomeGlobe.goTo(l.id); if (l.w === 'me' && !REDUCED) g.pop = { id: l.id, col: '#2fb84a', t: performance.now() }; }
+    if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); Sound.play('pop'); } else { this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
+  },
+  live() { const d = this.d; return !!d && d.st === 'play' && this.now() >= d.at && this.now() < d.at + this.MS && d.me.w < 3; },
+  async tap(id) {
+    const d = this.d; if (!this.live() || this.busy) return; const g = this.g(), right = id === d.q; this.busy = true;
+    if (!right) { g.flash.set(id, { t: performance.now(), ms: 900 }); HomeGlobe.kick(); buzz(40); Sound.play('wrong'); this.say(`That's ${item('world', id).name}` + (d.me.w === 2 ? '. Out this round' : ''), 'bad'); } else { buzz(18); this.say('Got it?'); }
+    const rd = d.rd, r = await this.rpc('duel_tap', { p_id: d.id, p_device: this.dev(), p_rd: rd, p_pick: Board.ids().indexOf(id) }); this.busy = false;
+    if (r && r.ok) this.take(r); else if (this.d === d) this.say('No connection. Tap again', 'bad');
+  },
+  say(t, cls) { const e = $('#duFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
+  // count in, name, time bar
+  tickClock() {
+    const d = this.d; if (!d || d.st !== 'play' || current !== 'duel') { this.clock = 0; return; } this.clock = requestAnimationFrame(() => this.tickClock());
+    const t = this.now() - d.at, main = $('#duMain'), bar = $('#duBar i');
+    if (t < 0) { const first = d.rd === 0, n = Math.ceil(-t / 1000), x = first ? (n > 3 ? 'Ready' : String(n)) : t > -1100 ? 'Next' : item('world', d.log[d.log.length - 1].id).name; if (main.textContent !== x) main.textContent = x; bar.style.transform = 'scaleX(1)'; return; }
+    if (this.shown !== d.rd) { this.shown = d.rd; main.textContent = item('world', d.q).name; again(main, 'swap'); this.say(d.rd === 0 ? 'Tap it first' : ''); const g = this.g(); if (g) { g.ring = null; HomeGlobe.ease(); } }
+    bar.style.transform = `scaleX(${clamp(1 - t / this.MS, 0, 1).toFixed(3)})`; bar.classList.toggle('low', t > this.MS - 5000);
+  },
+  // ---- what is on screen
+  face(p, kind, me) {
+    if (!p) return '<span class="pic q">?</span><b>Someone</b>';
+    if (kind === 'computer' && !me) return '<span class="pic q"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16h6" stroke="currentColor" stroke-width="2"/></svg></span><b>Computer</b>';
+    const u = Flags.d && Flags.d[(p.c || '').toLowerCase()]; return `<span class="pic">${u ? `<img alt="${esc(Daily.cname(p.c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : Daily.flag(p.c)}</span><b>${me ? 'You' : esc(Daily.sailor(p.a, p.n))}</b>`;
+  },
+  paint() {
+    const d = this.d, s = Daily.load(), on = !!d && ['play', 'done', 'left'].includes(d.st), end = on && d.st !== 'play' && this.ended === d.id, me = d && d.me || { c: this.who(), a: s.a, n: s.n, p: 0, w: 0 }, op = d && d.op;
+    $('#scr-duel').className = 'screen ' + (end ? 'end' : on ? 'on' : 'lobby');
+    const dots = p => `<span class="tries" aria-label="${3 - p.w} tries left">${[0, 1, 2].map(i => `<i class="${i < p.w ? 'x' : ''}"></i>`).join('')}</span>`;
+    const put = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+    put($('#duMe'), this.face(me, '', true) + (on ? `<em>${me.p}</em>${end ? '' : dots(me)}` : '')); put($('#duOp'), this.face(op, d && d.kind, false) + (on ? `<em>${op ? op.p : 0}</em>${end || !op ? '' : dots(op)}` : ''));
+    $('#duOp').classList.toggle('blank', !op); put($('#duTag'), on && d.kind === 'recorded' ? 'Recorded earlier' : '');
+    put($('#duRow'), on ? Array.from({ length: this.N }, (_, i) => { const l = d.log[i]; return `<i class="${l ? l.w || 'no' : i === d.rd ? 'now' : ''}"></i>`; }).join('') : '');
+    const foot = $('#duFoot'), main = $('#duMain');
+    if (end) return; if (on) { put(foot, ''); return; }
+    const mine = d && d.kind === 'friend', ready = d && d.st === 'meet';
+    main.textContent = this.msg || (ready ? (this.again ? 'Waiting for their yes' : mine ? 'Waiting for them to look' : 'Found one') : mine ? 'Waiting for your friend' : 'Looking for someone'); this.say('');
+    const what = '<details><summary>What gets sent?</summary>Your flag, a made-up name, a random number that stands for this phone, and the countries you tap. Your duel can come back later as a recorded opponent for someone else. A scrambled form of your network address is kept for two days to stop flooding. Nothing you type.</details>';
+    put(foot, (this.dead ? '<button class="btn primary" id="duNew">Find someone</button>' : mine && d.code && !ready ? '<button class="btn primary" id="duSend"><span>Send the link</span></button>' : ready ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>') + what);
+    this.wire();
+  },
+  wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); },
+  finish() {
+    const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
+    $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; this.say('');
+    const h = (real && d.left !== 'op' ? `<button class="btn${d.next ? ' primary' : ''}" id="duAgain">${d.next ? 'Accept rematch' : 'Rematch'}</button>` : '') + `<button class="btn${d.next ? '' : ' primary'}" id="duNew">Next opponent</button>` + (d.kind === 'friend' ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>');
+    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; Sound.play(won || tie ? 'slam' : 'wrong'); } }
+    if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
+  },
+  async rematch() {
+    const b = $('#duAgain'); if (b) b.disabled = true; const id = this.d.id, kind = this.d.kind, r = await this.rpc('duel_again', { p_id: id, p_device: this.dev() }); if (!r || !r.ok) { if (b) { b.disabled = false; b.textContent = 'No connection. Try again'; } return; }
+    this.reset(); this.again = true; HomeGlobe.aim('world', 'world'); this.take(r); const run = this.run;
+    setTimeout(() => { if (run === this.run && this.d && this.d.st === 'meet') { this.quit(); this.reset(); this.again = false; this.msg = 'They did not take it'; this.dead = true; this.paint(); } }, 20000);
+  },
+  quit() { const d = this.d; if (d && ['wait', 'meet', 'play'].includes(d.st)) { fetch(`${Daily.url}/rest/v1/rpc/duel_leave`, { method: 'POST', keepalive: true, headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: d.id, p_device: this.dev() }) }).catch(() => { }); } this.run++; clearTimeout(this.t); },
+  close() { if (this.d) this.quit(); this.reset(); this.again = false; },
+  // a friend's link opens straight into the duel
+  fromLink() {
+    const m = /[#&]duel=([A-Z2-9]{6})\b/.exec(location.hash || ''); if (!m) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    const go = () => { const sp = $('#splash'); if (sp && !sp.hidden && !sp.classList.contains('out')) return setTimeout(go, 120); if (current === 'play') { this.on = true; this.open(m[1]); } }; setTimeout(go, 0);
+  }
+};
+Duel.on = false || /[?&]duel\b/.test(location.search);      // until it opens for everyone, only the test address shows the button; a friend's link always works
+$('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#duBack').onclick = () => showScreen('play');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -4640,8 +4796,8 @@ const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
-Share.open(LINKED); Daily.fromLink(); Daily.flush();
-window.__atlas = { globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Daily.flush();
+window.__atlas = { Duel, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
