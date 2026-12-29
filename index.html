@@ -5214,7 +5214,7 @@ const Trek = {
   },
   close() { this.run++; this.live = false; const g = this.g(); if (g) { g.over = null; g.emb = true; } $('#tkGlobe').classList.remove('flat'); }
 };
-Routes.on = false || /[?&]routes\b/.test(location.search);
+Routes.on = true || /[?&]routes\b/.test(location.search);
 { const rec = Store.record; Store.record = function (scope, mode, id, ok) { const was = scope === 'world' && mode === 'find' && this.level(scope, mode, id) === 'good'; rec.call(this, scope, mode, id, ok); if (scope === 'world' && mode === 'find' && !was && this.level(scope, mode, id) === 'good') Piece.won(id); }; }
 $('#tkBack').onclick = () => Badges.open(Trek.b, 'badges');
 /* ---------- boot ---------- */
