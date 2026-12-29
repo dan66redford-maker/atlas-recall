@@ -966,6 +966,22 @@ body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-
 .ln { position: fixed; inset: 0; z-index: 400; background: #2a1d4a; opacity: 0; transition: opacity .35s; } .ln.in { opacity: 1; } .ln canvas { width: 100%; height: 100%; display: block; }
 .ln-t { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); text-align: center; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 2px 12px rgba(16, 8, 40, .8); opacity: 0; transform: translateY(14px); transition: opacity .5s .5s, transform .5s .5s; } .ln-t b { display: block; font: 700 clamp(34px, 11vw, 52px)/1.05 var(--font-display); } .ln.named .ln-t { opacity: 1; transform: none; }
 @media (display-mode: standalone), (display-mode: fullscreen) { .ln { height: 100vh; bottom: auto; } }
+/* ---- the fall: how close it was, and straight back on (Dec 29) ---- */
+#scr-ladder { position: relative; }
+#scr-ladder.fell #ldFoot, #scr-ladder.end #ldFoot { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; padding: 34px 16px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(180deg, transparent, var(--ink) 30px); display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 14px 8px; z-index: 3; }
+#scr-ladder #ldFoot .btn:only-of-type { grid-column: 1 / -1; } #scr-ladder #ldFoot.wait .btn { pointer-events: none; }
+.gap { grid-column: 1 / -1; margin: 0; text-align: center; font: 700 21px/1.2 var(--font-display); } .gap.gold { color: #fab219; }
+/* the ladder keeps standing: your rungs in colour, the ones you were short in gold above them */
+#scr-ladder.fell #ldRungs, #scr-ladder.end #ldRungs { bottom: var(--foot, 130px); justify-content: space-between; }
+#scr-ladder.fell #ldRungs i, #scr-ladder.end #ldRungs i { flex: 0 1 7px; height: auto; min-height: 0; box-shadow: none; outline: 0; }
+#scr-ladder #ldRungs i.short { background: rgba(250, 178, 25, .34); box-shadow: inset 0 0 0 1.5px #fab219; } #scr-ladder #ldRungs i.goal { background: #fab219; }
+#ldRungs i.you b { color: #fff; } #ldRungs i.you b, #ldRungs i.goal b { font-size: 16px; font-variant-numeric: tabular-nums; padding: 1px 7px; border-radius: 6px; background: rgba(10, 24, 36, .88); text-shadow: none; }
+#scr-ladder.fell:not(.end) #ldRungs { animation: jolt .4s ease-out; transform-origin: 50% 100%; } @keyframes jolt { 20% { transform: rotate(-3deg); } 50% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
+#scr-ladder.fell:not(.end) #ldRungs i.short, #scr-ladder.fell:not(.end) #ldRungs i.goal { animation: lightUp .25s calc(.35s + var(--k) * .11s) ease-out both; } @keyframes lightUp { from { opacity: 0; transform: scaleX(.3); } }
+.cut-again { position: absolute; z-index: 30; left: 16px; width: calc(50% - 20px); max-width: 300px; min-height: 50px; bottom: calc(env(safe-area-inset-bottom) + 14px); }
+@media (prefers-reduced-motion: reduce) { #scr-ladder.fell:not(.end) #ldRungs, #scr-ladder.fell:not(.end) #ldRungs i { animation: none !important; } }
+/* ---- a hint is bought with seconds (Dec 29) ---- */
+#hintBuy { margin-right: auto; } #hintBuy[disabled] { visibility: hidden; }      /* out of the way: that corner is map again */
 #scr-trial { gap: 0 !important; } #scr-explore.globe .ex-tools { flex-wrap: nowrap; }
 @media (max-height: 640px) { #scr-explore.globe .zoomctl #eZin, #scr-explore.globe .zoomctl #eZout { display: none; } #scr-explore.globe #exInfo { max-height: 32%; } }
 body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6; background: none; box-shadow: none; border-color: transparent; backdrop-filter: none; } body:has(#scr-run.clock:not([hidden])) .topbar::before { opacity: 0; }
@@ -4049,7 +4065,7 @@ const Sound = (() => {
      If the file cannot be fetched there is simply no music; the game never waits for it. */
   const Music = (() => {
     const FILE = 'music/shanty.mp3', LEVEL = 0.32, LOW = 0.1, A = 5.797, B = 26.139, LAP = 0.06;      // plays from the top once, then goes round between A and B (measured: the band is at the same place in the tune at both); LAP: seconds the passes overlap
-    let buf = null, asked = null, timer = null, next = 0, low = false, live = [];
+    let buf = null, asked = null, timer = null, next = 0, low = false, hushed = false, live = []; const at = () => hushed ? 0.0001 : low ? LOW : LEVEL;
     // Fetched and unpacked as the page opens (neither needs a touch), so the first tap only has to press play.
     const unpack = () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; return O ? new O(1, 1, 48000) : ctx; };
     const load = () => asked || (asked = fetch(FILE, { priority: 'high' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => unpack().decodeAudioData(a, y, n))).then(b => { buf = b; }).catch(() => { asked = null; throw 0; }));
@@ -4063,12 +4079,13 @@ const Sound = (() => {
       if (timer || !may()) return;
       if (!buf) { load().then(go, () => { }); return; }
       const now = ctx.currentTime; live.forEach(x => { try { x.stop(); } catch (e) { } }); live = [];
-      bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(0.0001, now); bus.gain.setTargetAtTime(low ? LOW : LEVEL, now, 0.08);
+      bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(0.0001, now); bus.gain.setTargetAtTime(at(), now, 0.08);
       pass(now + 0.02, true); timer = setInterval(() => { if (next < ctx.currentTime + 1.5) pass(next, false); }, 400);
     }
     function stop() { if (!timer) return; clearInterval(timer); timer = null; const now = ctx.currentTime; try { bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(0.0001, now, 0.12); live.forEach(x => x.stop(now + 0.7)); } catch (e) { } }
-    function duck(yes) { low = yes; if (timer) try { bus.gain.setTargetAtTime(yes ? LOW : LEVEL, ctx.currentTime, 0.5); } catch (e) { } }
-    return { go, stop, duck, ready: () => { load().catch(() => { }); }, get info() { return { playing: !!timer, loaded: !!buf, passes: live.length, level: bus ? bus.gain.value : 0, low }; } };
+    function duck(yes) { low = yes; if (timer) try { bus.gain.setTargetAtTime(at(), ctx.currentTime, 0.5); } catch (e) { } }
+    function hush(yes) { hushed = yes; if (timer) try { bus.gain.cancelScheduledValues(ctx.currentTime); bus.gain.setTargetAtTime(at(), ctx.currentTime, yes ? 0.12 : 0.7); } catch (e) { } }
+    return { go, stop, duck, hush, ready: () => { load().catch(() => { }); }, get info() { return { playing: !!timer, loaded: !!buf, passes: live.length, level: bus ? bus.gain.value : 0, low }; } };
   })();
   if (on && tune) Music.ready();
   function set(v) { on = v !== '0'; tune = v === '1'; try { localStorage.setItem(KEY, v); } catch (e) { } if (!on) water(false); if (!on || !tune) Music.stop(); if (on) wake(); paint(); }
@@ -4711,7 +4728,7 @@ const HomeGlobe = (() => {
   let reach = null; const within = at => { if (!reach) reach = GEO_W.shapes.map(s => { const c = d3.geoCentroid(s.geo); let m = 0; (s.geo.type === 'Polygon' ? [s.geo.coordinates] : s.geo.coordinates).forEach(g => g[0].forEach(q => { m = Math.max(m, d3.geoDistance(q, c)); })); return [s, c, m + 0.06]; }); return reach.filter(r => d3.geoDistance(r[1], at) < r[2]).map(r => r[0]); };
   function tapAt(x, y) {
     const pr = projNow(), r = base() * zoom; let best = null, bd = 13;
-    if (zoom >= CLOSE) game.items.forEach(o => { if (!bead(o) || front(o.c) > 1.45) return; const p = pr(o.c), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = o.id; } });
+    game.items.forEach(o => { if ((zoom < CLOSE && game.state.get(o.id) !== 'target') || !bead(o) || front(o.c) > 1.45) return; const p = pr(o.c), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = o.id; } });
     if (best) return game.onTap(best); if (Math.hypot(x - W / 2, y - H / 2) > r) return;
     const at = pr.invert([x, y]); let hit = null; const near = within(at); for (const s of near) if (d3.geoContains(s.geo, at)) { hit = s; break; }
     if (hit) return hit.cid ? game.onTap(hit.cid) : game.onTerr(hit.name);
@@ -5166,9 +5183,9 @@ const Sink = {
   fall(n) { return n <= 5 ? 'reef' : n <= 10 ? 'shark' : n <= 16 || !DOLPHINS ? 'whale' : 'dolphins'; },
   name(kind) { return FILM_HAS[kind + '_world'] ? kind + '_world' : kind; },
   ahead(kind) { if (!REDUCED && Films.can(this.name(kind))) Films.load(this.name(kind)).catch(() => { }); },
-  play(kind, here) {
+  play(kind, here, again) {
     const f = this.name(kind); if (REDUCED || !Films.can(f)) return;
-    Films.when(f, 1200, () => { if (here()) filmCut({ get isConnected() { return here(); }, dataset: { run: 'sink' } }, 'sink', () => { }, kind, { data: f, boat: IMG_BOATS_BIG.world, tap: true, alone: true }); }, () => { });
+    Films.when(f, 1200, () => { if (!here()) return; const o = { data: f, boat: IMG_BOATS_BIG.world, tap: true, alone: true }; filmCut({ get isConnected() { return here(); }, dataset: { run: 'sink' } }, 'sink', () => { }, kind, o); if (again && o.el) { const b = document.createElement('button'); b.className = 'btn primary cut-again'; b.textContent = 'Climb again'; b.onclick = e => { e.stopPropagation(); again(); }; o.el.appendChild(b); } }, () => { });
   }
 };
 
@@ -5191,10 +5208,27 @@ const Ladder = {
     const a = this.fresh(named[0]), b = this.fresh(named[1]), c = this.fresh(named[2]);      // eight easy, twelve middling, then it opens up; what was left over is not lost, it comes back at the end
     return [...this.spread(a.slice(0, 8)), ...this.spread(b.slice(0, 12)), ...this.spread(c.slice(0, 15)), ...this.spread(this.fresh(all.filter(id => !known.has(id) && !dot(id)))), ...c.slice(15), ...b.slice(12), ...a.slice(8), ...shuffle(all.filter(id => !known.has(id) && dot(id)))];
   },
-  open(beat) {
-    this.beat = beat || 0; this.run++; this.n = 0; this.got = []; this.ids = this.order(); this.live = false; this.top = this.best(); if (current !== 'ladder') showScreen('ladder');
+  // how close it was: the ladder stands, with every rung to the next mark worth reaching. Close, or a new best, in gold
+  gap() {
+    const n = this.n, dare = this.beat && n <= this.beat, top = this.top, fresh = !dare && (n > top || !top), goal = dare ? this.beat + 1 : fresh ? n : top + 1, need = goal - n, near = need > 0 && need <= 5, h = [];
+    // close: the last 14 rungs, as in the climb, so the ones you were short stay big. Otherwise the whole ladder, pulled back
+    for (let i = near ? Math.max(0, goal - 14) : 0; i < goal; i++) {
+      const id = this.got[i], last = i === goal - 1, you = i === n - 1; h.push(`<i class="${[id ? 'got' : near ? 'short' : '', last && !fresh ? 'goal' : '', you ? 'you' : ''].join(' ')}" style="--k:${near ? i - n : 0};${id ? `background:${KHEX[item('world', id).cont]}` : ''}">${you && (last || need > goal * .06) ? `<b>${n}</b>` : last && !you ? `<b>${goal}</b>` : ''}</i>`);
+    }
+    if (goal) $('#ldRungs').innerHTML = h.reverse().join('');
+    return `<p class="gap${near || (fresh && n) ? ' gold' : ''}">${fresh ? (n ? 'Your best yet' : 'None this time') : near ? `${need} more beats ${dare ? 'them' : 'your best'}` : dare ? `They got ${this.beat}` : `Your best is ${top}`}</p>`;
+  },
+  // there from the moment you fall. It ignores the finger that just missed
+  foot() {
+    const n = this.n, f = $('#ldFoot'), run = this.run; f.innerHTML = this.gap() + '<button class="btn primary" id="ldAgain">Climb again</button>' + (n ? '<button class="btn" id="ldShare"><span>Dare a friend</span></button>' : ''); $('#scr-ladder').style.setProperty('--foot', Math.max(20, f.offsetHeight - 24) + 'px'); f.classList.add('wait'); setTimeout(() => { if (run === this.run) f.classList.remove('wait'); }, 380);
+    $('#ldAgain').onclick = () => this.open(this.beat, true); const s = $('#ldShare'); if (s) s.onclick = () => Share.send(`I got ${n} countr${n === 1 ? 'y' : 'ies'} in a row on the map. Beat me:`, `${Share.home}#ladder=${n}`, s);
+  },
+  open(beat, again) {
+    if (cutLive) cutLive(); this.beat = beat || 0; this.run++; this.n = 0; this.got = []; this.ids = this.order(); this.live = false; this.top = this.best(); if (current !== 'ladder') showScreen('ladder');
     $('#scr-ladder').className = 'screen'; $('#ldGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); $('#ldFoot').innerHTML = ''; this.say(this.beat ? `Beat ${this.beat}` : 'One miss and you fall'); $('#ldMain').textContent = 'Ready'; $('#ldBar i').style.transform = 'scaleX(1)'; this.draw();
-    const run = this.run; loadScope('world').then(() => this.field()).then(() => { if (run === this.run) setTimeout(() => { if (run === this.run) this.ask(); }, 1100); });
+    const run = this.run, g = again && !this.flat() && this.g();
+    if (g) { g.state.clear(); g.flash.clear(); g.named = []; g.ring = g.pop = g.ripple = null; HomeGlobe.ease(); $('#ldMain').textContent = ''; setTimeout(() => { if (run === this.run) this.ask(); }, 250); return; }      // straight back on: nothing is loaded again
+     loadScope('world').then(() => this.field()).then(() => { if (run === this.run) setTimeout(() => { if (run === this.run) this.ask(); }, 1100); });
   },
   g() { return HomeGlobe.g(); }, flat() { return $('#ldGlobe').classList.contains('flat') ? this.map : null; },
   async field() {
@@ -5220,11 +5254,10 @@ const Ladder = {
   },
   fall(id) {
     this.live = false; const M = this.flat(), g = this.g(), right = item('world', this.cur).name; this.mark(this.cur, 'retry'); if (id) this.mark(id, 'miss'); if (M) { M.reveal(this.cur); M.ring(this.cur); } else if (g) { g.ring = this.cur; HomeGlobe.goTo(this.cur); }
-    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) { this.end(); Sink.play(Sink.fall(this.n), () => run === this.run && current === 'ladder'); } }, 1900);
+    Sound.play('wrong'); buzz(60); $('#scr-ladder').classList.add('fell'); this.foot(); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) { this.end(); Sink.play(Sink.fall(this.n), () => run === this.run && current === 'ladder', () => this.open(this.beat, true)); } }, 1900);
   },
   end(all) {
-    const n = this.n; Board.auto(); $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
-    $('#ldFoot').innerHTML = '<button class="btn primary" id="ldAgain">Climb again</button>' + (n ? '<button class="btn" id="ldShare"><span>Dare a friend</span></button>' : ''); $('#ldAgain').onclick = () => this.open(this.beat); const s = $('#ldShare'); if (s) s.onclick = () => Share.send(`I got ${n} countr${n === 1 ? 'y' : 'ies'} in a row on the map. Beat me:`, `${Share.home}#ladder=${n}`, s);
+    const n = this.n; Board.auto(); $('#scr-ladder').className = 'screen end' + (all ? '' : ' fell'); Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(''); if (all) this.foot();
   },
   close() { this.run++; this.live = false; $('#ldGlobe').classList.remove('flat'); },
   // the ladder itself: a rung per country in that continent's colour, your best and the dare as marks on the rail
@@ -5360,6 +5393,7 @@ const Badges = {
   },
   // ---- the moment you earn one: waits for the ending film, stays out of the way
   tell(list, first) {
+    if (!(first && list.length > 1)) return Medal.owe(list);      // each new one gets the whole screen; a first visit with many already earned keeps the short note
     const b = list[list.length - 1], e = $('#bgToast'), wait = () => { if ($('.cut') || !$('#splash').hidden || current === 'game') return setTimeout(wait, 400); $('b', e).textContent = b.n; $('span', e).textContent = first && list.length > 1 ? `${list.length} badges already yours` : list.length > 1 ? `${list.length} new badges` : 'New badge'; e.hidden = false; this.ready().then(() => this.draw($('canvas', e), b)); Sound.play('slam'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.hidden = true; }, 9000); e.onclick = () => { e.hidden = true; if (current === 'duel' && Duel.d && Duel.d.st === 'play') return; this.open(b, 'badges'); }; }; setTimeout(wait, 900);
   }
 };
@@ -5369,7 +5403,7 @@ $('#bsBack').onclick = () => showScreen(Badges.was || 'play'); Badges.button(); 
 /* ---------- a badge is won: the whole screen, after every other ending has finished ----------
    The journey is drawn across the globe, a compass opens behind it, and the globe is struck into a gold medal that spins round and flies to the badge button. */
 const Medal = {
-  on: false || /[?&]badge=/.test(location.search), pending: 0, q: [], up: null,
+  on: true || /[?&]badge=/.test(location.search), pending: 0, q: [], up: null,
   hold(f) { this.pending++; let d = false; return (...a) => { if (!d) { d = true; this.pending--; } return f(...a); }; },
   // anything still playing, loading or being played
   busy() { return !!(this.up || this.pending || $('.cut') || $('.ln') || !$('#splash').hidden || document.hidden || !$('#nameDlg').hidden || !$('#rtPiece').hidden || current === 'game' || (current === 'duel' && Duel.d && ['wait', 'meet', 'play'].includes(Duel.d.st)) || (current === 'ladder' && !$('#scr-ladder').classList.contains('end')) || (current === 'run' && !$('#scr-run').classList.contains('end') && !(Stage.who === Chase && Chase.phase === 'wait')) || (current === 'trek' && !$('#scr-trek').classList.contains('end'))); },
@@ -5378,7 +5412,7 @@ const Medal = {
   paid(id) { const s = Badges.store(); s.due = (s.due || []).filter(x => x !== id); Badges.save(); },
   go() { if (this.t) return; let calm = 0; this.t = setInterval(() => { calm = this.busy() ? 0 : calm + 1; if (calm < 7) return; clearInterval(this.t); this.t = 0; const b = (Badges.store().due || []).map(id => Badges.list.find(x => x.id === id)).find(Boolean); if (b) this.show(b); }, 250); },
   show(b, sample) {
-    const own = !sample; Badges.mock = sample ? b.id : null; if (own) this.paid(b.id); $('#bgToast').hidden = true; $('#rtPiece').hidden = true;
+    const own = !sample; Sound.music.hush(true); Badges.mock = sample ? b.id : null; if (own) this.paid(b.id); $('#bgToast').hidden = true; $('#rtPiece').hidden = true;
     const e = document.createElement('div'); this.up = e; e.className = 'md'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', `New badge: ${b.n}`);
     const star = [[8, 100, 0], [8, 74, 22.5], [16, 52, 11.25]].map(([n, r, o]) => Array.from({ length: n }, (_, i) => { const a = (i * 360 / n + o) * Math.PI / 180, w = r === 52 ? .05 : .13, p = (q, t) => `${(q * Math.sin(t)).toFixed(1)} ${(-q * Math.cos(t)).toFixed(1)}`; return `<path d="M0 0L${p(34, a - w * 2.4)}L${p(r, a)}Z" fill="#ffd36b"/><path d="M0 0L${p(34, a + w * 2.4)}L${p(r, a)}Z" fill="#b87a14"/>`; }).join('')).reverse().join('');
     const lands = Badges.lands(b);
@@ -5391,7 +5425,7 @@ const Medal = {
     const close = () => {
       if (gone) return; if (!done) { strike(); return; } gone = true; document.removeEventListener('keydown', key); const btn = $('#bdgBtn'), r = btn.getBoundingClientRect(), c = $('.md-coin', e), k = c.getBoundingClientRect(); e.classList.add('off');
       if (!REDUCED && r.width && btn.offsetParent) c.style.transform = `translate(${r.left + r.width / 2 - k.left - k.width / 2}px, ${r.top + r.height / 2 - k.top - k.height / 2}px) scale(${r.width / k.width})`; else c.style.opacity = 0;
-      setTimeout(() => { e.remove(); this.up = null; Badges.mock = null; if (own) Badges.button(); again(btn, 'md-hit'); Sound.play('pop', .7); if (current === 'badges') Badges.shelf(); if ((Badges.store().due || []).length) this.go(); }, REDUCED ? 60 : 480);
+      setTimeout(() => { e.remove(); this.up = null; Sound.music.hush(false); Badges.mock = null; if (own) Badges.button(); again(btn, 'md-hit'); Sound.play('pop', .7); if (current === 'badges') Badges.shelf(); if ((Badges.store().due || []).length) this.go(); }, REDUCED ? 60 : 480);
     }, key = v => { if (v.key === 'Escape' || v.key === 'Enter') { v.preventDefault(); close(); } };
     document.addEventListener('keydown', key); go.onclick = close; $('.md-mid', e).onclick = () => { if (!done) strike(); };      // a tap hurries it along
     Badges.ready().then(() => {
@@ -5547,6 +5581,7 @@ const Stage = {
     const run = this.run; return Promise.all([loadScope('world'), this.field]).then(() => this.set()).then(() => { if (run !== this.run) return new Promise(() => { }); const g = this.g(); if (g) g.emb = false; return run; });
   },
   g() { return HomeGlobe.g(); }, flat() { return $('#rnGlobe').classList.contains('flat') ? this.map : null; },
+  spotOf(id) { const g = this.g(), o = g && g.items && g.items.find(x => x.id === id); return o ? o.c : (GEO.world.info.get(id) || {}).geoC || null; }, stateOf(id) { const M = this.flat(), g = this.g(); return M ? M.state.get(id) : g && g.state.get(id); },
   async set() {
     const tap = id => this.live && this.who.tap(id), terr = n => this.live && this.say(`That's ${n}, not one of the 197`), inSet = new Set(ITEMS.world.map(i => i.id)); $('#rnGlobe').classList.remove('flat'); const run = this.run;
     for (let i = 0; i < 40 && !HomeGlobe.can() && window.WebGLRenderingContext && !this.no3d; i++) await new Promise(r => setTimeout(r, 100)); if (!HomeGlobe.can()) this.no3d = true; if (run !== this.run) return;      // straight after opening, the globe may still be loading
@@ -5601,6 +5636,28 @@ const Sea = {
   html(op, you = 'You') { const ship = (c, b) => `<div class="ship ${c}"><u></u><img alt="" src="${IMG_BOATS_BIG[b].src}"></div>`; return `<div class="sea-n"><span class="a">${esc(you)} <b>0</b></span><span class="c"></span>${op ? `<span class="b">${esc(op)} <b>0</b></span>` : '<span></span>'}</div><div class="sea"><div class="fin"></div>${op ? ship('op', 'eu') : ''}${ship('me', 'world')}</div>`; },
   // p: how far, 0 to 1. The ship rocks as it goes
   put(root, c, p, t) { const e = $(`.ship.${c}`, root); if (!e) return; const w = e.parentNode.clientWidth, x = p * (w - e.clientWidth * 1.55); e.style.transform = `translateX(${x.toFixed(1)}px)`; $('u', e).style.width = Math.max(0, x + e.clientWidth * .3).toFixed(1) + 'px'; const k = c === 'me' ? 0 : 1.7; $('img', e).style.transform = `translateY(${(1.6 * Math.sin(t / 420 + k)).toFixed(2)}px) rotate(${(2.2 * Math.sin(t / 610 + k)).toFixed(2)}deg)`; }
+};
+/* ---------- a hint is bought with seconds (Daniel, Dec 29) ----------
+   The clock is what keeps you alive, and it is also the money. A hint costs what a right answer pays, so buying one and getting it right breaks even;
+   a wrong tap still costs more. The globe turns and three countries light up: the right one and two near it. A wrong one you tap goes dark. */
+const Hint = {
+  COST: 3000, lit: [], who: null,
+  arm(who) { this.who = who; this.lit = []; $('#rnFoot').insertAdjacentHTML('afterbegin', `<button class="ch-skip" id="hintBuy" aria-label="Hint, costs ${this.COST / 1000} seconds">Hint <b>-${this.COST / 1000}</b></button>`); $('#hintBuy').onclick = () => this.buy(); this.paint(); },
+  can() { const w = this.who; return !!w && !w.over && Stage.live && !this.lit.length && w.tries < 3 && w.left > this.COST + 500; },
+  paint() { const b = $('#hintBuy'); if (b) { const off = !this.can(); if (b.disabled !== off) b.disabled = off; } },
+  three(id) {
+    const list = ITEMS.world.map(i => ({ id: i.id, c: Stage.spotOf(i.id) })).filter(o => o.c), me = list.find(o => o.id === id); if (!me) return null;
+    const near = list.filter(o => o.id !== id && !Stage.stateOf(o.id)).map(o => [d3.geoDistance(o.c, me.c), o]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]); return [me, ...shuffle(near).slice(0, 2)];
+  },
+  buy() {
+    if (!this.can()) return; const w = this.who, t = this.three(w.cur); if (!t) return; w.left -= this.COST; this.lit = t.map(o => o.id); Stage.fly(`-${this.COST / 1000}`, false); Sound.play('creak'); buzz(14); this.lit.forEach(id => Stage.mark(id, 'target')); Stage.say('One of these three'); this.paint();
+    // turn to the middle of the three, as close as still shows them all
+    const m = d3.geoCentroid({ type: 'MultiPoint', coordinates: t.map(o => o.c) }), f = $('#rnField').getBoundingClientRect(), R = Math.max(Math.min(f.width * .62, f.height * .49), Math.min(f.width, f.height) * .45), far = Math.max(.02, ...t.map(o => d3.geoDistance(o.c, m) + (o.deg || 0) * .5));
+    Stage.look(m[0], clamp(m[1], -70, 70), clamp(Math.min(f.width, f.height) * .36 / (R * Math.sin(Math.min(1.4, far))), 1, 6)); if (Stage.flat()) Stage.flat().reveal(shuffle(this.lit)[0]);
+  },
+  wrong(id) { if (!this.lit.includes(id)) return; Stage.mark(id, null); this.lit = this.lit.filter(x => x !== id); if (!this.lit.length) this.lit = [this.who.cur]; },
+  next() { const had = this.lit.length; this.lit.forEach(id => Stage.mark(id, null)); this.lit = []; if (had) HomeGlobe.ease(); },
+  gone() { const b = $('#hintBuy'); if (b) b.remove(); this.lit = []; this.who = null; }
 };
 /* start with a minute of daylight: right adds time, wrong takes it */
 const Clock = {
@@ -5840,15 +5897,15 @@ const Chase = {
     }).catch(() => { if (run === Stage.run) $('#scr-run').classList.add('nosea'); this.flat = true; });      // no 3D: a plain bar of the seconds left
   },
   go(run) {
-    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); this.ask(); this.tick(run);
+    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); Hint.arm(this); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); this.ask(); this.tick(run);
   },
   ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); try { localStorage.setItem(this.KEY, JSON.stringify([this.cur, ...this.seen().filter(x => x !== this.cur)].slice(0, 90))); } catch (e) { } Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
   dots() { const b = $('#chSkip'); if (!b) return; b.innerHTML = `Skip <b>-2</b><span>${[0, 1, 2].map(i => `<i class="${i < this.skips ? 'on' : ''}"></i>`).join('')}</span>`; b.disabled = !this.skips; b.setAttribute('aria-label', `Skip, costs 2 seconds, ${this.skips} left`); },
   skip() {      // she tacks away: two seconds gone, and that country goes to the back of the line
-    if (this.over || !this.skips) return; this.skips--; this.left -= this.SKIP; this.dots(); Stage.fly('-2', false); Sound.play('splash', .35); buzz(12); if (!REDUCED && ChaseScene.s) ChaseScene.tack(); Stage.say(''); this.ids.push(this.cur); this.i++; this.ask();
+    if (this.over || !this.skips) return; Hint.next(); this.skips--; this.left -= this.SKIP; this.dots(); Stage.fly('-2', false); Sound.play('splash', .35); buzz(12); if (!REDUCED && ChaseScene.s) ChaseScene.tack(); Stage.say(''); this.ids.push(this.cur); this.i++; this.ask();
   },
   tick(run) {
-    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.clock(); requestAnimationFrame(() => this.tick(run));
+    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); Hint.paint(); this.clock(); requestAnimationFrame(() => this.tick(run));
   },
   clock() {
     const s = Math.ceil(this.left / 1000), t = $('#rnTop .rn-t'); if (t && t.textContent !== String(s)) { t.textContent = s; t.classList.toggle('low', s <= 10); if (s <= 10 && s < this.beat) { Sound.play('slam', .35 + (10 - s) * .05); buzz(8); again(t, 'thump'); if (s === 10) Sound.play('roar', 1); } this.beat = s; }
@@ -5856,11 +5913,11 @@ const Chase = {
   },
   tap(id) {
     if (this.over) return;
-    if (id !== this.cur) { this.tries++; this.streak = 0; this.left -= this.LOSS; Stage.fly('-5', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (!REDUCED && ChaseScene.s) ChaseScene.miss(); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
-    const clean = this.tries < 3; Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
+    if (id !== this.cur) { this.tries++; Hint.wrong(id); this.streak = 0; this.left -= this.LOSS; Stage.fly('-5', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (!REDUCED && ChaseScene.s) ChaseScene.miss(); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
+    const clean = this.tries < 3; Hint.next(); Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
   },
   end(away) {
-    if (this.over) return; this.over = true; this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
+    if (this.over) return; this.over = true; Hint.gone(); this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
     if (!away) { if (ChaseScene.s && !REDUCED) ChaseScene.end(); Sound.play('roar', 1); Sound.play('boom', .9, .35); Sound.play('crack', 1, .45); Sound.play('bubbles', 1, 1.1); buzz([60, 40, 90]); } else Sound.play('win');
     Stage.main(away ? 'You got away' : 'It got you'); Stage.say('');
     setTimeout(() => { if (run !== Stage.run) return; $('#scr-run').classList.add('end'); $('#rnTop').innerHTML = ''; $('#chN').innerHTML = ''; HomeGlobe.ease(); Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : best ? `Your best is ${best}` : ''); $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Home</button>'; $('#rnAgain').onclick = () => this.open(); $('#rnOther').onclick = () => showScreen('play'); if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu)); }, away ? 600 : 1900);
