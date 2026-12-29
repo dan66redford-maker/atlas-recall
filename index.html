@@ -4790,7 +4790,7 @@ const Duel = {
     const go = () => { const sp = $('#splash'); if (sp && !sp.hidden && !sp.classList.contains('out')) return setTimeout(go, 120); if (current === 'play') { this.on = true; this.open(m[1]); } }; setTimeout(go, 0);
   }
 };
-Duel.on = false || /[?&]duel\b/.test(location.search);      // until it opens for everyone, only the test address shows the button; a friend's link always works
+Duel.on = true || /[?&]duel\b/.test(location.search);      // until it opens for everyone, only the test address shows the button; a friend's link always works
 $('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#duBack').onclick = () => showScreen('play');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
