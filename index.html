@@ -928,6 +928,25 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
 .rn-rail { position: absolute; left: 16px; top: 12%; bottom: 12%; width: 38px; display: flex; flex-direction: column; justify-content: space-around; border: solid var(--text); border-width: 0 3px; } .rn-rail i { height: 7px; background: rgba(230, 240, 250, .22); } .rn-rail i.next { background: rgba(230, 240, 250, .65); } .rn-rail i.got { background: #fab219; } .rn-rail.snap { animation: ldsnap .7s cubic-bezier(.5, 0, .9, .6) forwards; transform-origin: 50% 100%; } @media (prefers-reduced-motion: reduce) { .rn-rail.snap, .rn-fly { animation: none; } }
 .rn-badge { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; } .rn-badge canvas { width: min(78%, 42vh, 340px); aspect-ratio: 1; margin-bottom: 8px; } .rn-badge b { font: 700 26px var(--font-display); } .rn-badge span { color: #fab219; font-weight: 600; font-size: 17px; min-height: 1.4em; }
 .rn-list { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; pointer-events: auto; } .rn-list button { flex: 1; max-height: 82px; min-height: 44px; display: grid; align-content: center; gap: 2px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; padding: 0 4px; } .rn-list button:last-child { border-bottom: 0; } .rn-list b { font: 700 20px/1.1 var(--font-display); } .rn-list span { color: var(--muted); font-size: 15px; }
+/* ---- the time trial: sea on top, globe below, nothing else ---- */
+body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-run.chase:not([hidden])) #app { padding-top: 0; }
+#scr-run.chase { padding: 0; gap: 0; position: relative; } #scr-run.chase #rnSky { display: none; }
+#scr-run.chase #rnBars { order: 0; position: relative; display: block; height: 40%; min-height: 190px; background: linear-gradient(180deg, #38406e, #a0567e 55%, #f3a673 78%, #1d4c70 79%); overflow: hidden; } #chSea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#scr-run.chase .rn-head { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 10px); }
+#scr-run.chase #rnBack { width: 44px; height: 44px; background: rgba(14, 18, 48, .42); border-color: transparent; box-shadow: none; }
+#scr-run.chase .rn-t { display: inline-block; font-size: 64px; color: #fff; text-shadow: 0 2px 10px rgba(20, 8, 36, .55); } #scr-run.chase .rn-t.low { color: #ffd23e; } .thump { animation: thump .32s ease-out; } @keyframes thump { 0% { transform: scale(1.28); } }
+#scr-run.chase .rn-fly { left: calc(50% + 46px); top: 12px; font-size: 34px; text-shadow: 0 2px 8px rgba(20, 8, 36, .6); } #scr-run.chase .rn-fly.good { color: #8dffa1; } #scr-run.chase .rn-fly.bad { color: #ffd23e; }
+.ch-n { position: absolute; z-index: 3; right: 18px; top: calc(env(safe-area-inset-top) + 10px); min-height: 44px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .7); } .ch-n b { font: 700 34px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ch-n.pop b { animation: thump .3s ease-out; }
+#scr-run.chase #rnMain { order: 1; margin: 0; padding: 12px 16px 0; font-size: clamp(27px, 8vw, 36px); } #scr-run.chase #rnFb { order: 2; padding: 2px 16px 8px; min-height: 22px; font-size: 16px; line-height: 22px; font-weight: 600; }
+#scr-run.chase #rnField { order: 3; margin: 0; } #scr-run.chase #rnField::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(180deg, var(--ink), transparent); pointer-events: none; } #scr-run.chase #rnFoot { order: 4; position: absolute; left: 16px; right: 16px; width: auto; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 4; } #scr-run.chase #rnFoot .btn { min-height: 54px; font-size: 18px; } #scr-run.chase #rnFoot .btn:not(.primary) { background: #16215c; }
+.ch-k { margin: 0 10px; color: var(--muted); font-weight: 500; } .ch-k b { font: 700 20px var(--font-display); margin-left: 4px; } .ch-k.good b { color: #53d86e; } .ch-k.bad b { color: #ff8a80; }
+#scr-run.chase.nosea #chSea { display: none; } #scr-run.chase.nosea #rnBars::after { content: ''; position: absolute; left: 0; bottom: 0; height: 10px; width: calc(var(--g, 1) * 100%); background: #ffd23e; }
+@media (prefers-reduced-motion: reduce) { .thump, .ch-n.pop b { animation: none; } }
+@media (max-height: 640px) { #scr-run.chase .rn-t { font-size: 50px; } #scr-run.chase #rnMain { padding-top: 8px; font-size: 26px; } }
+@media (min-aspect-ratio: 1/1) { #scr-run.chase #rnBars { height: 36%; } }
+.ln { position: fixed; inset: 0; z-index: 400; background: #2a1d4a; opacity: 0; transition: opacity .35s; } .ln.in { opacity: 1; } .ln canvas { width: 100%; height: 100%; display: block; }
+.ln-t { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); text-align: center; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 2px 12px rgba(16, 8, 40, .8); opacity: 0; transform: translateY(14px); transition: opacity .5s .5s, transform .5s .5s; } .ln-t b { display: block; font: 700 clamp(34px, 11vw, 52px)/1.05 var(--font-display); } .ln.named .ln-t { opacity: 1; transform: none; }
+@media (display-mode: standalone), (display-mode: fullscreen) { .ln { height: 100vh; bottom: auto; } }
 #scr-trial { gap: 0 !important; } #scr-explore.globe .ex-tools { flex-wrap: nowrap; }
 @media (max-height: 640px) { #scr-explore.globe .zoomctl #eZin, #scr-explore.globe .zoomctl #eZout { display: none; } #scr-explore.globe #exInfo { max-height: 32%; } }
 body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6; background: none; box-shadow: none; border-color: transparent; backdrop-filter: none; } body:has(#scr-run.clock:not([hidden])) .topbar::before { opacity: 0; }
@@ -4173,6 +4192,7 @@ const Launch = {
   near() { if (!R) return false; const s = this.seen(), now = new Set(R.ids); return this.groups(R.scope).some(g => !s[R.scope + '|' + R.mode + '|' + g.id] && g.ids.every(id => now.has(id) || Store.level(R.scope, R.mode, id) === 'good')); },
   boat(scope, id) { return scope === 'us' ? IMG_BOATS_BIG.us : (IMG_BOATS_BIG[id] || IMG_BOATS_BIG.world); },
   play(hero, run, scope, g, mark) {
+    if (Yard.on() && !Launch3.bad && !REDUCED) { Launch3.play(hero, run, scope, g, mark); return; }
     if (REDUCED || !Films.can('launch')) return;
     Films.when('launch', 2500, () => {
       if (mark) { const s = this.seen(); s[mark] = 1; try { localStorage.setItem(this.KEY, JSON.stringify(s)); } catch (e) { } }
@@ -4205,7 +4225,7 @@ const Films = {
   ahead() {                                  // near the end of a round: fetch the endings this round can still reach, one after another
     if (!R || REDUCED || R.i < R.ids.length - 2) return;
     const n = R.ids.length, p = R.results.reduce((s, r) => s + r.pts, 0), lo = p / n * 100, hi = (p + n - R.i) / n * 100, list = [];
-    if (hi > 70) list.push('land'); if (hi > 55 && lo <= 70) list.push(Ends.of(60)); if (lo <= 55) list.push(Ends.of(0)); if (Launch.near()) list.push('launch');      // only the endings whose turn it is (2 to 3 MB each)
+    if (hi > 70) list.push('land'); if (hi > 55 && lo <= 70) list.push(Ends.of(60)); if (lo <= 55) list.push(Ends.of(0)); if (Launch.near()) { if (Yard.on() && !Launch3.bad) Launch3.load().catch(() => { }); else list.push('launch'); }      // only the endings whose turn it is (2 to 3 MB each)
     list.map(k => k === 'land' || k === 'reef' || k === 'launch' ? k : this.pick(k)).filter(k => FILM_HAS[k]).reduce((q, k) => q.then(() => this.load(k)).catch(() => { }), Promise.resolve());
   }
 };
@@ -4425,7 +4445,7 @@ const Yard = (() => {
     }, fail);
   }
   function fail() { bad = true; if (obs) obs.disconnect(); const card = $('#prFleet'); if (card) { card.classList.remove('yd-on'); [...card.children].forEach(c => { c.hidden = false; }); if (box) box.remove(); } Fleet.render(args[0], args[1]); }      // no signal or no 3D: the flat harbour, as before
-  return { on, render, get state() { return { sel, got, yaw, vis, fly: fly.length, list }; } };
+  return { on, render, load, get models() { return data; }, get state() { return { sel, got, yaw, vis, fly: fly.length, list }; } };
 })();
 /* ---------- the fleet: Progress as a harbour ----------
    One ship for each continent (or each US region), lying off the home port (a Blender still, at evening).
@@ -5467,7 +5487,7 @@ const Times = {
   },
   look() { const s = Daily.load(); return this.rpc('race_board', { p_device: s.off ? null : s.device }); },
   async send(k, v, ms, pace) { Board.auto(); const s = Daily.load(); if (s.off) return null; if (!s.c) s.c = Daily.guess(); if (!s.c) return null; return this.rpc('race_submit', { p_device: s.device, p_kind: k, p_country: s.c, p_name_a: s.a, p_name_n: s.n, p_val: v, p_ms: Math.round(ms), p_pace: pace || null }); },
-  open() { showScreen('trial'); $('#trGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); HomeGlobe.aim('world', 'world'); $('#trSea').innerHTML = Sea.html('Leader'); const t0 = performance.now(), go = () => { if (current !== 'trial') return; const t = performance.now(), u = REDUCED ? 1 : clamp((t - t0) / 2600, 0, 1), k = 1 - Math.pow(1 - u, 3); Sea.put($('#trSea'), 'op', .66 * k, t); Sea.put($('#trSea'), 'me', .5 * k, t); if (t - t0 < 9000 && !REDUCED) requestAnimationFrame(go); }; go(); this.paint(); this.look().then(() => { if (current === 'trial') this.paint(); }); },
+  open() { if (Chase.on) return Chase.open(); showScreen('trial'); $('#trGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); HomeGlobe.aim('world', 'world'); $('#trSea').innerHTML = Sea.html('Leader'); const t0 = performance.now(), go = () => { if (current !== 'trial') return; const t = performance.now(), u = REDUCED ? 1 : clamp((t - t0) / 2600, 0, 1), k = 1 - Math.pow(1 - u, 3); Sea.put($('#trSea'), 'op', .66 * k, t); Sea.put($('#trSea'), 'me', .5 * k, t); if (t - t0 < 9000 && !REDUCED) requestAnimationFrame(go); }; go(); this.paint(); this.look().then(() => { if (current === 'trial') this.paint(); }); },
   paint() {
     const l = this.load(), d = this.d, row = (k, f) => { const L = d && d[k].lead; return (L ? `<span class="tr-l"><i></i>${L.me ? 'You are first' : k === 'race' ? 'To beat' : esc(L.u)}<b>${f(L.v)}</b></span>` : d ? '<span class="tr-l">No one yet. Yours would be first</span>' : '') + (l[k] > 0 && !(L && L.me) ? `<span class="tr-m">You<b>${f(l[k])}</b></span>` : ''); };
     $('#trClock .tr-b').innerHTML = row('clock', v => v); $('#trRace .tr-b').innerHTML = row('race', v => mmss(v, true)); $('#trRace .tr-n').textContent = d && d.race.lead && !d.race.lead.me ? `Race ${d.race.lead.u}` : 'Race the leader';
@@ -5544,6 +5564,210 @@ const Race = {
 function foot(go) { $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Time trial</button>'; $('#rnAgain').onclick = go; $('#rnOther').onclick = () => Times.open(); }
 // where that put you. Taking first place brings the dolphins
 function tellLead(r, k, run, nu) { if (run !== Stage.run || !r) return; const m = r[k].me; if (!m || !nu) return; const was = $('#rnFb').textContent; Stage.say(m.rk === 1 ? (was.startsWith('You beat') ? was + '. You are first' : 'You are first') : `You are number ${m.rk} of ${r[k].players}`, m.rk === 1 ? 'ok' : ''); if (m.rk === 1 && r[k].players > 1) Sink.play('dolphins', () => run === Stage.run && current === 'run'); }
+/* ---------- the chase, drawn live ----------
+   A sloop running for it with the kraken behind her. How far back it is drawn is the seconds left, to scale: 0.42 of a boat-length unit a second.
+   Models from chase_models.py (films/chase.json). The arms bend, so they are worked out here every frame. */
+const ChaseScene = (() => {
+  const VM = `#version 300 es
+  layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in float a; layout(location=3) in vec3 c;
+  uniform mat4 V, M; uniform float squash; out vec3 N, C, W; out float A;
+  void main(){ vec3 q = p * 4.0958; q.z *= squash; vec4 w = M * vec4(q, 1.); N = mat3(M) * n; C = c; A = a; W = w.xyz; gl_Position = V * w; }`;
+  const VA = `#version 300 es
+  layout(location=0) in vec2 k; uniform mat4 V; uniform vec4 P[22]; uniform vec3 H; uniform float r0, len; out vec3 N, C, W; out float A;
+  void main(){ int i = int(k.x + .5); float u = k.x / 21., w = P[i].w; vec3 t = normalize(P[min(21, i + 1)].xyz - P[max(0, i - 1)].xyz), in_ = normalize(cos(w) * H - sin(w) * vec3(0., 0., 1.)), s = normalize(cross(t, in_)); in_ = cross(s, t);
+    float r = r0 * pow(1. - u, .75) + .05; N = cos(k.y) * in_ + sin(k.y) * s; W = P[i].xyz + N * r; C = vec3(u * len, k.y > 3.14159 ? k.y - 6.28319 : k.y, r); A = -1.; gl_Position = V * vec4(W, 1.); }`;
+  const FM = `#version 300 es
+  precision highp float; in vec3 N, C, W; in float A; uniform vec3 eye, fog; uniform float storm, wave, t; out vec4 o;
+  void main(){ if (W.z < wave + .04 * sin(W.x * 2.6 + t * 4.) * cos(W.y * 2.1 - t * 3.)) discard; vec3 v = normalize(eye - W), n = normalize(N); if (dot(n, v) < 0.) n = -n; vec3 c = C; float a = A;
+    if (A < 0.) { float s = C.x * 2.3, row = abs(C.y) - .36, under = smoothstep(1.05, .8, abs(C.y)); vec2 q = vec2((fract(s) - .5) / 2.3, row * C.z) / (C.z * .30 + .004); float d = length(q); c = mix(vec3(.80,.21,.17), vec3(.95,.62,.48), under); c = mix(c, vec3(1.,.88,.76), under * smoothstep(1.05, .92, d)); c = mix(c, vec3(.74,.34,.28), under * smoothstep(.5, .4, d)); a = .92 - .25 * under; }
+    vec3 b = pow(c, vec3(2.2)), L = normalize(vec3(.62, -.58, .62)), S = normalize(vec3(-1., .12, .22)); float d = max(0., dot(n, L)), rim = pow(1. - max(0., dot(n, v)), 2.6) * max(0., dot(n, S) + .55);
+    vec3 l = mix(vec3(.46,.44,.58), vec3(.30,.26,.40), storm) * a * (.72 + .28 * n.z) + mix(vec3(1.18,.98,.82), vec3(.86,.66,.62), storm) * d * (.4 + .6 * a); vec3 r = b * l + mix(vec3(1.,.66,.40), vec3(.95,.26,.18), storm) * rim * .75 + pow(max(0., dot(n, normalize(L + v))), 40.) * .16 * a;
+    r = pow(r / (1. + r * .25), vec3(1. / 2.2)); float D = length(eye - W); r = mix(r, fog, (1. - exp(-D * .021)) * .86); r = mix(r, vec3(.80,.93,.96), smoothstep(.16, .0, W.z - wave) * .55); o = vec4(r, 1.); }`;
+  const VQ = `#version 300 es
+  layout(location=0) in vec2 k; out vec2 q; void main(){ q = k; gl_Position = vec4(k, .9999, 1.); }`;
+  // sky above, sea below, in one pass: the sea is where each line of sight meets the water
+  const FQ = `#version 300 es
+  precision highp float; in vec2 q; uniform vec3 eye, F, R, U, kr, sk0, sk1, sk2; uniform vec3 ob[4]; uniform float yh[16]; uniform vec2 tan_; uniform float t, scroll, storm, push, boat, wk; out vec4 o;
+  float h(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.3); }
+  float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  float sea(vec2 p){ return ns(p * vec2(.42, .30) + vec2(0., t * .35)) * .62 + ns(p * vec2(1.25, .95) + vec2(t * .5, -t * .4)) * .38; }
+  vec3 sky(vec3 d){ float e = max(0., d.z); vec3 c = mix(sk2, sk1, smoothstep(0., .16, e)); c = mix(c, sk0, smoothstep(.10, .62, e)); vec3 S = normalize(vec3(-1., .10, .055)); float a = acos(clamp(dot(normalize(d), S), -1., 1.));
+    float cl = ns(vec2(atan(d.y, -d.x) * 5. + t * .012, e * 30.)) * ns(vec2(atan(d.y, -d.x) * 11. - t * .02, e * 60. + 7.)); c = mix(c, sk1 * .62, smoothstep(.22, .50, cl) * smoothstep(.0, .05, e) * (.4 + .5 * storm)); c += mix(vec3(.55,.34,.16), vec3(.5,.10,.05), storm) * exp(-a * 5.) * .75; return mix(c, mix(vec3(1.,.90,.66), vec3(1.,.42,.26), storm), smoothstep(.108, .100, a)); }
+  void main(){ vec3 d = normalize(F + R * q.x * tan_.x + U * q.y * tan_.y); if (d.z > -.0012) { o = vec4(sky(d), 1.); return; }
+    float D = -eye.z / d.z; vec2 p = eye.xy + d.xy * D, w = p + vec2(scroll, 0.); float fd = exp(-D * .045), e = .10 + D * .012, h0 = sea(w), hx = sea(w + vec2(e, 0.)), hy = sea(w + vec2(0., e)); float nr = exp(-D * .16), r0 = ns(w * vec2(3.4, 4.6) + t * .8), r1 = ns((w + vec2(.09, 0.)) * vec2(3.4, 4.6) + t * .8), r2 = ns((w + vec2(0., .09)) * vec2(3.4, 4.6) + t * .8); vec3 n = normalize(vec3((h0 - hx) / e * .75 * fd + (r0 - r1) * 1.5 * nr, (h0 - hy) / e * .75 * fd + (r0 - r2) * 1.5 * nr, 1.));
+    vec3 r = reflect(d, n); r.z = abs(r.z); float fr = .04 + .96 * pow(1. - max(0., dot(-d, n)), 4.); vec3 deep = mix(vec3(.035,.20,.32), vec3(.035,.085,.17), storm), lit = mix(vec3(.10,.44,.55), vec3(.09,.22,.32), storm); vec3 c = mix(deep, lit, smoothstep(.30, .80, h0)); vec3 rs = mix(sk2, sk1, smoothstep(0., .3, r.z)); rs = mix(rs, sk0, smoothstep(.2, .8, r.z)); c = mix(c, rs, fr * .80);
+    vec3 S = normalize(vec3(-1., .10, .055)); c += mix(vec3(1.,.72,.42), vec3(.9,.25,.16), storm) * pow(max(0., dot(r, normalize(S + vec3(0., 0., .06)))), 60.) * .55;
+    float f = 0., nz = ns(w * vec2(2.6, 3.4)), nf = ns(w * vec2(7., 8.)) * .5 + nz * .5; f += smoothstep(.70, .82, h0 + .20 * (nf - .5)) * fd * .8;
+    float bx = boat - p.x; if (bx > 0.) { float g = clamp(bx / 1.1, 0., 14.99); int i = int(g); float y = mix(yh[i], yh[i + 1], g - float(i)), dy = abs(p.y - y), wd = .20 + .13 * bx, fade = exp(-bx * .11); f += (smoothstep(.16 + .05 * bx, 0., abs(dy - wd)) * (.45 + .75 * nf) + smoothstep(wd, wd * .2, dy) * smoothstep(.40, .75, nf + .15 * push) * .8) * fade * (.75 + .6 * push) * smoothstep(0., .5, bx) * wk; }
+    float kd = length((p - kr.xy) * vec2(.92, .8)); f += smoothstep(1.5, .1, abs(kd - 2.7 - .35 * nz)) * smoothstep(.32, .62, nf) * kr.z; f += smoothstep(3.4, 2.2, kd) * .25 * kr.z;
+    for (int i = 0; i < 4; i++) if (ob[i].z > 0.) { float k = length(p - ob[i].xy) / ob[i].z; f += smoothstep(.55, .05, abs(k - 1.15 - .2 * nz)) * (.35 + .75 * nf); }
+    c = mix(c, mix(vec3(.93,.97,.98), vec3(.80,.80,.86), storm), clamp(f, 0., 1.) * .92); c = mix(c, sk2, (1. - exp(-D * .024)) * .80); o = vec4(c, 1.); }`;
+  const VP = `#version 300 es
+  layout(location=0) in vec4 p; layout(location=1) in vec4 c; uniform mat4 V; uniform float px; out vec4 C; void main(){ gl_Position = V * vec4(p.xyz, 1.); gl_PointSize = max(1.5, p.w * px / gl_Position.w); C = c; }`;
+  const FP = `#version 300 es
+  precision highp float; in vec4 C; uniform float dots; out vec4 o; void main(){ float a = C.a; if (dots > .5) { float d = length(gl_PointCoord - .5) * 2.; a *= smoothstep(1., .72, d); } o = vec4(C.rgb * a, a); }`;
+  let cv = null, gl = null, pr = {}, md = {}, arm = null, quad = null, pb = null, data = null, loading = null, S = null;
+  const bytes = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+  const load = () => loading || (loading = fetch('films/chase.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { for (const k in j) j[k] = { v: bytes(j[k].v), i: new Uint16Array(bytes(j[k].i).buffer) }; data = j; }).catch(e => { loading = null; throw e; }));
+  const mul = (a, b) => { const o = []; for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o.push(s); } return o; };
+  const nrm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], D = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  // place, then turn (z), pitch (nose up is +), roll
+  function pose(x, y, z, yaw, pitch, roll, s = 1) { const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(pitch), d = Math.sin(pitch), e = Math.cos(roll), f = Math.sin(roll); return [a * c * s, b * c * s, d * s, 0, (-b * e + a * d * f) * s, (a * e + b * d * f) * s, -c * f * s, 0, (-b * f - a * d * e) * s, (a * f - b * d * e) * s, c * e * s, 0, x, y, z, 1]; }
+  function add(k, g) { const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, g.v, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.i, gl.STATIC_DRAW); [[0, 3, gl.SHORT, 0], [1, 3, gl.BYTE, 6], [2, 1, gl.UNSIGNED_BYTE, 9], [3, 3, gl.UNSIGNED_BYTE, 10]].forEach(q => { gl.enableVertexAttribArray(q[0]); gl.vertexAttribPointer(q[0], q[1], q[2], true, 16, q[3]); }); md[k] = { a, n: g.i.length }; }
+  const RUN = ['ship', 'kraken', 'shark', 'whale', 'rock0', 'rock1'], YARD = ['shore', 'village', 'ways', 'crowd0', 'crowd1'];
+  function init(c, which = RUN) {
+    if (cv === c && gl && !gl.isContextLost()) return; cv = c; gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) throw 'no webgl';
+    const mk = (v, f) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw gl.getShaderInfoLog(x); gl.attachShader(p, x); }); gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = gl.getUniformLocation(p, a); } return { p, u }; };
+    pr = { m: mk(VM, FM), a: mk(VA, FM), q: mk(VQ, FQ), p: mk(VP, FP) }; md = {};
+    for (const k in data) if (which.includes(k)) add(k, data[k]);
+    { const v = [], ix = [], K = 14; for (let i = 0; i < 22; i++) for (let j = 0; j <= K; j++) v.push(i, j * 2 * Math.PI / K); for (let i = 0; i < 21; i++) for (let j = 0; j < K; j++) { const a = i * (K + 1) + j, b = a + K + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } arm = { a: gl.createVertexArray(), n: ix.length }; gl.bindVertexArray(arm.a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW); }
+    quad = gl.createVertexArray(); gl.bindVertexArray(quad); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    pb = { a: gl.createVertexArray(), b: gl.createBuffer() }; gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); [0, 1].forEach(i => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); }); gl.bindVertexArray(null);
+  }
+  // ---- the state of the chase. `left` is the only number the game gives it ----
+  const reset = () => { S = { t: 0, left: 60, gap: 28, scroll: 0, sp: 1, push: 0, slow: 0, x: 0, y: 0, vy: 0, z: 0, vz: 0, roll: 0, vr: 0, pitch: 0, vp: 0, shake: 0, storm: 0, ev: [], ps: [], st: [], yh: new Float32Array(16), rage: 0, end: -1, turn: Math.floor(Math.random() * 4), streak: 0, drip: 0, rise: 0 }; };
+  const rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+  function spray(x, y, z, n, pow, sp = 1, col = [.95, .98, 1]) { for (let i = 0; i < n && S.ps.length < 420; i++) { const a = rnd(0, 6.283), r = rnd(.2, 1.6) * sp; S.ps.push({ x, y, z, vx: Math.cos(a) * r, vy: Math.sin(a) * r, vz: rnd(.45, 1) * pow, r: rnd(.05, .15), l: 0, m: rnd(.6, 1.1), c: col }); } }
+  function streaks(n) { for (let i = 0; i < n; i++) S.st.push({ x: rnd(1, 6), y: rnd(-3.2, 3), z: rnd(.3, 3.6), v: rnd(24, 36), len: rnd(1.4, 3.2), l: 0 }); }
+  const KIND = ['rock', 'shark', 'whale', 'arm'];
+  function good(streak) { S.push = 1; S.slow = 0; S.vp += 1.5; S.streak = streak; streaks(16); spray(.95, S.y, .05, 26, 3.4, 1.1); }
+  function miss(kind) { const k = kind || KIND[S.turn++ % 4], side = Math.random() < .5 ? 1 : -1; S.streak = 0; S.ev.push({ k, t: 0, x: 7.4, y: k === 'rock' ? S.y - .95 : k === 'shark' ? S.y - 1.7 : k === 'whale' ? S.y + 1.55 : S.y - 1.25, side, hit: false, m: 'rock' + Math.floor(Math.random() * 2) }); if (S.ev.length > 4) S.ev.shift(); S.rage = 1; return k; }
+  function jolt(p) { S.shake = Math.max(S.shake, p); }
+  function step(dt) {
+    S.t += dt; const E = S.end >= 0; if (E) S.end += dt; const want = E ? 1.9 - .5 * sm(0, .5, S.end) + 5.2 * sm(1.7, 3.2, S.end) : 2.7 + .42 * Math.min(S.left, 90); S.gap += (want - S.gap) * (1 - Math.exp(-dt * (E ? 7 : S.rage > .3 ? 4.2 : 3)));
+    S.push *= Math.exp(-dt * 2.1); S.slow *= Math.exp(-dt * 2.6); S.rage *= Math.exp(-dt * 1.5); S.shake *= Math.exp(-dt * 5.5); S.storm += (1 - sm(6, 42, E ? 0 : S.left) - S.storm) * (1 - Math.exp(-dt * 1.6)); S.rise = Math.min(1, S.rise + dt * .9);
+    const v = (E ? 1.2 * Math.exp(-S.end * 4) : (5.4 + .16 * Math.min(S.streak, 12) + 9 * S.push) * (1 - .85 * S.slow)); S.sp = v; S.scroll += v * dt; if (S.scroll > 4000) S.scroll -= 4000;
+    S.x += (1.05 * S.push - .75 * S.slow - S.x) * (1 - Math.exp(-dt * 6)); const aim = .55 * Math.sin(S.t * .9) * (1 - S.push); S.vy += ((aim - S.y) * 7 - S.vy * 3.6) * dt; S.y += S.vy * dt; S.vz += (-S.z * 60 - S.vz * 7) * dt; S.z += S.vz * dt;
+    S.vr += ((-.16 - S.vy * .16 + .07 * Math.sin(S.t * 2.1) - S.roll) * 38 - S.vr * 5) * dt; S.roll += S.vr * dt; S.vp += ((.05 * Math.sin(S.t * 3.3) + .13 * S.push - S.pitch) * 46 - S.vp * 5.5) * dt; S.pitch += S.vp * dt;
+    { const n = S.yh, f = v * dt / 1.1; for (let i = 15; i > 0; i--) n[i] += (n[i - 1] - n[i]) * Math.min(1, f); n[0] = S.y; }
+    S.drip += dt * (E ? 0 : v * 3.2); while (S.drip > 1) { S.drip--; if (S.ps.length < 420) S.ps.push({ x: S.x + .95, y: S.y + rnd(-.12, .12), z: .05, vx: -v * .45 + rnd(-.4, .4), vy: (Math.random() < .5 ? -1 : 1) * rnd(.4, 1.3), vz: rnd(.6, 1.5) * (1 + S.push), r: rnd(.03, .08), l: 0, m: .55, c: [.95, .98, 1] }); }
+    for (const e of S.ev) {
+      const was = e.t; e.t += dt;
+      if (e.k === 'rock') { e.x = e.t < .42 ? 7.4 - 6.5 * (e.t / .42) : e.x - Math.max(3, v) * dt; if (!e.hit && e.t >= .40) { e.hit = 1; S.slow = 1; S.vy += 4.2; S.vr -= 4.2; S.vp += 4.2; S.vz += 3.4; jolt(.34); spray(S.x + .7, e.y + .5, .1, 34, 4.2, 1.3); spray(S.x + .6, S.y - .3, .3, 12, 3.6, 1.2, [.52, .32, .18]); Sound.play('crack', 1); Sound.play('splash', .6); buzz([30, 20, 40]); } }
+      if (e.k === 'shark') { e.x = 5.6 - 8.6 * e.t; e.z = -1.1 + 6.6 * e.t - 7.0 * e.t * e.t; if (was < .12 && e.t >= .12) { spray(e.x, e.y, 0, 30, 4.4, 1.1); Sound.play('splash', .8); } if (!e.hit && e.t >= .30) { e.hit = 1; S.slow = .8; S.vy += 5.6; S.vr -= 3; S.vz += 1.6; jolt(.16); buzz([20, 20, 30]); } if (was < .82 && e.t >= .82) { spray(e.x, e.y, 0, 30, 3.8, 1.2); Sound.play('splash', .5); } }
+      if (e.k === 'whale') { e.x = 3.2 - 3.6 * e.t; if (was < .05 && e.t >= .05) spray(e.x, e.y, 0, 26, 3.2, 1.4); if (!e.hit && e.t >= .50) { e.hit = 1; S.slow = .9; S.vy -= 5.4; S.vr += 9; S.vz += 4.6; jolt(.30); spray(e.x - .4, e.y, 0, 60, 5.2, 1.9); Sound.play('boom', .8); Sound.play('splash', 1); buzz([40, 20, 40]); } }
+      if (e.k === 'arm') { e.x = 1.3 - .9 * e.t; if (was < .03 && e.t >= .03) { spray(e.x, e.y, 0, 34, 4.2, 1.2); Sound.play('burst', .7); } if (!e.hit && e.t >= .44) { e.hit = 1; S.slow = 1; S.vy += 4.6; S.vr -= 5.5; S.vz -= 1.5; jolt(.26); spray(S.x + .2, S.y - .4, .5, 16, 3.6, 1.2, [.52, .32, .18]); Sound.play('crack', .9); buzz([30, 20, 40]); } }
+    }
+    S.ev = S.ev.filter(e => e.t < (e.k === 'rock' ? 4 : 1.35));
+    for (const p of S.ps) { p.l += dt; p.x += (p.vx - v * .5) * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= 9.5 * dt; } S.ps = S.ps.filter(p => p.l < p.m && p.z > -.06); for (const s of S.st) { s.l += dt; s.x -= s.v * dt; } S.st = S.st.filter(s => s.l < .7);
+  }
+  const Z = new Float32Array(88);
+  function draw() {
+    if (!gl || gl.isContextLost()) return; const w = cv.width, h = cv.height, asp = w / h, k = cl((S.gap - 2) / 20), E = S.end;
+    // she always sits low on the right; the lens goes with the space, and comes in as it closes
+    const sh = S.shake, j = [sh * Math.sin(S.t * 71), sh * Math.cos(S.t * 63) * .7], fov = (asp > 1.6 ? .50 : .64) + .10 * S.push, eye = [7.9 + .5 * k, -4.15 - .35 * k + j[0] * .6, 1.75 + .35 * k + j[1] * .6], at = [-3.4 + j[0] * .3, -.75, 2.02 + j[1] * .4];
+    const F = nrm(at.map((v, i) => v - eye[i])), R = nrm(X(F, [0, 0, 1])), U = X(R, F), ty = Math.tan(fov / 2), tx = ty * asp, n = .3, f = 90, P = [1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0], L = [R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -D(R, eye), -D(U, eye), D(F, eye), 1], V = mul(P, L);
+    const mx = (a, b) => a.map((v, i) => v + (b[i] - v) * S.storm), s0 = mx([.15, .17, .40], [.035, .035, .10]), s1 = mx([.62, .34, .52], [.26, .07, .15]), s2 = mx([.99, .66, .44], [.66, .18, .17]);
+    gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+    const up = sm(0, 1, S.rise), kx = -S.gap, ky = S.yh[Math.min(15, Math.round(S.gap / 1.1))] * .6 + .25, kz = -5.2 * (1 - up) + .14 * Math.sin(S.t * 2.4) - .1;
+    let q = pr.q; gl.useProgram(q.p); const ob = new Float32Array(12); S.ev.forEach((e, i) => { const r = e.k === 'rock' ? .95 : e.k === 'arm' ? .5 : e.k === 'whale' ? .8 : e.t < .25 || e.t > .75 ? .5 : 0; ob.set([e.x, e.y, r], i * 3); });
+    gl.uniform3fv(q.u.eye, eye); gl.uniform3fv(q.u.F, F); gl.uniform3fv(q.u.R, R); gl.uniform3fv(q.u.U, U); gl.uniform3f(q.u.kr, kx, ky, up); gl.uniform3fv(q.u.sk0, s0); gl.uniform3fv(q.u.sk1, s1); gl.uniform3fv(q.u.sk2, s2); gl.uniform3fv(q.u.ob, ob); gl.uniform1fv(q.u.yh, S.yh); gl.uniform2f(q.u.tan_, tx, ty); gl.uniform1f(q.u.t, S.t); gl.uniform1f(q.u.scroll, S.scroll); gl.uniform1f(q.u.storm, S.storm); gl.uniform1f(q.u.push, S.push); gl.uniform1f(q.u.boat, S.x + .9); gl.uniform1f(q.u.wk, E >= 0 ? 1 - sm(.5, 1.6, E) : 1); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const base = p => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.V, false, V); gl.uniform3fv(p.u.eye, eye); gl.uniform3fv(p.u.fog, s2); gl.uniform1f(p.u.storm, S.storm); gl.uniform1f(p.u.wave, 0); gl.uniform1f(p.u.t, S.t); };
+    base(pr.m); const put = (m, M, sq = 1) => { gl.uniformMatrix4fv(pr.m.u.M, false, M); gl.uniform1f(pr.m.u.squash, sq); gl.bindVertexArray(md[m].a); gl.drawElements(gl.TRIANGLES, md[m].n, gl.UNSIGNED_SHORT, 0); };
+    const sink = E >= 0 ? sm(.75, 1.7, E) : 0; put('ship', pose(S.x, S.y, -.02 + S.z * .5 + .06 * Math.sin(S.t * 2.7) - 3.4 * sink * sink, S.vy * .13, S.pitch - .5 * sink, S.roll + (E >= 0 ? .5 * sm(.35, 1.2, E) : 0)));
+    const lunge = .16 * S.rage + .05 * Math.sin(S.t * 2.4) + (E >= 0 ? .22 * sm(0, .4, E) : 0); put('kraken', pose(kx, ky, kz - 1.1 * sink * (1 - sm(1.7, 2.6, E)), 0, -lunge, .05 * Math.sin(S.t * 1.7), 1.25), 1 + .035 * Math.sin(S.t * 4.8) + .05 * S.rage);
+    for (const e of S.ev) { if (e.k === 'rock') put(e.m, pose(e.x, e.y, 0, e.side * 2, 0, 0, 1)); if (e.k === 'shark') put('shark', pose(e.x, e.y, e.z, Math.PI, Math.atan2(6.6 - 14 * e.t, 8.6), .35, 1.15)); if (e.k === 'whale') { const u = e.t, z = -3.2 + 3.1 * sm(0, .34, u) - 3.4 * sm(.62, 1.2, u), sl = 1.15 * sm(.34, .52, u); put('whale', pose(e.x, e.y, z, -1.9, -sl * .9, 0, 1.05)); } }
+    // ---- arms: a base, a way to bend, and an angle that runs along them ----
+    base(pr.a); gl.bindVertexArray(arm.a); const near = E >= 0 ? 1 - .8 * sm(1.6, 2.6, E) : sm(9.5, 4.2, S.gap);
+    const bend = (bx, by, bz, hx, hy, len, r0, fn) => { let x = bx, y = by, z = bz; const d = len / 21; for (let i = 0; i < 22; i++) { const a = fn(i / 21); Z.set([x, y, z, a], i * 4); x += d * Math.sin(a) * hx; y += d * Math.sin(a) * hy; z += d * Math.cos(a); } gl.uniform4fv(pr.a.u.P, Z); gl.uniform3f(pr.a.u.H, hx, hy, 0); gl.uniform1f(pr.a.u.r0, r0); gl.uniform1f(pr.a.u.len, len); gl.drawElements(gl.TRIANGLES, arm.n, gl.UNSIGNED_SHORT, 0); };
+    const T = S.t, G = E >= 0 ? sm(.12, .55, E) * (1 - sm(1.5, 2.4, E)) : 0;
+    [[1.9, -1.9, .92, -.4, 4.6, .34, 0, 1], [1.9, 2.0, .92, .4, 4.5, .34, 2.1, 1], [.4, -2.9, .5, -.87, 4.9, .36, 1.2, 0], [.3, 3.0, .5, .87, 4.8, .36, 3.4, 0], [-1.6, -2.4, -.3, -.95, 4.2, .32, 4.6, 0], [-1.6, 2.6, -.3, .95, 4.2, .32, 5.5, 0]].forEach(([bx, by, hx, hy, L0, r0, ph, front]) => {
+      const go = front ? near : near * .35, st = Math.sin(T * 3.1 + ph), ax = hx + (1 - hx) * go * .8, ay = hy * (1 - go * .75) - Math.sign(by) * go * (.28 + .3 * G), l = Math.hypot(ax, ay), len = L0 * (1 + go * .22 + .12 * S.rage);
+      bend(kx + bx, ky + by, kz - .5, ax / l, ay / l, len, r0, u => { const curl = sm(.5, 1, u), idle = -.25 + .75 * u + .42 * Math.sin(5.6 * u - T * 3.4 + ph) * u + 2.1 * curl * (.62 + .38 * st), reach = .30 + 1.15 * Math.pow(u, .6) + .26 * Math.sin(6 * u - T * 5 + ph) * u + .9 * curl * (.3 + .3 * st), grab = .05 + 2.75 * Math.pow(u, 1.25); let a = idle + (reach - idle) * go; if (front) a += (grab - a) * G; return a; });
+    });
+    for (const e of S.ev) if (e.k === 'arm') { const u0 = e.t, e0 = 1 - Math.pow(1 - cl(u0 / .3), 3), s = sm(.26, .48, u0), dn = sm(.75, 1.25, u0); bend(e.x, e.y, -3.6 + 3.3 * e0 - 4.2 * dn, -.35, .94, 3.7, .30, u => -.45 * (1 - s) * u * 2 + (.15 + 2.3 * Math.pow(u, 1.2)) * s + 1.8 * sm(.6, 1, u) * (1 - s) * -1 + .2 * Math.sin(6 * u - T * 6) * u); }
+    if (E >= 0) for (const [bx, by, hx, hy, ph] of [[.9, -1.3, -.3, .95, 0], [-.8, 1.4, .2, -.98, 2]]) { const e0 = 1 - Math.pow(1 - cl((E - .1) / .35), 3); bend(S.x + bx, S.y + by, -3.4 + 3.1 * e0 - 3.4 * sink * sink, hx, hy, 3.8, .30, u => -.3 * (1 - G) + (.1 + 2.7 * Math.pow(u, 1.15)) * G + .25 * Math.sin(6 * u - T * 5 + ph) * u); }
+    // ---- spray, splinters and wind ----
+    specks(V, h / ty);
+    gl.bindVertexArray(null);
+  }
+  // ---------- a finished ship goes down the ways and into the sea ----------
+  const WAY = x => .52 - .165 * (x + 4.2), HUES = [[1, .82, .36], [.98, .45, .40], [.46, .84, .98], [1, .95, .86], [.86, .60, .98]];
+  let A = null;
+  function ready(lo) { reset(); A = { t: 0, lo, x: -4.5, v: 0, z: 0, vz: 0, p: -.163, vp: 0, r: 0, vr: 0, wet: 0, boom: 2.7, n: 0 }; S.storm = .12; }
+  function slip(dt) {
+    A.t += dt; S.t += dt; S.shake *= Math.exp(-dt * 5); const go = A.t > .9, on = A.x < .1; const rail = WAY(A.x) - A.lo - .01, sea = -.02 + .05 * Math.sin(S.t * 2.2);
+    if (go) A.v += (on ? 3.1 : -A.v * 2.7) * dt; if (!on) A.v = Math.max(A.v, .10); A.x += A.v * dt;
+    if (rail > sea && on) { A.z = rail; A.vz = -A.v * .165; A.p = -.163; } else { if (!A.wet) { A.wet = A.t; A.vp = -1.7; A.vr = .8; S.shake = .16; for (const sg of [-1, 1]) for (let i = 0; i < 90; i++) S.ps.push({ x: A.x + rnd(-.6, 1.3), y: sg * rnd(.25, .5), z: .05, vx: A.v * rnd(.2, .9), vy: sg * rnd(.8, 3), vz: rnd(1.6, 5.4), r: rnd(.05, .15), l: 0, m: rnd(.8, 1.4), c: [.95, .98, 1] }); Sound.play('splash', 1); Sound.play('boom', .5); buzz([30, 30, 60]); } A.vz += ((sea - A.z) * 34 - A.vz * 3.4) * dt; A.z += A.vz * dt; A.vp += ((.03 * Math.sin(S.t * 2.7) - A.p) * 26 - A.vp * 2.4) * dt; A.p += A.vp * dt; A.vr += ((.05 * Math.sin(S.t * 1.9) - A.r) * 24 - A.vr * 1.5) * dt; A.r += A.vr * dt; }
+    if (A.wet && A.v > .4) for (let i = 0; i < 2; i++) S.ps.push({ x: A.x + 1, y: rnd(-.2, .2), z: .05, vx: A.v * .3, vy: (Math.random() < .5 ? -1 : 1) * rnd(.4, 1.5), vz: rnd(.5, 1.5), r: rnd(.03, .08), l: 0, m: .6, c: [.95, .98, 1] });
+    if (A.t > A.boom && A.n < 12) { A.boom += rnd(.22, .5); const c = HUES[A.n++ % 5], [E0, F0, R0, U0, wide] = A.cam || [[9, -5, 2], [-.9, .4, .05], [.4, .9, 0], [0, 0, 1], .2], o = 19 * wide, across = rnd(-.62, .62) * o, high = rnd(4.4, 7.2), [x, y, z] = [0, 1, 2].map(i => E0[i] + F0[i] * 19 + R0[i] * across + U0[i] * high), k = rnd(2.2, 3.4); for (let i = 0; i < 54; i++) { const a = rnd(0, 6.283), u = rnd(-1, 1), q = Math.sqrt(1 - u * u) * k * rnd(.82, 1); S.ps.push({ x, y, z, vx: Math.cos(a) * q, vy: Math.sin(a) * q, vz: u * k, r: rnd(.05, .10), l: 0, m: rnd(1, 1.6), c, f: 1 }); } Sound.play('burst', .45); }
+    for (const p of S.ps) { p.l += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.f ? 1.3 : 9.5) * dt; if (p.f) { const d = Math.exp(-dt * 1.3); p.vx *= d; p.vy *= d; p.vz *= d; } } S.ps = S.ps.filter(p => p.l < p.m && (p.f || p.z > -.06));
+  }
+  function drawSlip() {
+    if (!gl || gl.isContextLost()) return; const w = cv.width, h = cv.height, asp = w / h, u = sm(0, 6, A.t), sh = S.shake, tall = asp < .8, near = tall ? 1 : .82, a = -.50 - .50 * u, d = (10.6 - 1.9 * u) * near, fov = tall ? .80 : .62, at = [A.x + .45 - .3 * u, .1, (tall ? 2.15 : 1.4) + .5 * (1 - u)], eye = [at[0] + d * Math.cos(a), at[1] + d * Math.sin(a) + sh * Math.sin(S.t * 71) * .4, 1.9 + .7 * (1 - u) + sh * Math.cos(S.t * 63) * .4];
+    const F = nrm(at.map((v, i) => v - eye[i])), R = nrm(X(F, [0, 0, 1])), U = X(R, F), ty = Math.tan(fov / 2), tx = ty * asp, n = .3, f = 90, P = [1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0], V = mul(P, [R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -D(R, eye), -D(U, eye), D(F, eye), 1]);
+    A.cam = [eye, F, R, U, tx]; const s0 = [.13, .13, .36], s1 = [.52, .29, .52], s2 = [.96, .62, .48]; gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
+    const q = pr.q; gl.useProgram(q.p); const ob = new Float32Array(12); if (A.wet) { const g = A.t - A.wet; ob.set([A.x * .5 + .5, 0, .9 + 2.2 * g * Math.exp(-g * .25)], 0); if (g > 2.4) ob[2] = 0; } gl.uniform3fv(q.u.eye, eye); gl.uniform3fv(q.u.F, F); gl.uniform3fv(q.u.R, R); gl.uniform3fv(q.u.U, U); gl.uniform3f(q.u.kr, -99, 0, 0); gl.uniform3fv(q.u.sk0, s0); gl.uniform3fv(q.u.sk1, s1); gl.uniform3fv(q.u.sk2, s2); gl.uniform3fv(q.u.ob, ob); gl.uniform1fv(q.u.yh, new Float32Array(16)); gl.uniform2f(q.u.tan_, tx, ty); gl.uniform1f(q.u.t, S.t); gl.uniform1f(q.u.scroll, S.t * .25); gl.uniform1f(q.u.storm, .12); gl.uniform1f(q.u.push, 0); gl.uniform1f(q.u.boat, A.x + .9); gl.uniform1f(q.u.wk, A.wet ? cl(A.v / 2.5) : 0); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const m = pr.m; gl.useProgram(m.p); gl.uniformMatrix4fv(m.u.V, false, V); gl.uniform3fv(m.u.eye, eye); gl.uniform3fv(m.u.fog, s2); gl.uniform1f(m.u.storm, .12); gl.uniform1f(m.u.wave, 0); gl.uniform1f(m.u.t, S.t); gl.uniform1f(m.u.squash, 1); const put = (k, M) => { gl.uniformMatrix4fv(m.u.M, false, M); gl.bindVertexArray(md[k].a); gl.drawElements(gl.TRIANGLES, md[k].n, gl.UNSIGNED_SHORT, 0); };
+    put('shore', pose(0, 0, 0, 0, 0, 0, 5)); put('village', pose(0, 0, 0, 0, 0, 0, 5)); put('ways', pose(0, 0, 0, 0, 0, 0, 2.5)); const hop = A.t > .9 ? 1 : .15; put('crowd0', pose(0, 0, .17 * hop * Math.abs(Math.sin(S.t * 6.1)), 0, 0, 0, 2)); put('crowd1', pose(0, 0, .17 * hop * Math.abs(Math.sin(S.t * 5.3 + 1)), 0, 0, 0, 2)); put('hero', pose(A.x, 0, A.z, 0, A.p, A.r));
+    specks(V, h / ty);
+  }
+  function specks(V, px) {
+    const N = S.ps.length; if (!N && !S.st.length) return; const g = pr.p, B = []; gl.useProgram(g.p); gl.uniformMatrix4fv(g.u.V, false, V); gl.uniform1f(g.u.px, px); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      for (const p of S.ps) B.push(p.x, p.y, p.z, p.r, ...p.c, .95 * (1 - Math.pow(p.l / p.m, 2)));
+      for (const s of S.st) { const a = .5 * Math.sin(Math.PI * cl(s.l / .7)), t = .012; [[0, -t, 0], [s.len, 0, a], [0, t, 0]].forEach(([dx, dz, al]) => B.push(s.x + dx, s.y, s.z + dz, 1, 1, 1, 1, al || a)); }
+      gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.DYNAMIC_DRAW); gl.uniform1f(g.u.dots, 1); if (N) gl.drawArrays(gl.POINTS, 0, N); gl.uniform1f(g.u.dots, 0); if (S.st.length) gl.drawArrays(gl.TRIANGLES, N, S.st.length * 3); gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  function size() { const r = cv.parentNode.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (S && S.lo ? .7 : 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
+  return { load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
+})();
+/* ---------- a finished ship is launched: the same model that stood on the stand, down the ways and into the sea ---------- */
+const Launch3 = {
+  bad: false, MS: 8200, load() { return Promise.all([ChaseScene.load(), Yard.load()]); },
+  play(hero, run, scope, g, mark) {
+    const here = () => hero.isConnected && hero.dataset.run === run; let late = false; const t = setTimeout(() => { late = true; }, 6000);
+    this.load().then(() => { clearTimeout(t); if (late || !here()) return; if (mark) { const s = Launch.seen(); s[mark] = 1; try { localStorage.setItem(Launch.KEY, JSON.stringify(s)); } catch (e) { } } this.show(scope === 'us' ? 'us' : g.id === 'all' ? 'world' : g.id, g.id === 'all' ? (scope === 'us' ? 'Every state' : 'The whole world') : g.name); }).catch(() => { clearTimeout(t); this.bad = true; if (here()) Launch.play(hero, run, scope, g, mark); });      // no 3D: the older film
+  },
+  show(k, name) {
+    const C = ChaseScene, ov = document.createElement('div'); ov.className = 'ln'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', name + ' mastered'); ov.innerHTML = `<canvas></canvas><div class="ln-t"><b>${esc(name)}</b>mastered</div><button class="cut-skip" type="button">Skip</button>`; document.body.appendChild(ov); const cv = $('canvas', ov);
+    try { C.reset(); C.init(cv, C.YARD); C.add('hero', Yard.models[k]); } catch (e) { ov.remove(); this.bad = true; return; }
+    C.ready(Yard.models[k].lo); C.size(); let last = 0, over = false; const t0 = performance.now(), end = () => { if (over) return; over = true; Sound.water(false); document.removeEventListener('keydown', key); ov.classList.remove('in'); setTimeout(() => { ov.remove(); C.free(); }, 380); }, key = e => { if (e.key === 'Escape') end(); }; document.addEventListener('keydown', key); $('.cut-skip', ov).onclick = end; Sound.water(true); Sound.play('creak', .8, .5); Sound.play('chain', .7, .9);
+    const f = now => { if (over) return; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; C.slip(dt); C.size(); C.drawSlip(); if (C.a.wet && !ov.classList.contains('named')) { ov.classList.add('named'); Sound.play('win', .8, .3); } if (C.a.t * 1000 > this.MS) return end(); requestAnimationFrame(f); }; C.drawSlip(); requestAnimationFrame(() => { ov.classList.add('in'); requestAnimationFrame(f); });
+  }
+};
+/* ---------- the time trial (Dec 29): a minute's start on the kraken ----------
+   60 seconds. A country found is +3, a wrong tap is -5. The seconds left are the water between you and it. */
+const Chase = {
+  on: false || /[?&]chase\b/.test(location.search), START: 60000, GAIN: 3000, LOSS: 5000,
+  open() {
+    this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = Ladder.order(); this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; const best = Times.load().clock || 0;
+    Stage.open(this, 'chase').then(run => { Stage.look(15, 15, 1); this.lead(run); $('#rnFoot').innerHTML = '<button class="btn primary" id="chGo">Go</button>'; $('#chGo').onclick = () => this.go(run); });
+    $('#rnTop').innerHTML = ''; $('#rnBars').innerHTML = `<canvas id="chSea" aria-hidden="true"></canvas><div class="ch-n" id="chN"></div>`; Stage.main('Outrun the kraken'); $('#rnFb').innerHTML = '<span class="ch-k good">Right <b>+3</b></span><span class="ch-k bad">Wrong <b>-5</b></span>'; this.best(best); this.scene();
+  },
+  best(b) { const L = Times.d && Times.d.clock.lead; $('#chN').innerHTML = L && !L.me ? `<span>${esc(L.u)}</span><b>${L.v}</b>` : b ? `<span>Your best</span><b>${b}</b>` : ''; },
+  lead(run) { Times.look().then(() => { if (run === Stage.run && this.phase === 'wait') this.best(Times.load().clock || 0); }); },
+  scene() {
+    const run = Stage.run, C = ChaseScene; C.reset(); C.s.left = 60;
+    C.load().then(() => {
+      if (run !== Stage.run) return; const cv = $('#chSea'); C.init(cv); C.size(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { if (run === Stage.run) { C.init(cv); if (REDUCED) C.draw(); } });
+      if (REDUCED) { C.s.rise = 1; C.step(.016); C.draw(); this.still = setInterval(() => { if (run !== Stage.run) return clearInterval(this.still); C.size(); C.s.gap = 2.7 + .42 * Math.min(this.left / 1000, 90); C.s.storm = 1 - clamp((this.left / 1000 - 6) / 36, 0, 1); C.draw(); }, 500); return; }
+      let last = performance.now(), slow = 0; const f = now => { if (run !== Stage.run || !cv.isConnected) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; slow += ((dt > .028 ? 1 : 0) - slow) * .02; if (slow > .6 && !C.s.lo) { C.s.lo = 1; slow = 0; } C.left = this.left / 1000; C.step(dt); C.size(); C.draw(); requestAnimationFrame(f); }; requestAnimationFrame(f);
+    }).catch(() => { if (run === Stage.run) $('#scr-run').classList.add('nosea'); this.flat = true; });      // no 3D: a plain bar of the seconds left
+  },
+  go(run) {
+    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = ''; $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); this.ask(); this.tick(run);
+  },
+  ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
+  tick(run) {
+    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.clock(); requestAnimationFrame(() => this.tick(run));
+  },
+  clock() {
+    const s = Math.ceil(this.left / 1000), t = $('#rnTop .rn-t'); if (t && t.textContent !== String(s)) { t.textContent = s; t.classList.toggle('low', s <= 10); if (s <= 10 && s < this.beat) { Sound.play('slam', .35 + (10 - s) * .05); buzz(8); again(t, 'thump'); if (s === 10) Sound.play('roar', 1); } this.beat = s; }
+    if (this.flat) $('#rnBars').style.setProperty('--g', clamp(this.left / 60000, 0, 1));
+  },
+  tap(id) {
+    if (this.over) return;
+    if (id !== this.cur) { this.tries++; this.streak = 0; this.left -= this.LOSS; Stage.fly('-5', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (!REDUCED && ChaseScene.s) ChaseScene.miss(); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
+    const clean = this.tries < 3; Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
+  },
+  end(away) {
+    if (this.over) return; this.over = true; this.phase = 'done'; Stage.live = false; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
+    if (!away) { if (ChaseScene.s && !REDUCED) ChaseScene.end(); Sound.play('roar', 1); Sound.play('boom', .9, .35); Sound.play('crack', 1, .45); Sound.play('bubbles', 1, 1.1); buzz([60, 40, 90]); } else Sound.play('win');
+    Stage.main(away ? 'You got away' : 'It got you'); Stage.say('');
+    setTimeout(() => { if (run !== Stage.run) return; $('#scr-run').classList.add('end'); $('#rnTop').innerHTML = ''; $('#chN').innerHTML = ''; HomeGlobe.ease(); Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : best ? `Your best is ${best}` : ''); $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Home</button>'; $('#rnAgain').onclick = () => this.open(); $('#rnOther').onclick = () => showScreen('play'); if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu)); }, away ? 600 : 1900);
+  },
+  shut() { this.over = true; clearInterval(this.still); this.flat = false; const run = Stage.run; setTimeout(() => { if (Stage.who !== Chase || (current !== 'run')) ChaseScene.free(); }, 60); }
+};
 /* ---------- the tutorial: every step is played, nothing is kept or scored ---------- */
 const Tour = {
   KEY: 'atlas-tour-v1', STEPS: ['find', 'zoom', 'tiny', 'duel', 'ladder', 'badges', 'ready'], fake: null, target: null,
@@ -5618,7 +5842,7 @@ const Next = {
   bar() { const t = Board.data && Board.data.ok !== false && Board.data.top && Board.data.top[0], e = $('#leadBar .lb-1'); e.innerHTML = t ? `${t.me ? 'You are first' : esc(Names.of(t))}<b>${t.m}</b>` : ''; },
   start(hash) {
     if (!this.on) return; $('#rankBtn').hidden = true; $('#trialBtn').hidden = false; $('#leadBar').hidden = false; $('#nmHow').hidden = false; $('#pracBtn span').textContent = 'Voyage'; $('#weakBtn').textContent = 'Weak spots'; $('#prWeakBtn').textContent = 'Play these'; document.body.classList.add('next');
-    $('#trialBtn').onclick = () => Times.open(); $('#leadBar').onclick = () => showScreen('board'); $('#trBack').onclick = () => showScreen('play'); $('#trClock').onclick = () => Clock.open(); $('#trRace').onclick = () => Race.open(); $('#rnBack').onclick = () => (Stage.who === Tour ? showScreen('play') : Times.open()); $('#rnSkip').onclick = () => showScreen('play'); $('#nmHow').onclick = () => { $('#nameDlg').hidden = true; Tour.open(); };
+    $('#trialBtn').onclick = () => Times.open(); $('#leadBar').onclick = () => showScreen('board'); $('#trBack').onclick = () => showScreen('play'); $('#trClock').onclick = () => Clock.open(); $('#trRace').onclick = () => Race.open(); $('#rnBack').onclick = () => (Stage.who === Tour || Stage.who === Chase ? showScreen('play') : Times.open()); $('#rnSkip').onclick = () => showScreen('play'); $('#nmHow').onclick = () => { $('#nameDlg').hidden = true; Tour.open(); };
     { const z = [['#eZin', 1.8], ['#eZout', 1 / 1.8]]; z.forEach(([q, f]) => { const was = $(q).onclick; $(q).onclick = () => (Atlas.up ? HomeGlobe.zoomBy(f) : was()); }); const fit = $('#eZfit').onclick; $('#eZfit').onclick = () => (Atlas.up ? Atlas.fit() : fit()); const em = $('#eEmbT').onclick; $('#eEmbT').addEventListener('click', () => { const g = HomeGlobe.g(); if (Atlas.up && g) { g.emb = $('#eEmbT').classList.contains('on'); HomeGlobe.kick(); } }); $('#exQuiz').textContent = 'Play this area'; $('#exLabels').parentNode.lastChild.nodeValue = ' Show names'; Flags.load().catch(() => { }); }
     this.bar(); setTimeout(() => { if (Board.data) return this.bar(); const s = Daily.load(); Board.rpc('progress_board', { p_device: s.board ? s.device : null }).then(r => { if (r && r.ok) { Board.data = Board.data || r; this.bar(); } }); }, 1500); Tour.first(hash);
   }
