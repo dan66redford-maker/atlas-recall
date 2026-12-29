@@ -818,6 +818,15 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
 #scr-duel.end #duFoot { grid-template-columns: 1fr 1fr; } #scr-duel.end #duFriend, #scr-duel.end #duNew:first-child { grid-column: 1 / 3; }
 @media (max-width: 350px) { .du-p { padding: 6px; column-gap: 6px; } .du-p b { font-size: 12px; } }
 #duFlat { display: none; } #duGlobe.flat .globebox { display: none; } #duGlobe.flat #duFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* ---- the page is exactly one screen (Dec 28): only lists inside it scroll ---- */
+html, body { overflow: hidden; overscroll-behavior: none; }
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } #splash, .cut { height: 100vh; bottom: auto; } }
+.tabs { padding-bottom: max(0px, env(safe-area-inset-bottom) - 14px); }
+#scr-play { overflow: hidden; padding-top: 0; padding-bottom: 14px; }
+#scr-play .hero { flex: 1 1 0; min-height: 0; } #scr-play .front { flex: none; } #scr-play .hero .globebox { height: 100%; }
+@media (min-height: 760px) { #goBtn, #duelBtn, #ladderBtn { min-height: 76px !important; } #scr-play .door, #scr-play .daily { min-height: 74px; } }
+@media (max-height: 420px) { #scr-play { overflow-y: auto; } #scr-play .hero { flex: none; height: 180px; } }
 </style>
 </head>
 <body>
@@ -4338,7 +4347,7 @@ const HomeGlobe = (() => {
   const cvo = document.createElement('canvas'), ox2 = cvo.getContext('2d'); cvo.className = 'g4'; box.appendChild(cvo);
   let game = null, tgt = null, vel = null, downAt = null, settleT = 0; const EMBIM = {};
   const COL = { target: '#4cc9f0', ok: '#2fb84a', retry: '#fab219', miss: '#e04848' };
-  const angle = (a, b) => ((a - b + 540) % 360) - 180, base = () => (game ? Math.max(Math.min(W * 0.62, H * 0.49), Math.min(W, H) * 0.45) : Math.min(W, H) * 0.43);
+  const angle = (a, b) => ((a - b + 540) % 360) - 180, base = () => (game ? Math.max(Math.min(W * 0.62, H * 0.49), Math.min(W, H) * 0.45) : Math.min(W * 0.465, H * 0.44));
   function start(el, inSet, onTap, onTerr) {
     el.appendChild(box); worn = null; fl = false; flagKey = '';
     game = { inSet, onTap, onTerr, state: new Map(), named: [], ring: null, flash: new Map(), pop: null, ripple: null, emb: game ? game.emb : true, items: null };
@@ -4410,8 +4419,8 @@ const HomeGlobe = (() => {
   }
   function drawStars(now) { ctx.clearRect(0, 0, W, H); stars.forEach(s => { ctx.fillStyle = `rgba(214, 230, 245, ${(s[3] * (0.65 + 0.35 * Math.sin(now / 900 + s[4]))).toFixed(3)})`; ctx.beginPath(); ctx.arc(s[0] * W, s[1] * H, s[2], 0, 6.2832); ctx.fill(); }); }
   function draw(now) {
-    if (G3 && !G3.lost()) { G3.draw(lon, lat, Math.min(W, H) * 0.43 * zoom * DPR, W / 2 * DPR, H / 2 * DPR); return; }
-    const r = Math.min(W, H) * 0.43 * zoom, cx = W / 2, cy = H / 2, lat0 = lat; lat = Math.round(lat * 2) / 2;      // half-degree steps: the lighting table is reused between frames
+    if (G3 && !G3.lost()) { G3.draw(lon, lat, Math.min(W * 0.465, H * 0.44) * zoom * DPR, W / 2 * DPR, H / 2 * DPR); return; }
+    const r = Math.min(W * 0.465, H * 0.44) * zoom, cx = W / 2, cy = H / 2, lat0 = lat; lat = Math.round(lat * 2) / 2;      // half-degree steps: the lighting table is reused between frames
     const proj = d3.geoOrthographic().translate([cx, cy]).scale(r).clipAngle(90).rotate([-lon, -lat]), path = d3.geoPath(proj, ctx);
     ctx.clearRect(0, 0, W, H);
     stars.forEach(s => { ctx.fillStyle = `rgba(214, 230, 245, ${(s[3] * (0.65 + 0.35 * Math.sin(now / 900 + s[4]))).toFixed(3)})`; ctx.beginPath(); ctx.arc(s[0] * W, s[1] * H, s[2], 0, 6.2832); ctx.fill(); });
@@ -4461,7 +4470,7 @@ const HomeGlobe = (() => {
       const k = 57.3 / (base() * zoom), n = performance.now(); drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y)); if (drag.far < 7) return;
       lon = drag.lon0 - (e.clientX - drag.x) * k / Math.max(0.35, Math.cos(lat / 57.3)); lat = clamp(drag.lat0 + (e.clientY - drag.y) * k, -85, 85);
       if (n - drag.pt > 24) { const s = 1000 / (n - drag.pt); drag.v = [-(e.clientX - drag.px) * k * s, (e.clientY - drag.py) * k * s, n]; drag.px = e.clientX; drag.py = e.clientY; drag.pt = n; } kick(); return; }
-    if (drag && !pinch) { lon = drag.lon0 - (e.clientX - drag.x) / (Math.min(W, H) * 0.43 * zoom) * 57.3; if (REDUCED) { still = false; kick(); } } });
+    if (drag && !pinch) { lon = drag.lon0 - (e.clientX - drag.x) / (Math.min(W * 0.465, H * 0.44) * zoom) * 57.3; if (REDUCED) { still = false; kick(); } } });
   const up = e => { if (game) { const d = drag; drag = null; if (!d || pinch) return; if (d.far < 7 && e.type === 'pointerup' && performance.now() - d.t < 700) { const r = box.getBoundingClientRect(); tapAt(e.clientX - r.left, e.clientY - r.top); } else if (d.v && performance.now() - d.v[2] < 80 && !REDUCED) vel = [clamp(d.v[0], -300, 300), clamp(d.v[1], -200, 200)]; kick(); return; }
     if (drag && want.spin) want.lon = lon; drag = null; };
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
