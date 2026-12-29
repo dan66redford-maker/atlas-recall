@@ -4903,7 +4903,7 @@ const Streak = {
   chip(n) { return n > 1 ? `<span class="run" aria-label="${n} duels won in a row"><svg width="9" height="13" viewBox="0 0 9 13" aria-hidden="true"><path d="M1 0v13M8 0v13M1 3h7M1 6.5h7M1 10h7" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>${n}</span>` : ''; },
   tell() { const n = this.me; Duel.say(n > 1 ? `${n} wins in a row${n >= this.top ? ', your best' : `. Best ${this.top}`}` : n === 1 ? 'Streak: 1' : this.was > 1 ? `Your streak ends at ${this.was}` : '', n ? 'ok' : ''); }
 };
-Ladder.on = false || /[?&]ladder\b/.test(location.search);
+Ladder.on = true || /[?&]ladder\b/.test(location.search);
 $('#ladderBtn').hidden = !Ladder.on; $('#ladderBtn').onclick = () => Ladder.open(); $('#ldBack').onclick = () => showScreen('play');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
