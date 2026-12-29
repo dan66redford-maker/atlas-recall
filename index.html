@@ -3741,7 +3741,12 @@ function confetti(cv, fx, o = {}) {
 
 /* ---------- opening: the globe turns once and each continent lights up in its colour ---------- */
 const KHEX = { af: '#ece3d2', as: '#e291d0', eu: '#a3b7f4', na: '#b49af0', sa: '#f4cada', oc: '#7590c9' };
-const LIGHT_AT = { oc: 0, na: 320, sa: 560, eu: 950, af: 1100, as: 1250 };
+// where each boat is from: the side of the world the opening stops on. The sloop is everyone's, so it stops mid-Atlantic, between four continents
+const PORTS = { eu: [14, 47], as: [104, 32], af: [19, 3], na: [-100, 45], oc: [142, -23], sa: [-61, -17], us: [-97, 38], world: [-34, 18] };
+const CMID = { af: 19, as: 95, eu: 18, na: -100, sa: -60, oc: 142 }, TURNED = 280;      // how far the world turns before it stops, in degrees
+// a continent lights up as it comes round to the front, so the boat's own home is the last to light
+function lightTimes(lon, ms) { const o = {}, from = lon - TURNED; Object.keys(KHEX).forEach(k => { const a = ((CMID[k] - 45 - from) % 360 + 360) % 360; let t = 0; if (a > TURNED) t = ms * .5; else while (t < ms && d3.easeCubicInOut(t / ms) * TURNED < a) t += 10; o[k] = Math.min(t, ms - 420); }); return o; }
+let LIGHT_AT = lightTimes(15, 1700), LAND = [15, 14];
 let LITE = null;
 // a light copy of the coastlines (main outlines only, fewer points) so the globe can redraw every frame
 function liteGeo(G) {
@@ -3785,8 +3790,8 @@ function runSplash(force) {
     const stars = Array.from({ length: 70 }, () => [rnd(), rnd(), 0.4 + rnd() * 0.8, 0.12 + rnd() * 0.5]);     // a few faint stars, the same every time
     const tint = (k, t) => k in KHEX ? d3.interpolateRgb(real ? '#7d8fa0' : '#3d5569', KHEX[k])(d3.easeCubicOut(clamp((t - LIGHT_AT[k]) / 380, 0, 1))) : (real ? '#5f7384' : '#2b4152');
     const sky = c => stars.forEach(s => { c.fillStyle = `rgba(214, 230, 245, ${s[3]})`; c.beginPath(); c.arc(s[0] * W, s[1] * H, s[2], 0, 2 * Math.PI); c.fill(); });
-    const paint = (c, r, lam, t, full) => {
-      const proj = d3.geoOrthographic().translate([GX, GY]).scale(r).clipAngle(90).rotate([lam, -14]);
+    const paint = (c, r, lam, t, full, tilt = LAND[1]) => {
+      const proj = d3.geoOrthographic().translate([GX, GY]).scale(r).clipAngle(90).rotate([lam, -tilt]);
       if (!full) proj.precision(0);      // while it turns, coast points are joined straight (they are close together already): about half the work per frame
       const path = d3.geoPath(proj, c), cx = GX, cy = GY;
       const lands = () => {
@@ -3807,7 +3812,7 @@ function runSplash(force) {
       const ox = cx - r * 0.07, oy = cy - r * 0.07, glow = c.createRadialGradient(ox, oy, r * 0.95, ox, oy, r * 1.26);
       glow.addColorStop(0, 'rgba(120, 200, 255, 0.5)'); glow.addColorStop(0.3, 'rgba(76, 170, 240, 0.17)'); glow.addColorStop(1, 'rgba(76, 170, 240, 0)');
       c.beginPath(); c.arc(ox, oy, r * 1.28, 0, 2 * Math.PI); c.fillStyle = glow; c.fill();
-      TERRAIN.globe(seaIm, shIm, RR, -lam, 14, !full); c1.getContext('2d').putImageData(seaIm, 0, 0); c2.getContext('2d').putImageData(shIm, 0, 0);
+      TERRAIN.globe(seaIm, shIm, RR, -lam, tilt, !full); c1.getContext('2d').putImageData(seaIm, 0, 0); c2.getContext('2d').putImageData(shIm, 0, 0);
       c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI); c.clip();
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = full ? 'high' : 'low';
       const q = r * 1.012;
@@ -3831,10 +3836,10 @@ function runSplash(force) {
       // a different boat each time the game is opened, in turn (Daniel, Dec 24); the turn is kept on this device, and is a random pick where it cannot be kept
       const TURN = ['eu', 'as', 'af', 'na', 'oc', 'sa', 'us', 'world']; let ti = Math.floor(Math.random() * TURN.length);
       try { const was = parseInt(localStorage.getItem('atlas-open-boat'), 10); ti = isNaN(was) ? 0 : (was + 1) % TURN.length; localStorage.setItem('atlas-open-boat', String(ti)); } catch (e) { }
-      O.boat = IMG_BOATS_BIG[TURN[ti]] || IMG_BOATS_BIG.world;
+      O.boat = IMG_BOATS_BIG[TURN[ti]] || IMG_BOATS_BIG.world; LAND = PORTS[TURN[ti]] || PORTS.world; LIGHT_AT = lightTimes(LAND[0], 1700);
       filmCut({ isConnected: true, dataset: { run } }, run, finish, 'sail', O); shut = cutLive;
       try { HomeGlobe.rest(); } catch (e) { }                 // Home's own globe waits underneath while this plays, so the phone is not drawing two worlds
-      hand = () => { try { HomeGlobe.face(15, 14); } catch (e) { } const w = el.querySelector('.sp-win'); if (w && !still) w.style.display = 'none'; };      // moved on before the world was up: don't show it half under a sea that is fading
+      hand = () => { try { HomeGlobe.face(LAND[0], LAND[1]); } catch (e) { } const w = el.querySelector('.sp-win'); if (w && !still) w.style.display = 'none'; };      // moved on before the world was up: don't show it half under a sea that is fading
       const D = FILM_DATA.sail, M = D.marks, ov = O.el, sea = ov.querySelector('.cut-sea'), k = ov.querySelector('.cut-scene').clientWidth / D.w, hz0 = sea.getBoundingClientRect().top;
       const yStart = hz0 + rMax * 1.04, SPIN = M.up * D.base / D.fps * 1000;
       // The world is drawn on a small card of its own, about 30 times a second while it turns (the film beside it runs at 24), and the card itself is slid
@@ -3845,7 +3850,7 @@ function runSplash(force) {
       el.appendChild(win); const spr = win.querySelector('canvas'), sx = spr.getContext('2d'), glow = win.querySelector('i'); let sprAt = -1e9;
       ctx.clearRect(0, 0, W, H); sky(ctx); bare = true; GX = GY = S / 2;
       // the last, sharp picture of the world is made now, before anything moves, so it costs no frame later
-      let sharp = null; if (real) { sharp = document.createElement('canvas'); sharp.width = sharp.height = S * DPR; const sc = sharp.getContext('2d'); sc.setTransform(DPR, 0, 0, DPR, 0, 0); prep(clamp(rMax * DPR, 40, 300)); paint(sc, rMax, -15, 99999, true); prep(clamp(rMax * 0.55, 40, 96)); }
+      let sharp = null; if (real) { sharp = document.createElement('canvas'); sharp.width = sharp.height = S * DPR; const sc = sharp.getContext('2d'); sc.setTransform(DPR, 0, 0, DPR, 0, 0); prep(clamp(rMax * DPR, 40, 300)); paint(sc, rMax, -LAND[0], 99999, true); prep(clamp(rMax * 0.55, 40, 96)); }
       const frame = () => {
         if (el.hidden || done) return;
         const now = performance.now(), ms = ft * D.base / D.fps * 1000, up = clamp((ft - M.rise) / (M.up - M.rise), 0, 1), e = d3.easeCubicOut(up), hz = Math.max(0, Math.round(hz0 + drop * k));
@@ -3854,7 +3859,7 @@ function runSplash(force) {
         spr.style.transform = `translate(${(gx - S / 2).toFixed(2)}px, ${(gy - S / 2).toFixed(2)}px)`; spr.style.opacity = clamp((now - t00 - 330) / 200, 0, 1).toFixed(2);      // not before the sea is fully there to hide it
         if (real && up >= 1) {
           if (!still) { still = true; sx.setTransform(1, 0, 0, 1, 0, 0); sx.clearRect(0, 0, S * DPR, S * DPR); sx.drawImage(sharp, 0, 0); }      // it has stopped: swap in the sharp picture
-        } else if (gy - rMax * 1.3 < hz && now - sprAt > 38 && !(up >= 1)) { sprAt = now; sx.setTransform(DPR, 0, 0, DPR, 0, 0); sx.clearRect(0, 0, S, S); paint(sx, rMax * (0.9 + 0.1 * e), 165 - 180 * spin, ms * 1700 / SPIN, false); }
+        } else if (gy - rMax * 1.3 < hz && now - sprAt > 38 && !(up >= 1)) { sprAt = now; sx.setTransform(DPR, 0, 0, DPR, 0, 0); sx.clearRect(0, 0, S, S); paint(sx, rMax * (0.9 + 0.1 * e), TURNED * (1 - spin) - LAND[0], ms * 1700 / SPIN, false, 10 + (LAND[1] - 10) * spin); }
         ov.style.setProperty('--rise', (pre * (0.35 + 0.65 * e)).toFixed(3)); ov.style.setProperty('--name', d3.easeCubicOut(clamp((now - t00 - 250) / 600, 0, 1)).toFixed(3)); ov.style.setProperty('--leave', leave.toFixed(3));
         raf = requestAnimationFrame(frame);
       };
@@ -3876,10 +3881,10 @@ function runSplash(force) {
           if (!still) {
             still = document.createElement('canvas'); still.width = cv.width; still.height = cv.height;
             const sc = still.getContext('2d'); sc.setTransform(DPR, 0, 0, DPR, 0, 0);
-            prep(clamp(rMax * DPR, 40, 300)); paint(sc, rMax, -15, 99999, true);
+            prep(clamp(rMax * DPR, 40, 300)); paint(sc, rMax, -LAND[0], 99999, true);
           }
           ctx.drawImage(still, 0, 0, W, H);
-        } else paint(ctx, r, 165 - 180 * e, t, false);
+        } else paint(ctx, r, TURNED * (1 - e) - LAND[0], t, false, 10 + (LAND[1] - 10) * e);
         ctx.globalAlpha = 1;
         if (t > HOLD) finish();
         raf = requestAnimationFrame(frame);
