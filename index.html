@@ -4880,6 +4880,8 @@ $('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#
 /* ---------- the ship goes down in a duel or on the ladder too (Dec 28) ----------
    here() is asked every frame: leave, rematch or climb again and the film closes by itself. */
 const Sink = {
+  // how high you fell from (Daniel, Dec 28 10:49pm): 0 to 5 rocks, 6 to 10 shark, 11 to 16 whale, 17 and up dolphins
+  fall(n) { return n <= 5 ? 'reef' : n <= 10 ? 'shark' : n <= 16 || !FILM_HAS.dolphins ? 'whale' : 'dolphins'; },
   name(kind) { return FILM_HAS[kind + '_world'] ? kind + '_world' : kind; },
   ahead(kind) { if (!REDUCED && Films.can(this.name(kind))) Films.load(this.name(kind)).catch(() => { }); },
   play(kind, here) {
@@ -4921,7 +4923,7 @@ const Ladder = {
   mark(id, c) { const M = this.flat(), g = this.g(); if (M) { M.setState(id, c); M.addName(id); } else if (g) { g.state.set(id, c); g.named = g.named.filter(x => x !== id).concat(id); HomeGlobe.kick(); } },
   say(t, cls) { const e = $('#ldFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
   ask() {
-    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.met(this.cur); if (!this.n) Sink.ahead('shark'); this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
+    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.met(this.cur); if ([0, 4, 9, 15].includes(this.n)) Sink.ahead(Sink.fall(this.n + 2)); this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
     const g = this.g(), M = this.flat(); if (M) { M.clearRing(); M.fit(); } else if (g) { g.ring = null; HomeGlobe.ease(); } this.tick(this.run);
   },
   tick(run) {
@@ -4936,7 +4938,7 @@ const Ladder = {
   },
   fall(id) {
     this.live = false; const M = this.flat(), g = this.g(), right = item('world', this.cur).name; this.mark(this.cur, 'retry'); if (id) this.mark(id, 'miss'); if (M) { M.reveal(this.cur); M.ring(this.cur); } else if (g) { g.ring = this.cur; HomeGlobe.goTo(this.cur); }
-    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) { this.end(); Sink.play('shark', () => run === this.run && current === 'ladder'); } }, 1900);
+    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) { this.end(); Sink.play(Sink.fall(this.n), () => run === this.run && current === 'ladder'); } }, 1900);
   },
   end(all) {
     const n = this.n; Board.auto(); $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
