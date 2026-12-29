@@ -882,6 +882,25 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
 #tkFoot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #tkFoot:empty { display: none; } #tkFoot .btn { min-height: 50px; }
 #bgTrek { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgTrek[hidden] { display: none; }
 body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+
+/* ---- Next (Dec 29): timed games, tutorial, Home's new order ---- */
+#trialBtn[hidden], #rankBtn[hidden], #leadBar[hidden], #nmHow[hidden] { display: none !important; } #trialBtn svg { display: block; }
+#leadBar { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 15px/1.2 var(--font-body, inherit); cursor: pointer; } #leadBar .lb-1 { font-weight: 400; color: var(--muted); white-space: nowrap; } #leadBar b { color: var(--text); margin-left: 10px; font-size: 17px; }
+#nmHow { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--accent); font: 600 15px var(--font-body, inherit); cursor: pointer; }
+#scr-trial { display: flex; flex-direction: column; gap: 14px; height: 100%; overflow: hidden; box-sizing: border-box; padding-bottom: 12px; } #scr-trial[hidden] { display: none; } #scr-trial .p-head { display: flex; align-items: center; gap: 12px; } #scr-trial .p-head h2 { margin: 0; font: 700 26px var(--font-display); }
+.tr { flex: 1 1 0; min-height: 0; overflow: hidden; max-height: 300px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; align-items: center; gap: 6px; padding: 18px 16px; border: 0; border-radius: 20px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; } .tr svg { width: 100%; max-width: 260px; height: 100%; max-height: 120px; min-height: 0; } @media (max-height: 640px) { .tr { padding: 10px 14px; gap: 3px; } .tr-n { font-size: 22px; } } .tr-n { font: 700 26px/1.1 var(--font-display); } .tr-d { color: var(--muted); font-size: 15px; } .tr-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 15px; min-height: 22px; } .tr-b b { margin-left: 8px; } .tr-l { color: #fab219; }
+#scr-run { display: flex; flex-direction: column; gap: 6px; height: 100%; overflow: hidden; padding-top: 6px; } #scr-run[hidden] { display: none; } .rn-head { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 44px; flex: none; } #rnTop { position: relative; text-align: center; } .rn-t { font: 700 42px/1 var(--font-display); font-variant-numeric: tabular-nums; } .rn-t.low { color: #ff6b6b; } #rnSkip { border: 0; background: none; color: var(--muted); font: 600 15px var(--font-body, inherit); min-height: 44px; padding: 0; cursor: pointer; } #rnSkip[hidden] { display: none; }
+.rn-fly { position: absolute; left: calc(50% + 58px); top: 4px; font: 700 26px/1 var(--font-display); font-style: normal; animation: rnfly .9s ease-out forwards; } .rn-fly.good { color: #53d86e; } .rn-fly.bad { color: #ff6b6b; } @keyframes rnfly { from { transform: translateY(8px) scale(.7); } 25% { transform: none; } 70% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+#rnBars { flex: none; display: grid; gap: 5px; } .rn-bar { height: 8px; border-radius: 4px; background: #33456b; overflow: hidden; } .rn-bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; } .rn-bar i.low { background: #e04848; } .rn-r { display: grid; grid-template-columns: 92px 1fr 24px; gap: 10px; align-items: center; font-size: 14px; } .rn-r > span { overflow-wrap: anywhere; line-height: 1.1; } .rn-r .rn-bar i { transition: transform .2s ease-out; } .rn-r.op i { background: #fab219; } .rn-r b { text-align: right; font-variant-numeric: tabular-nums; }
+.rn-steps { display: flex; gap: 4px; } .rn-steps i { flex: 1; height: 6px; border-radius: 3px; background: #33456b; } .rn-steps i.now { background: #e8eef8; } .rn-steps i.ok { background: #2fb84a; }
+#rnFb { min-height: 1.4em; font-size: 15px; text-align: center; flex: none; } #rnMain { text-align: center; font: 700 clamp(25px, 7.4vw, 34px)/1.1 var(--font-display); min-height: 1.1em; flex: none; }
+#rnField { flex: 1; min-height: 120px; margin: 0 -16px; position: relative; } #rnGlobe { position: absolute; inset: 0; } #rnGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; touch-action: none; } #rnFlat { display: none; } #rnGlobe.flat .globebox { display: none; } #rnGlobe.flat #rnFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#rnFoot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; min-height: 0; } #rnFoot:empty { display: none; } #rnFoot .btn { min-height: 50px; } .tour #rnFoot { min-height: 50px; } .tour #rnFoot:empty { display: grid; }
+#rnOver { position: absolute; inset: 0; pointer-events: none; } .t-badges #rnGlobe, .t-ready #rnGlobe { visibility: hidden; }
+.rn-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .rn-duel div { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 12px; background: var(--panel); border-bottom: 3px solid #2fb84a; font-size: 14px; } .rn-duel div + div { border-bottom-color: #fab219; } .rn-duel b { font: 700 21px var(--font-display); }
+.rn-rail { position: absolute; left: 16px; top: 12%; bottom: 12%; width: 38px; display: flex; flex-direction: column; justify-content: space-around; border: solid var(--text); border-width: 0 3px; } .rn-rail i { height: 7px; background: rgba(230, 240, 250, .22); } .rn-rail i.next { background: rgba(230, 240, 250, .65); } .rn-rail i.got { background: #fab219; } .rn-rail.snap { animation: ldsnap .7s cubic-bezier(.5, 0, .9, .6) forwards; transform-origin: 50% 100%; } @media (prefers-reduced-motion: reduce) { .rn-rail.snap, .rn-fly { animation: none; } }
+.rn-badge { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; } .rn-badge canvas { width: min(78%, 42vh, 340px); aspect-ratio: 1; margin-bottom: 8px; } .rn-badge b { font: 700 26px var(--font-display); } .rn-badge span { color: #fab219; font-weight: 600; font-size: 17px; min-height: 1.4em; }
+.rn-list { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; pointer-events: auto; } .rn-list button { flex: 1; max-height: 82px; min-height: 44px; display: grid; align-content: center; gap: 2px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; padding: 0 4px; } .rn-list button:last-child { border-bottom: 0; } .rn-list b { font: 700 20px/1.1 var(--font-display); } .rn-list span { color: var(--muted); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -907,7 +926,8 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
       <div class="hero"><div class="globebox" id="playGlobe"><canvas class="g2"></canvas><canvas class="g3"></canvas></div></div>
       <div class="front">
         <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button><button class="btn" id="ladderBtn" hidden>Ladder</button></div>
-        <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
+        <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button><button class="door" id="trialBtn" hidden><span>Time trial</span><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="12.500" r="7.500"/><path d="M11 12.500V8.500M9 2h4"/></svg></button></div>
+        <button id="leadBar" hidden><span>Leaderboard</span><span class="lb-1"></span></button>
       </div>
     </section>
 
@@ -932,6 +952,21 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
       <div class="bg-t"><div id="bgName"></div><div id="bgYears"></div><div id="bgFact"></div></div>
       <div id="bgNeed"></div><button class="btn primary" id="bgTrek" hidden></button><button class="btn primary" id="bgGo"></button>
       <div id="bgLands"></div>
+    </section>
+
+    <!-- TIME TRIAL -->
+    <section class="screen" id="scr-trial" hidden>
+      <div class="p-head"><button class="icon-btn" id="trBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Time trial</h2></div>
+      <button class="tr" id="trClock"><svg viewBox="0 0 260 120" aria-hidden="true"><circle cx="130" cy="60" r="46" fill="none" stroke="#33456b" stroke-width="12"/><path d="M130 14a46 46 0 1 1-46 46" fill="none" stroke="#7fd4f7" stroke-width="12" stroke-linecap="round"/><path d="M196 46v28M182 60h28" stroke="#53d86e" stroke-width="7" stroke-linecap="round"/><path d="M50 60h28" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"/><path d="M130 60V34" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><span class="tr-n">Beat the clock</span><span class="tr-d">Right adds time, wrong takes it</span><span class="tr-b"></span></button>
+      <button class="tr" id="trRace"><svg viewBox="0 0 260 120" aria-hidden="true"><path d="M16 40h228M16 82h228" stroke="#33456b" stroke-width="14" stroke-linecap="round"/><path d="M16 40h150" stroke="#7fd4f7" stroke-width="14" stroke-linecap="round"/><path d="M16 82h188" stroke="#fab219" stroke-width="14" stroke-linecap="round"/><path d="M244 20v82" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/></svg><span class="tr-n">Race the leader</span><span class="tr-d">20 countries, as fast as you can</span><span class="tr-b"></span></button>
+    </section>
+
+    <!-- THE FIELD FOR TIMED GAMES AND THE TUTORIAL -->
+    <section class="screen" id="scr-run" hidden>
+      <div class="rn-head"><button class="icon-btn" id="rnBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="rnTop"></div><button id="rnSkip" hidden>Skip</button></div>
+      <div id="rnBars"></div><div id="rnFb" class="p-fb" aria-live="polite"></div><div id="rnMain" aria-live="polite"></div>
+      <div id="rnField"><div id="rnGlobe"><div class="mapbox" id="rnFlat"></div></div><div id="rnOver"></div></div>
+      <div id="rnFoot"></div>
     </section>
 
     <!-- LADDER -->
@@ -1075,7 +1110,7 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
   <div class="lb-list" id="lbList"></div>
   <div class="lb-foot"><div id="lbMe"></div><details><summary>What gets sent?</summary>Your score, your flag, a made-up sailor name and a random number that stands for this phone. To stop flooding, the board also keeps a scrambled form of your network address for two days. No account, no email, and nothing you type.</details></div>
   <button class="btn primary" id="lbDone">Done</button></div></div>
-<div class="dialog" id="nameDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="nmT"><h3 id="nmT">Your profile</h3><div id="nmStats"></div><form id="nmForm"><button type="button" id="nmFlag"></button><input id="nmIn" placeholder="Username" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nmT"><div id="nmErr" role="alert"></div><button class="btn primary" id="nmSave">Save</button><button class="btn ghost" type="button" id="nmNo">Cancel</button></form></div></div>
+<div class="dialog" id="nameDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="nmT"><h3 id="nmT">Your profile</h3><div id="nmStats"></div><form id="nmForm"><button type="button" id="nmFlag"></button><input id="nmIn" placeholder="Username" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nmT"><div id="nmErr" role="alert"></div><button class="btn primary" id="nmSave">Save</button><button class="btn ghost" type="button" id="nmNo">Cancel</button></form><button type="button" id="nmHow" hidden>How to play</button></div></div>
 <div class="dialog" id="flagDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="flTitle">
   <h3 id="flTitle" style="margin:0">Which flag do you sail under?</h3>
   <input id="flagQ" type="search" placeholder="Search countries" autocomplete="off" aria-label="Search countries">
@@ -2769,16 +2804,17 @@ function showScreen(name) {
   if (current === 'duel' && name !== 'duel') Duel.close();
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
   if (current === 'trek' && name !== 'trek') Trek.close();
+  if (current === 'run' && name !== 'run') Stage.close();
   current = name;
-  ['play', 'duel', 'ladder', 'trek', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
-  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' || name === 'badges' || name === 'trek' ? null : name;
-  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder' || name === 'trek';
+  ['play', 'trial', 'run', 'duel', 'ladder', 'trek', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' || name === 'trial' ? 'play' : name === 'run' ? null : name === 'badge' || name === 'badges' || name === 'trek' ? null : name;
+  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder' || name === 'trek' || name === 'run';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
   if (name === 'progress') { PR.track = null; renderProgress(); }
   if (name === 'badges') Badges.shelf();
   if (name === 'explore') renderExplore();
   if (name === 'practice') renderPlay();
-  if (name === 'play') { Board.close(); Front.render(); }
+  if (name === 'play') { Board.close(); Front.render(); if (Next.on) Next.bar(); }
   if (name === 'board') Board.open();
   again($('#scr-' + name), 'enter');
 }
@@ -4382,7 +4418,7 @@ void main(){
    World: it keeps turning slowly. A continent or region: it swings round to it, moves in, lights those countries in their colours and sways a little.
    Drag sideways to spin it yourself. It only moves while the whole globe is on screen, and it stands still when the phone asks for less motion. */
 const HomeGlobe = (() => {
-  const box = $('#playGlobe'), none = { aim() { }, flags() { }, wear() { }, turn() { }, can() { return false; }, g() { return null; }, start() { }, goTo() { }, look() { }, kick() { }, ease() { }, zoomBy() { }, poke() { }, rest() { }, face() { } }; if (!box) return none;
+  const box = $('#playGlobe'), none = { aim() { }, flags() { }, wear() { }, turn() { }, can() { return false; }, g() { return null; }, start() { }, goTo() { }, look() { }, z() { return 1; }, kick() { }, ease() { }, zoomBy() { }, poke() { }, rest() { }, face() { } }; if (!box) return none;
   const cv = box.querySelector('canvas.g2'), ctx = cv.getContext('2d'), grat = d3.geoGraticule10(), cvg = box.querySelector('canvas.g3');
   let turnT = 0, fl = false, flagKey = '', flagCv = null, flagFor = null, G3 = null, GEO_W = null, landCv = null, landT = 0, frameN = 0;
   let W = 0, H = 0, DPR = 1, RR = 0, seaIm = null, shIm = null, c1 = null, c2 = null, shapes = null, groups = [];
@@ -4543,7 +4579,7 @@ const HomeGlobe = (() => {
   }
   function frame(now) {
     raf = 0;
-    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && current !== 'trek' && !(current === 'game' && game)) || document.hidden || !fit()) return;
+    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && current !== 'trek' && current !== 'run' && !(current === 'game' && game)) || document.hidden || !fit()) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (game) { if (gameFrame(now, dt)) raf = requestAnimationFrame(frame); else last = 0; return; }
     if (REDUCED) { lon = want.spin ? 15 : want.lon; lat = want.lat; zoom = want.zoom; draw(0); still = true; return; }
@@ -4579,7 +4615,7 @@ const HomeGlobe = (() => {
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   Promise.all([loadScope('world'), TERRAIN.load()]).then(([G, ok]) => { if (!ok) return; GEO_W = G; try { G3 = GlobeGL(cvg); } catch (e) { G3 = null; } if (G3) G3.setSea(); else cvg.style.display = 'none'; build(G); regroup(); ready = true; document.body.classList.add('has-globe'); kick(); }).catch(() => { });
   // face: the opening hands over to this globe, so it starts from the side of the world the opening ended on, at full size, and carries on from there
-  return { aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, start, goTo, kick, look(lo, la, z) { if (!game) return; vel = null; tgt = { lon: lo, lat: clamp(la, -70, 70), zoom: z }; if (REDUCED) { lon = lo; lat = tgt.lat; zoom = z; tgt = null; } kick(); },
+  return { aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, z: () => zoom, start, goTo, kick, look(lo, la, z) { if (!game) return; vel = null; tgt = { lon: lo, lat: clamp(la, -70, 70), zoom: z }; if (REDUCED) { lon = lo; lat = tgt.lat; zoom = z; tgt = null; } kick(); },
     ease() { if (game && (tgt ? tgt.zoom : zoom) > 1.1) { vel = null; tgt = { lon, lat, zoom: 1 }; kick(); } },
     zoomBy(f) { if (!game) return; vel = null; const z = f ? clamp((tgt ? tgt.zoom : zoom) * f, 0.9, 9) : 1; tgt = { lon, lat, zoom: z }; kick(); },
     wear(list) { worn = list; this.flags(true); },
@@ -4757,7 +4793,7 @@ const Board = {
     foot.innerHTML = (s.board ? `<button class="btn${s.u ? '' : ' primary'}" id="bdName">${s.u ? 'Your profile' : 'Create your profile'}</button>` : `<button class="btn primary" id="bdJoin">${s.off ? 'Put me back on' : 'Pick your flag to join'}</button>`) + `<details><summary>What gets sent?</summary>${what}${s.board ? `<br>You show up as ${esc(Names.mine())}. <button class="link" id="bdLeave">Take me off</button>` : ''}</details>`;
     const j = $('#bdJoin'), l = $('#bdLeave'), nb = $('#bdName'); if (nb) nb.onclick = () => Names.open(() => this.open());
     if (j) j.onclick = () => { const go = async c => { s.c = c; s.board = true; s.off = false; Daily.save(); j.disabled = true; const r = await this.sync(true); if (!r || !r.ok) { s.board = false; Daily.save(); j.disabled = false; j.textContent = 'No connection. Try again'; return; } this.sel = null; this.paint(); const me = $('#bdList .me'); if (me) me.scrollIntoView({ block: 'center' }); }; if (s.c) go(s.c); else Daily.pickFlag(go); };
-    if (l) l.onclick = async () => { const r = await this.rpc('leave_progress', { p_device: s.device }); if (!r || !r.ok) { l.textContent = 'No connection. Try again'; return; } s.board = false; s.off = true; s.bk = ''; Daily.save(); if (s.u) Names.set(''); this.data = r; this.sel = null; this.paint(); };
+    if (l) l.onclick = async () => { if (Next.on) Times.rpc('race_leave', { p_device: s.device }); const r = await this.rpc('leave_progress', { p_device: s.device }); if (!r || !r.ok) { l.textContent = 'No connection. Try again'; return; } s.board = false; s.off = true; s.bk = ''; Daily.save(); if (s.u) Names.set(''); this.data = r; this.sel = null; this.paint(); };
     this.pick(rows.find(p => p.key === this.sel) || rows.find(p => p.me && !p.out) || rows[0]);
   },
   // the preview has no connection, so it shows made-up players
@@ -5217,6 +5253,158 @@ const Trek = {
 Routes.on = true || /[?&]routes\b/.test(location.search);
 { const rec = Store.record; Store.record = function (scope, mode, id, ok) { const was = scope === 'world' && mode === 'find' && this.level(scope, mode, id) === 'good'; rec.call(this, scope, mode, id, ok); if (scope === 'world' && mode === 'find' && !was && this.level(scope, mode, id) === 'good') Piece.won(id); }; }
 $('#tkBack').onclick = () => Badges.open(Trek.b, 'badges');
+/* ---------- NEXT (Dec 29): the timed games, the tutorial, and Home's new order ----------
+   Stage is the shared field: the globe, a question over it, and whatever the game puts on top. Clock, Race and Tour each run on it. */
+const Stage = {
+  run: 0, who: null, live: false,
+  open(who, cls) {
+    this.who = who; this.run++; this.live = false; if (current !== 'run') showScreen('run'); $('#scr-run').className = 'screen ' + cls; $('#rnGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); ['#rnFoot', '#rnTop', '#rnBars', '#rnOver'].forEach(q => { $(q).innerHTML = ''; }); $('#rnSkip').hidden = true; this.main(''); this.say('');
+    const run = this.run; return Promise.all([loadScope('world'), this.field]).then(() => this.set()).then(() => { if (run !== this.run) return new Promise(() => { }); const g = this.g(); if (g) g.emb = false; return run; });
+  },
+  g() { return HomeGlobe.g(); }, flat() { return $('#rnGlobe').classList.contains('flat') ? this.map : null; },
+  async set() {
+    const tap = id => this.live && this.who.tap(id), terr = n => this.live && this.say(`That's ${n}, not one of the 197`), inSet = new Set(ITEMS.world.map(i => i.id)); $('#rnGlobe').classList.remove('flat'); const run = this.run;
+    for (let i = 0; i < 40 && !HomeGlobe.can() && window.WebGLRenderingContext && !this.no3d; i++) await new Promise(r => setTimeout(r, 100)); if (!HomeGlobe.can()) this.no3d = true; if (run !== this.run) return;      // straight after opening, the globe may still be loading
+    if (HomeGlobe.can()) { HomeGlobe.start($('#rnGlobe'), inSet, tap, terr); return; }
+    $('#rnGlobe').classList.add('flat'); const M = this.map || (this.map = new MapView($('#rnFlat'), { onTap: tap, onTerr: terr })); await M.show('world', 'world', { inSet }); M.clearStates(); M.clearRing(); M.setNames([]);
+  },
+  main(t) { const m = $('#rnMain'); m.textContent = t; again(m, 'swap'); }, say(t, cls) { const e = $('#rnFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
+  mark(id, s) { const M = this.flat(), g = this.g(); if (M) M.setState(id, s); else if (g) { g.state.set(id, s); HomeGlobe.kick(); } },
+  miss(id) { const M = this.flat(), g = this.g(); buzz(22); if (M) M.flash(id); else if (g) { g.flash.set(id, { t: performance.now(), ms: 450 }); HomeGlobe.kick(); } },
+  show(id) { this.mark(id, 'target'); const M = this.flat(), g = this.g(); if (M) M.ring(id); else if (g) { g.ring = id; HomeGlobe.goTo(id, true); } },
+  clear() { const M = this.flat(), g = this.g(); if (M) M.clearRing(); else if (g) g.ring = null; },
+  look(a, b, z) { if (!this.flat()) HomeGlobe.look(a, b, z); },
+  // seconds won or lost, rising off the clock
+  fly(t, good) { $$('#rnTop .rn-fly').forEach(x => x.remove()); const e = document.createElement('i'); e.className = 'rn-fly ' + (good ? 'good' : 'bad'); e.textContent = t; $('#rnTop').appendChild(e); setTimeout(() => e.remove(), 900); },
+  close() { this.run++; this.live = false; if (this.who && this.who.shut) this.who.shut(); const g = this.g(); if (g) { g.over = null; g.emb = true; } $('#rnGlobe').classList.remove('flat'); }
+};
+const mmss = (ms, tenths) => { const s = Math.max(0, ms) / 1000, m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (tenths ? (Math.floor(r * 10) / 10).toFixed(1).padStart(4, '0') : String(Math.floor(r)).padStart(2, '0')); };
+/* the board for both timed games: who is first, and where you stand */
+const Times = {
+  KEY: 'atlas-times-v1', d: null,
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } }, keep(k, v) { const l = this.load(); if (!(l[k] > 0) || (k === 'race' ? v < l[k] : v > l[k])) { l[k] = v; try { localStorage.setItem(this.KEY, JSON.stringify(l)); } catch (e) { } return true; } return false; },
+  async rpc(fn, b) {
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 7000), r = await fetch(`${Daily.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b), signal: c.signal }); clearTimeout(t); return r.ok ? this.clean(await r.json()) : null; } catch (e) { return null; }
+  },
+  clean(j) {
+    if (!j || !j.ok) return null; const I = v => (Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : 0), one = (k, x) => { x = x || {}; const L = x.lead, pace = L && Array.isArray(L.pace) ? L.pace.slice(0, 20).map(I) : []; return { players: I(x.players), lead: L && I(L.v) && (k !== 'race' || pace.length === 20) ? { u: Names.of({ u: Names.clean(L.u), a: I(L.a) % 64, n: I(L.n) % 64 }), v: I(L.v), pace, me: L.me === true } : null, me: x.me ? { rk: I(x.me.rk), v: I(x.me.v) } : null }; };
+    return this.d = { race: one('race', j.race), clock: one('clock', j.clock) };
+  },
+  look() { const s = Daily.load(); return this.rpc('race_board', { p_device: s.off ? null : s.device }); },
+  async send(k, v, ms, pace) { Board.auto(); const s = Daily.load(); if (s.off) return null; if (!s.c) s.c = Daily.guess(); if (!s.c) return null; return this.rpc('race_submit', { p_device: s.device, p_kind: k, p_country: s.c, p_name_a: s.a, p_name_n: s.n, p_val: v, p_ms: Math.round(ms), p_pace: pace || null }); },
+  open() { showScreen('trial'); this.paint(); this.look().then(() => { if (current === 'trial') this.paint(); }); },
+  paint() {
+    const l = this.load(), d = this.d, row = (k, f) => { const L = d && d[k].lead; return (L ? `<span class="tr-l"><i></i>${L.me ? 'You are first' : k === 'race' ? 'To beat' : esc(L.u)}<b>${f(L.v)}</b></span>` : d ? '<span class="tr-l">No one yet. Yours would be first</span>' : '') + (l[k] > 0 && !(L && L.me) ? `<span class="tr-m">You<b>${f(l[k])}</b></span>` : ''); };
+    $('#trClock .tr-b').innerHTML = row('clock', v => v); $('#trRace .tr-b').innerHTML = row('race', v => mmss(v, true)); $('#trRace .tr-n').textContent = d && d.race.lead && !d.race.lead.me ? `Race ${d.race.lead.u}` : 'Race the leader';
+  }
+};
+/* start with a minute: right adds time, wrong takes it */
+const Clock = {
+  START: 60000, LOSS: 3000, gain(n) { return n < 15 ? 4000 : n < 35 ? 3000 : 2000; },      // it pays less the longer you last, so every run ends
+  open() {
+    this.n = 0; this.ids = Ladder.order(); this.left = this.START; this.used = 0; this.over = false; Stage.open(this, 'clock').then(run => { this.draw(); Stage.main('Ready'); Stage.say('Right adds time, wrong takes it'); setTimeout(() => { if (run !== Stage.run) return; this.last = performance.now(); this.ask(); this.tick(run); }, 1500); });
+    $('#rnTop').innerHTML = `<span class="rn-t">${mmss(this.START)}</span>`; $('#rnBars').innerHTML = '<div class="rn-bar"><i></i></div>'; Sink.ahead('dolphins');
+  },
+  ask() { this.cur = this.ids[this.n]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
+  tick(run) {
+    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.draw(); requestAnimationFrame(() => this.tick(run));
+  },
+  draw() { const t = $('#rnTop .rn-t'), i = $('#rnBars i'); if (!t || !i) return; const s = mmss(this.left + 999); if (t.textContent !== s) t.textContent = s; t.classList.toggle('low', this.left < 10000); i.style.transform = `scaleX(${clamp(this.left / this.START, 0, 1).toFixed(3)})`; i.classList.toggle('low', this.left < 10000); },
+  tap(id) {
+    if (id !== this.cur) { this.tries++; this.left -= this.LOSS; Stage.fly('-3', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
+    const clean = this.tries < 3; Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { const g = this.gain(this.n); this.left += g; Stage.fly('+' + g / 1000, true); this.got = (this.got || 0) + 1; } this.n++; Sound.play('pop'); buzz(14); Stage.say(`${this.count()} found`); if (this.n >= this.ids.length) return this.end(); this.ask();
+  },
+  count() { return this.got || 0; },
+  end() {
+    if (this.over) return; this.over = true; Stage.live = false; this.left = Math.max(0, this.left); this.draw(); const n = this.count(), best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used; this.got = 0; $('#scr-run').classList.add('end'); Sound.play('wrong'); if (this.cur && !Stage.flat()) { Stage.mark(this.cur, 'target'); HomeGlobe.goTo(this.cur); }
+    Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : `Your best is ${best}`); foot(() => this.open());
+    if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu));
+  }, shut() { this.over = true; this.got = 0; }
+};
+/* twenty countries as fast as you can, against the pace of whoever is first */
+const Race = {
+  N: 20, PEN: 3000,
+  open() {
+    const S = Ladder.STEPS.map(s => s.split(' ')); this.ids = Ladder.spread([...Ladder.fresh(S[0]).slice(0, 12), ...Ladder.fresh(S[1]).slice(0, 8)]); this.n = 0; this.pen = 0; this.pace = []; this.over = false; this.L = Times.d && Times.d.race.lead; this.t0 = 0;
+    Stage.open(this, 'race').then(run => { Stage.main('Ready'); Stage.say('20 countries. A wrong tap costs 3 seconds'); (this.L ? Promise.resolve() : Times.look()).then(() => { if (run !== Stage.run) return; this.L = Times.d && Times.d.race.lead; this.bars(); setTimeout(() => { if (run !== Stage.run) return; this.t0 = performance.now(); this.ask(); this.tick(run); }, 1500); }); });
+    $('#rnTop').innerHTML = '<span class="rn-t">0:00</span>'; this.bars(); Sink.ahead('dolphins');
+  },
+  bars() { const L = this.L, row = (c, n) => `<div class="rn-r ${c}"><span>${esc(n)}</span><div class="rn-bar"><i style="transform:scaleX(0)"></i></div><b>0</b></div>`; $('#rnBars').innerHTML = row('me', 'You') + (L ? row('op', L.me ? 'Your best' : L.u) : ''); },
+  now() { return performance.now() - this.t0 + this.pen; },
+  ask() { this.cur = this.ids[this.n]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
+  put(c, n) { const r = $(`#rnBars .${c}`); if (!r || r.dataset.n === String(n)) return; r.dataset.n = n; $('i', r).style.transform = `scaleX(${n / this.N})`; $('b', r).textContent = n; },
+  tick(run) { if (run !== Stage.run || this.over) return; const t = this.now(), e = $('#rnTop .rn-t'), s = mmss(t); if (e.textContent !== s) e.textContent = s; if (this.L) this.put('op', this.L.pace.filter(x => x <= t).length); requestAnimationFrame(() => this.tick(run)); },
+  tap(id) {
+    if (id !== this.cur) { this.tries++; this.pen += this.PEN; Stage.fly('+3', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
+    this.pace.push(Math.round(this.now())); this.n++; Stage.mark(id, this.tries ? 'retry' : 'ok'); this.put('me', this.n); Sound.play('pop'); buzz(14); const L = this.L; if (L) { const d = this.pace[this.n - 1] - L.pace[this.n - 1]; Stage.say(`${(Math.abs(d) / 1000).toFixed(1)} s ${d <= 0 ? 'ahead' : 'behind'}`, d <= 0 ? 'ok' : 'bad'); } else Stage.say('');
+    if (this.n >= this.N) this.end(); else this.ask();
+  },
+  end() {
+    this.over = true; Stage.live = false; const v = this.pace[this.N - 1], best = Times.load().race || 0, nu = Times.keep('race', v), run = Stage.run, L = this.L; $('#scr-run').classList.add('end'); $('#rnTop .rn-t').textContent = mmss(v); Stage.look(15, 15, 1);
+    Stage.main(mmss(v, true)); const d = L && (v - L.v) / 1000; Stage.say(L && !L.me ? (d < 0 ? `You beat ${L.u} by ${(-d).toFixed(1)} s` : `${d.toFixed(1)} s behind ${L.u}`) : nu && best ? `Your best yet, down from ${mmss(best, true)}` : best && !nu ? `Your best is ${mmss(best, true)}` : 'The time to beat', !L || d < 0 ? 'ok' : ''); Sound.play(!L || d < 0 ? 'slam' : 'pop'); foot(() => this.open());
+    Times.send('race', v, v, this.pace).then(r => tellLead(r, 'race', run, nu));
+  }, shut() { this.over = true; }
+};
+function foot(go) { $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Time trial</button>'; $('#rnAgain').onclick = go; $('#rnOther').onclick = () => Times.open(); }
+// where that put you. Taking first place brings the dolphins
+function tellLead(r, k, run, nu) { if (run !== Stage.run || !r) return; const m = r[k].me; if (!m || !nu) return; const was = $('#rnFb').textContent; Stage.say(m.rk === 1 ? (was.startsWith('You beat') ? was + '. You are first' : 'You are first') : `You are number ${m.rk} of ${r[k].players}`, m.rk === 1 ? 'ok' : ''); if (m.rk === 1 && r[k].players > 1) Sink.play('dolphins', () => run === Stage.run && current === 'run'); }
+/* ---------- the tutorial: every step is played, nothing is kept or scored ---------- */
+const Tour = {
+  KEY: 'atlas-tour-v1', STEPS: ['find', 'zoom', 'tiny', 'duel', 'ladder', 'badges', 'ready'], fake: null, target: null,
+  seen() { try { return !!localStorage.getItem(this.KEY); } catch (e) { return true; } }, done() { try { localStorage.setItem(this.KEY, '1'); } catch (e) { } },
+  first(hash) { if (this.seen() || hash || Store.attempts('world').length || Store.attempts('us').length || Ladder.best() || Daily.load().pl) return; const go = () => { const sp = $('#splash'); if (sp && !sp.hidden) return setTimeout(go, 150); if (current === 'play' && $('#nameDlg').hidden) this.open(); }; setTimeout(go, 0); },
+  open() { this.done(); this.s = -1; Stage.open(this, 'tour').then(() => { const g = Stage.g(); if (g) g.over = (c, pr) => this.hand(c, pr); this.next(); }); $('#rnSkip').hidden = false; $('#rnBars').innerHTML = `<div class="rn-steps">${this.STEPS.map(() => '<i></i>').join('')}</div>`; },
+  next() { const run = Stage.run; this.s++; this.target = null; this.pinch = false; Stage.live = false; clearInterval(this.iv); $('#rnFoot').innerHTML = ''; $('#rnOver').innerHTML = ''; $('#rnTop').innerHTML = ''; const k = this.STEPS[this.s]; $('#scr-run').className = 'screen tour t-' + k; $$('#rnBars i').forEach((e, i) => { e.className = i < this.s ? 'ok' : i === this.s ? 'now' : ''; }); if (k === 'zoom' && Stage.flat()) return this.next(); this[k](run); },
+  yes(ms = 900) { Stage.live = false; this.target = null; Sound.play('pop'); buzz(16); const run = Stage.run; setTimeout(() => { if (run === Stage.run) this.next(); }, ms); },
+  // white rings where the fingers go
+  hand(c, pr) { const pts = this.pinch ? [[0, 53], [23, 43]] : this.target ? [this.target] : []; pts.forEach(q => { const p = pr(q); if (!p) return; c.beginPath(); c.arc(p[0], p[1], 26, 0, 6.2832); c.fillStyle = 'rgba(255, 255, 255, .25)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); }); return false; },
+  q(id, at) { this.cur = id; this.target = at || null; Stage.main(item('world', id).name); Stage.live = true; HomeGlobe.kick(); },
+  find() { Stage.say('Tap the country it names'); Stage.look(-55, -10, 1.15); this.q('BRA', [-52, -10]); },
+  zoom(run) {
+    Stage.main('Zoom in'); Stage.say('Pinch with two fingers'); Stage.look(12, 48, 1.3); this.pinch = true; const t0 = Date.now(); this.iv = setInterval(() => { if (run !== Stage.run) return clearInterval(this.iv); if (Date.now() - t0 > 1200 && HomeGlobe.z() > 2.3) { clearInterval(this.iv); this.pinch = false; this.yes(500); } }, 120);
+    setTimeout(() => { if (run === Stage.run && this.STEPS[this.s] === 'zoom') this.btn('Zoom in for me', () => HomeGlobe.zoomBy(2.6)); }, 5000);
+  },
+  tiny() { Stage.say('Small ones: zoom in, then tap'); Stage.look(6.1, 49.8, 4); this.q('LUX', [6.1, 49.8]); },
+  // first to two against a slow computer
+  duel(run) { this.me = this.op = 0; this.dq = [['ITA', 8, 44], ['EGY', 25, 25], ['IND', 78, 22], ['JPN', 135, 36], ['AUS', 134, -25]]; this.di = 0; this.cards(); Stage.main('Duel'); Stage.say('First to tap it wins. First to two'); setTimeout(() => { if (run === Stage.run) this.dgo(run); }, 1900); },
+  cards() { $('#rnTop').innerHTML = `<div class="rn-duel"><div><span>You</span><b>${this.me}</b></div><div><span>Computer</span><b>${this.op}</b></div></div>`; },
+  dgo(run) { const [id, a, b] = this.dq[this.di % this.dq.length]; Stage.clear(); this.q(id); Stage.say(''); Stage.look(a, b, 1.2); const t0 = performance.now(), MS = 9000, i = this.di, f = () => { if (run !== Stage.run || this.STEPS[this.s] !== 'duel' || this.di !== i || !Stage.live) return; if (performance.now() - t0 > MS) return this.dwon(false, run); requestAnimationFrame(f); }; f(); },
+  dwon(mine, run) { Stage.live = false; mine ? this.me++ : this.op++; Stage.mark(this.cur, mine ? 'ok' : 'retry'); this.cards(); Stage.say(mine ? 'Yours' : 'The computer got it', mine ? 'ok' : 'bad'); Sound.play(mine ? 'pop' : 'wrong'); this.di++; const over = this.me === 2 || this.op === 2; setTimeout(() => { if (run !== Stage.run) return; if (!over) return this.dgo(run); Stage.main(this.me === 2 ? 'You win' : 'Computer wins'); Stage.say('Real duels are against real people'); this.btn('Next', () => this.next()); }, 1100); },
+  // three rungs, and what a miss does
+  ladder() { this.up = 0; this.lq = ['CAN', 'AUS', 'CHN']; this.rail(); Stage.say('One miss and you fall'); Stage.look(-95, 35, 1); Stage.g() && Stage.g().state.clear(); this.q('CAN'); },
+  rail(snap) { $('#rnOver').innerHTML = `<div class="rn-rail${snap ? ' snap' : ''}">${[5, 4, 3, 2, 1, 0].map(i => `<i class="${i < this.up ? 'got' : i === this.up ? 'next' : ''}"></i>`).join('')}</div>`; },
+  // Hannibal's route, filled in country by country; the picture is pretend, your own badges are not touched
+  badges(run) {
+    Stage.main('Badges'); Stage.say('Master a country and its piece of the route turns gold'); $('#rnOver').innerHTML = '<div class="rn-badge"><canvas></canvas><b>Hannibal</b><span></span></div>'; const b = Badges.list[0], ids = Badges.lands(b), cv = $('#rnOver canvas'), sp = $('#rnOver span'); this.fake = [];
+    Badges.ready().then(() => { let t0 = 0; const T = 1100, f = now => { if (run !== Stage.run || this.STEPS[this.s] !== 'badges') return; t0 = t0 || now; const t = REDUCED ? 1e6 : now - t0 - 500, i = clamp(Math.floor(t / T), 0, 3), u = clamp((t - i * T) / (T * .85), 0, 1); this.fake = t < 0 ? [] : ids.slice(0, i + 1); Badges.draw(cv, b, 1, null, false, { i: t < 0 ? -1 : i, k: u * u * (3 - 2 * u), later: [] }); const n = t < 0 ? '' : item('world', ids[i]).name; if (sp.textContent !== n) { sp.textContent = n; if (n) Sound.play('pop'); } if (t < 4 * T) return requestAnimationFrame(f); sp.textContent = 'All four: the badge is yours'; }; requestAnimationFrame(f); }); this.btn('Next', () => { this.fake = null; this.next(); });
+  },
+  ready() {
+    Stage.main("You're ready"); Stage.say(''); const R = [['Play', 'Ten countries, three tries each', () => Front.go()], ['Duel', 'First to tap it, seven rounds', () => Duel.open()], ['Ladder', 'How many in a row', () => Ladder.open()], ['Daily', 'The same ten for everyone, once a day', () => Daily.start()], ['Voyage', 'Pick a place and how to play it', () => showScreen('practice')], ['Time trial', 'Beat the clock, or the leader', () => Times.open()]];
+    $('#rnOver').innerHTML = `<div class="rn-list">${R.map((r, i) => `<button data-i="${i}"><b>${r[0]}</b><span>${r[1]}</span></button>`).join('')}</div>`; $$('#rnOver button').forEach(b => { b.onclick = R[+b.dataset.i][2]; }); $('#rnSkip').hidden = true; $('#rnFoot').innerHTML = '<button class="btn primary" id="rnGo">Play</button>'; $('#rnGo').onclick = R[0][2]; Sound.play('slam');
+  },
+  btn(t, f) { $('#rnFoot').innerHTML = `<button class="btn primary" id="rnGo">${t}</button>`; $('#rnGo').onclick = f; },
+  tap(id) {
+    const k = this.STEPS[this.s], nm = item('world', id).name, right = id === this.cur;
+    if (k === 'duel') { if (right) return this.dwon(true, Stage.run); Stage.miss(id); return Stage.say(`That's ${nm}`, 'bad'); }
+    if (k === 'ladder') {
+      const run = Stage.run; Stage.live = false; if (!right) { Stage.mark(this.cur, 'retry'); Stage.miss(id); this.rail(true); Sound.play('wrong'); Stage.main('You fell'); Stage.say(`That was ${nm}. In the real one you start again`, 'bad'); return setTimeout(() => { if (run === Stage.run) this.btn('Next', () => this.next()); }, 700); }
+      Stage.mark(id, 'ok'); this.up++; this.rail(); Sound.play('pop'); buzz(16); Stage.say('Yes', 'ok'); return setTimeout(() => { if (run !== Stage.run) return; if (this.up === 3) { Stage.main('3 in a row'); Stage.say('See how high you can get'); return this.btn('Next', () => this.next()); } this.q(this.lq[this.up]); Stage.say(''); }, 800);
+    }
+    if (!right) { Stage.miss(id); return Stage.say(`That's ${nm}. Try the ring`, 'bad'); } Stage.mark(id, 'ok'); Stage.say('Yes', 'ok'); this.yes();
+  },
+  shut() { clearInterval(this.iv); this.fake = null; }
+};
+{ const got = Badges.got; Badges.got = function (id) { return Tour.fake ? Tour.fake.includes(id) : got.call(this, id); }; const has = Badges.has; Badges.has = function (b) { return Tour.fake ? false : has.call(this, b); }; }
+const Next = {
+  on: false || /[?&]next\b/.test(location.search),
+  // who is first, on Home: read once when the game opens
+  bar() { const t = Board.data && Board.data.ok !== false && Board.data.top && Board.data.top[0], e = $('#leadBar .lb-1'); e.innerHTML = t ? `${t.me ? 'You are first' : esc(Names.of(t))}<b>${t.m}</b>` : ''; },
+  start(hash) {
+    if (!this.on) return; $('#rankBtn').hidden = true; $('#trialBtn').hidden = false; $('#leadBar').hidden = false; $('#nmHow').hidden = false; $('#pracBtn span').textContent = 'Voyage'; $('#weakBtn').textContent = 'Weak spots'; $('#prWeakBtn').textContent = 'Play these'; document.body.classList.add('next');
+    $('#trialBtn').onclick = () => Times.open(); $('#leadBar').onclick = () => showScreen('board'); $('#trBack').onclick = () => showScreen('play'); $('#trClock').onclick = () => Clock.open(); $('#trRace').onclick = () => Race.open(); $('#rnBack').onclick = () => (Stage.who === Tour ? showScreen('play') : Times.open()); $('#rnSkip').onclick = () => showScreen('play'); $('#nmHow').onclick = () => { $('#nameDlg').hidden = true; Tour.open(); };
+    this.bar(); setTimeout(() => { if (Board.data) return this.bar(); const s = Daily.load(); Board.rpc('progress_board', { p_device: s.board ? s.device : null }).then(r => { if (r && r.ok) { Board.data = Board.data || r; this.bar(); } }); }, 1500); Tour.first(hash);
+  }
+};
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -5229,8 +5417,8 @@ const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
-Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush();
-window.__atlas = { Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED);
+window.__atlas = { Next, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
