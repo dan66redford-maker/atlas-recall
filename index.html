@@ -869,6 +869,19 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
 #nmFlag { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ink); color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; } #nmFlag img { width: 36px; height: 27px; object-fit: cover; border-radius: 3px; display: block; } #nmFlag i { font-style: normal; font-size: 28px; line-height: 1; } #nmFlag em { font-style: normal; font-size: 14px; color: var(--accent); }
 #nmStats { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); } #nmStats[hidden] { display: none; } #nmStats b { display: block; font: 700 26px/1.1 var(--font-display); color: var(--text); } #flagDlg { z-index: 70; }
 #meBtn { order: 2; }
+
+/* ---- Routes (Dec 29) ---- */
+#rtPiece { position: fixed; z-index: 44; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 14px); display: grid; grid-template-columns: 118px auto; column-gap: 12px; align-items: center; padding: 8px 18px 8px 8px; border-radius: 67px 20px 20px 67px; background: #0c1730; box-shadow: 0 6px 24px rgba(0, 0, 0, .5); pointer-events: none; max-width: calc(100vw - 24px); box-sizing: border-box; }
+#rtPiece[hidden] { display: none; } #rtPiece canvas { width: 118px; height: 118px; } #rtPiece b { display: block; font: 700 18px/1.1 var(--font-display); } #rtPiece .rt-c { font-size: 15px; color: #fab219; font-weight: 600; margin-top: 3px; } #rtPiece .rt-m { font-size: 13px; color: var(--muted); } #rtPiece .rt-m:empty { display: none; }
+.rt-k { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; max-width: 170px; } .rt-k i { width: 9px; height: 9px; border-radius: 50%; background: #33456b; } .rt-k i.got { background: #fab219; } @keyframes rtdot { 40% { transform: scale(2); } } .rt-k i.new { animation: rtdot .4s ease-out; }
+@keyframes rtin { from { transform: translateX(-110%); } 70% { transform: translateX(3%); } } #rtPiece.in { animation: rtin .42s ease-out; } #rtPiece.out { transform: translateX(-112%); transition: transform .25s ease-in; } @media (prefers-reduced-motion: reduce) { #rtPiece.in, .rt-k i.new { animation: none; } #rtPiece.out { transition: none; } }
+#scr-trek { display: flex; flex-direction: column; gap: 6px; height: 100%; overflow: hidden; padding-top: 6px; } #scr-trek[hidden] { display: none; }
+.tk-head { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 8px; flex: none; } #tkWho { text-align: center; font-size: 15px; color: #fab219; font-weight: 600; } #tkMain { text-align: center; font: 700 clamp(25px, 7.4vw, 34px)/1.1 var(--font-display); flex: none; } #tkFb { min-height: 1.4em; font-size: 15px; text-align: center; flex: none; } #scr-trek:not(.end) #tkFb { order: 0; }
+#tkStops { display: flex; gap: 3px; flex: none; } #tkStops i { flex: 1; height: 6px; border-radius: 3px; background: #33456b; } #tkStops i.now { background: #e8eef8; } #tkStops i.ok { background: #2fb84a; } #tkStops i.late { background: #fab219; }
+#tkField { flex: 1; min-height: 120px; margin: 0 -16px; position: relative; } #tkGlobe { position: absolute; inset: 0; } #tkGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; touch-action: none; } #tkFlat { display: none; } #tkGlobe.flat .globebox { display: none; } #tkGlobe.flat #tkFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#tkFoot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #tkFoot:empty { display: none; } #tkFoot .btn { min-height: 50px; }
+#bgTrek { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgTrek[hidden] { display: none; }
+body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inset-bottom) + 84px); }
 </style>
 </head>
 <body>
@@ -886,6 +899,7 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
     
   </header>
 
+  <div id="rtPiece" hidden aria-live="polite"><canvas></canvas><div><b></b><div class="rt-c"></div><div class="rt-k" aria-hidden="true"></div><div class="rt-m"></div></div></div>
   <button id="bgToast" hidden><canvas></canvas><b></b><span></span></button>
   <main id="screens">
     <!-- HOME -->
@@ -903,12 +917,20 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
       <div id="bgGrid"></div>
     </section>
 
+    <!-- TRAVEL A ROUTE -->
+    <section class="screen" id="scr-trek" hidden>
+      <div class="tk-head"><button class="icon-btn" id="tkBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="tkWho"></div></div>
+      <div id="tkStops" aria-hidden="true"></div><div id="tkFb" class="p-fb" aria-live="polite"></div><div id="tkMain" aria-live="polite"></div>
+      <div id="tkField"><div id="tkGlobe"><div class="mapbox" id="tkFlat"></div></div></div>
+      <div id="tkFoot"></div>
+    </section>
+
     <!-- ONE TRAVELER -->
     <section class="screen" id="scr-badge" hidden>
       <div class="p-head"><button class="icon-btn" id="bgBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <canvas id="bgGlobe" role="img" aria-label="The route on a globe. Tap to see it drawn again."></canvas>
       <div class="bg-t"><div id="bgName"></div><div id="bgYears"></div><div id="bgFact"></div></div>
-      <div id="bgNeed"></div><button class="btn primary" id="bgGo"></button>
+      <div id="bgNeed"></div><button class="btn primary" id="bgTrek" hidden></button><button class="btn primary" id="bgGo"></button>
       <div id="bgLands"></div>
     </section>
 
@@ -2746,10 +2768,11 @@ let current = 'play';
 function showScreen(name) {
   if (current === 'duel' && name !== 'duel') Duel.close();
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
+  if (current === 'trek' && name !== 'trek') Trek.close();
   current = name;
-  ['play', 'duel', 'ladder', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
-  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' || name === 'badges' ? null : name;
-  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder';
+  ['play', 'duel', 'ladder', 'trek', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' || name === 'badges' || name === 'trek' ? null : name;
+  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder' || name === 'trek';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
   if (name === 'progress') { PR.track = null; renderProgress(); }
   if (name === 'badges') Badges.shelf();
@@ -4359,7 +4382,7 @@ void main(){
    World: it keeps turning slowly. A continent or region: it swings round to it, moves in, lights those countries in their colours and sways a little.
    Drag sideways to spin it yourself. It only moves while the whole globe is on screen, and it stands still when the phone asks for less motion. */
 const HomeGlobe = (() => {
-  const box = $('#playGlobe'), none = { aim() { }, flags() { }, wear() { }, turn() { }, can() { return false; }, g() { return null; }, start() { }, goTo() { }, kick() { }, ease() { }, zoomBy() { }, poke() { }, rest() { }, face() { } }; if (!box) return none;
+  const box = $('#playGlobe'), none = { aim() { }, flags() { }, wear() { }, turn() { }, can() { return false; }, g() { return null; }, start() { }, goTo() { }, look() { }, kick() { }, ease() { }, zoomBy() { }, poke() { }, rest() { }, face() { } }; if (!box) return none;
   const cv = box.querySelector('canvas.g2'), ctx = cv.getContext('2d'), grat = d3.geoGraticule10(), cvg = box.querySelector('canvas.g3');
   let turnT = 0, fl = false, flagKey = '', flagCv = null, flagFor = null, G3 = null, GEO_W = null, landCv = null, landT = 0, frameN = 0;
   let W = 0, H = 0, DPR = 1, RR = 0, seaIm = null, shIm = null, c1 = null, c2 = null, shapes = null, groups = [];
@@ -4468,6 +4491,7 @@ const HomeGlobe = (() => {
       else { busy = true; const S = clamp(78 / Math.max(6, px(o)), 1.28, 9), back = x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2); let s = t < 250 ? 1 + (S - 1) * back(t / 250) : t < 380 ? S : t < 500 ? S + (1 - S) * Math.pow((t - 380) / 120, 2.6) : 1; if (t >= 500 && !P.landed) land(P, now);
         const lift = 24 * (s - 1) / (S - 1); [[lift * 0.7, 'rgba(1, 6, 12, .45)', 0], [-lift, P.col, 1]].forEach(([dy, col, line]) => { c.save(); c.translate(at[0], at[1] + dy); c.scale(s, s); c.translate(-at[0], -at[1]); c.beginPath(); o.sh.forEach(q => path(q.geo)); c.fillStyle = col; c.fill(); if (line) { c.strokeStyle = '#fff'; c.lineWidth = 1.4 / s; c.stroke(); } c.restore(); }); } }
     if (game.ripple) { const u = (now - game.ripple.t) / 620, o = itemOf(game.ripple.id); if (u >= 1 || !o) game.ripple = null; else { busy = true; const p = pr(o.c); [0, 0.25].forEach(k => { const v = clamp(u - k, 0, 1); if (!v) return; c.beginPath(); c.arc(p[0], p[1], 8 + v * 58, 0, 6.2832); c.strokeStyle = game.ripple.col; c.globalAlpha = 1 - v; c.lineWidth = 2.5; c.stroke(); c.globalAlpha = 1; }); } }
+    if (game.over && game.over(c, pr, now)) busy = true;
     // names of answered countries, newest first, none on top of another
     c.font = '600 12px "IBM Plex Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const placed = [];
     game.named.slice().reverse().forEach(id => { const o = itemOf(id); if (!o || front(o.c) > 1.25) return; const p = pr(o.c), n = item('world', id).name, tw = c.measureText(n).width, x = clamp(p[0], tw / 2 + 4, W - tw / 2 - 4), y = bead(o) ? p[1] - 14 : p[1], b = [x - tw / 2 - 2, y - 8, x + tw / 2 + 2, y + 8]; if (Math.abs(x - p[0]) > 14 || placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) return; placed.push(b); c.lineWidth = 3; c.strokeStyle = 'rgba(6, 14, 24, .9)'; c.strokeText(n, x, y); c.fillStyle = '#fff'; c.fillText(n, x, y); });
@@ -4519,7 +4543,7 @@ const HomeGlobe = (() => {
   }
   function frame(now) {
     raf = 0;
-    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && !(current === 'game' && game)) || document.hidden || !fit()) return;
+    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && current !== 'trek' && !(current === 'game' && game)) || document.hidden || !fit()) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (game) { if (gameFrame(now, dt)) raf = requestAnimationFrame(frame); else last = 0; return; }
     if (REDUCED) { lon = want.spin ? 15 : want.lon; lat = want.lat; zoom = want.zoom; draw(0); still = true; return; }
@@ -4555,7 +4579,7 @@ const HomeGlobe = (() => {
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   Promise.all([loadScope('world'), TERRAIN.load()]).then(([G, ok]) => { if (!ok) return; GEO_W = G; try { G3 = GlobeGL(cvg); } catch (e) { G3 = null; } if (G3) G3.setSea(); else cvg.style.display = 'none'; build(G); regroup(); ready = true; document.body.classList.add('has-globe'); kick(); }).catch(() => { });
   // face: the opening hands over to this globe, so it starts from the side of the world the opening ended on, at full size, and carries on from there
-  return { aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, start, goTo, kick,
+  return { aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, start, goTo, kick, look(lo, la, z) { if (!game) return; vel = null; tgt = { lon: lo, lat: clamp(la, -70, 70), zoom: z }; if (REDUCED) { lon = lo; lat = tgt.lat; zoom = z; tgt = null; } kick(); },
     ease() { if (game && (tgt ? tgt.zoom : zoom) > 1.1) { vel = null; tgt = { lon, lat, zoom: 1 }; kick(); } },
     zoomBy(f) { if (!game) return; vel = null; const z = f ? clamp((tgt ? tgt.zoom : zoom) * f, 0.9, 9) : 1; tgt = { lon, lat, zoom: z }; kick(); },
     wear(list) { worn = list; this.flags(true); },
@@ -5016,17 +5040,17 @@ const Badges = {
     if (b.V) return b.V; if (b.world) return b.V = { c: b.world, z: 1 }; const pts = this.line(b), box = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), c = [(box[0][0] + box[1][0]) / 2, (box[0][1] + box[1][1]) / 2], far = Math.max(...pts.map(p => d3.geoDistance(p, c)));
     return b.V = { c, z: clamp(0.8 / Math.sin(Math.min(far, 1.5)), 1, 3.4) };
   },
-  draw(cv, b, k = 1, c = null, fast = false) {
+  draw(cv, b, k = 1, c = null, fast = false, fresh = null) {
     const W = cv.clientWidth, dpr = Math.min(fast ? 1.5 : 3, window.devicePixelRatio || 1), G = s => (fast || W < 160 ? this.thin.get(s) : s.geo); if (!W || !this.geo) return; const n = Math.round(W * dpr); if (cv.width !== n) cv.width = cv.height = n;
     const x = cv.getContext('2d'), V = this.view(b), at = c || V.c, R = W / 2 - 3, own = this.has(b), on = new Set(this.lands(b)), pr = d3.geoOrthographic().translate([W / 2, W / 2]).scale(R * V.z).rotate([-at[0], -at[1]]).clipAngle(90).precision(fast ? 1 : .4), path = d3.geoPath(pr, x), L = this.line(b), upto = L.slice(0, Math.max(2, Math.round(L.length * k)));
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W); x.save(); x.beginPath(); x.arc(W / 2, W / 2, R, 0, 6.2832); x.fillStyle = own ? '#17466b' : '#101c36'; x.fill(); x.clip(); x.lineJoin = x.lineCap = 'round';
     const reach = Math.asin(Math.min(1, 1 / V.z)) + .02, see = this.geo.shapes.filter(s => { const q = this.far.get(s); return d3.geoDistance(q[0], at) < reach + q[1]; }), all = pr2 => d3.geoPath(pr2, x), back = d3.geoOrthographic().translate([W / 2, W / 2]).scale(R * V.z).rotate([-at[0], -at[1]]).clipAngle(180);
     if (V.z === 1) { x.beginPath(); all(back)({ type: 'LineString', coordinates: upto }); x.strokeStyle = own ? 'rgba(250, 178, 25, .28)' : 'rgba(230, 238, 250, .16)'; x.lineWidth = own ? Math.max(1.5, W / 90) : 1; x.stroke(); }
     x.beginPath(); see.forEach(s => { if (!on.has(s.cid)) path(G(s)); }); x.fillStyle = own ? '#47708f' : '#293a5b'; x.fill(); if (W > 160 && !fast) { x.strokeStyle = own ? '#2b5575' : '#1b2946'; x.lineWidth = .7; x.stroke(); }
-    see.forEach(s => { if (!on.has(s.cid)) return; x.beginPath(); path(G(s)); const g = own || this.got(s.cid); x.fillStyle = g ? KHEX[item('world', s.cid).cont] : '#3d5178'; x.fill(); x.strokeStyle = g ? 'rgba(11, 30, 46, .8)' : '#8fa3c7'; x.lineWidth = W > 160 ? 1 : .8; x.stroke(); });
+    see.forEach(s => { if (!on.has(s.cid)) return; x.beginPath(); path(G(s)); const nth = fresh ? this.lands(b).indexOf(s.cid) : -1, g = own || this.got(s.cid) && !(fresh && (fresh.later.includes(nth) || (fresh.i === nth && fresh.k < .7))); x.fillStyle = g ? KHEX[item('world', s.cid).cont] : '#3d5178'; x.fill(); x.strokeStyle = g ? 'rgba(11, 30, 46, .8)' : '#8fa3c7'; x.lineWidth = W > 160 ? 1 : .8; x.stroke(); });
     const track = { type: 'LineString', coordinates: upto }, w = Math.max(1.8, W / 75);
     if (own) { x.beginPath(); path(track); x.strokeStyle = 'rgba(6, 14, 24, .75)'; x.lineWidth = w + 2.2; x.stroke(); x.beginPath(); path(track); x.strokeStyle = this.GOLD; x.lineWidth = w; x.stroke(); }
-    else { x.beginPath(); path(track); x.strokeStyle = '#eef3fb'; x.setLineDash([.1, w * 2.1]); x.lineWidth = w * .85; x.stroke(); x.setLineDash([]); }
+    else { x.beginPath(); path(track); x.strokeStyle = '#eef3fb'; x.setLineDash([.1, w * 2.1]); x.lineWidth = w * .85; x.stroke(); x.setLineDash([]); if (Routes.on && k === 1) Routes.legs(b, x, path, w, fresh); }
     const end = upto[upto.length - 1]; if (own && d3.geoDistance(end, at) < 1.5) { const p = pr(end); if (p) { x.beginPath(); x.arc(p[0], p[1], w * 1.9, 0, 6.2832); x.fillStyle = '#fff'; x.fill(); x.lineWidth = w * .8; x.strokeStyle = this.GOLD; x.stroke(); } }
     x.restore(); x.beginPath(); x.arc(W / 2, W / 2, R, 0, 6.2832); x.strokeStyle = own ? this.GOLD : '#4a5d85'; x.lineWidth = own ? Math.max(2, W / 60) : 1.2; x.stroke();
   },
@@ -5047,6 +5071,7 @@ const Badges = {
     const flags = () => { $('#bgLands').innerHTML = all.map(id => { const u = Flags.d && Flags.d[FLAGS[id]]; return `<span class="${own || this.got(id) ? 'in' : ''}">${u ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''}${esc(item('world', id).name)}</span>`; }).join(''); }; flags(); Flags.load().then(() => { if (this.b === b) flags(); }, () => { });
     const go = $('#bgGo'); go.hidden = own || !left.length && !b.do; go.textContent = b.do ? { cook: 'Play the Daily', bly: 'Play', amundsen: 'Duel', gagarin: 'Ladder' }[b.id] : left.length === 1 ? 'Practice the last one' : left.length <= 10 ? `Practice these ${left.length}` : 'Practice 10 of these';
     go.onclick = () => (b.id === 'cook' ? Daily.start() : b.id === 'bly' ? Front.go() : b.id === 'amundsen' ? Duel.open() : b.id === 'gagarin' ? Ladder.open() : startRound({ scope: 'world', mode: 'find', setId: 'weak', ids: shuffle(left).slice(0, 10), kind: 'weak', input: Prefs.p.input }));
+    const tk = $('#bgTrek'), mem = Trek.load()[b.id]; tk.hidden = !Routes.on || !all.length; tk.textContent = 'Travel the route'; tk.onclick = () => Trek.open(b); if (!tk.hidden) go.hidden = true; if (!tk.hidden && mem >= 0) $('#bgNeed').textContent += `, ${mem} of ${all.length} from memory`;
     $('#scr-badge').scrollTop = 0; this.ready().then(() => { if (this.b === b && current === 'badge') this.play(b); });
   },
   play(b) {
@@ -5095,6 +5120,103 @@ const Names = {
 };
 setTimeout(() => Board.sync(), 4000);      // anyone who has played before this came along
 $('#meBtn').onclick = () => { if (current === 'duel' && Duel.d && Duel.d.st === 'play' || current === 'game') return; Names.open(); }; Names.button(); Flags.load().then(() => Names.button(), () => { });
+/* ---------- ROUTES (Dec 29) ----------
+   Every country on a traveler's route owns the stretch of line that reaches it. Master the country and that stretch turns gold: Piece shows it the moment it happens.
+   Trek is the mode for learning a route: first the game names each stop, then you do it again from memory. */
+const Routes = {
+  on: false,
+  // where along the line each country is reached: the first time it comes within about 280 km after the last stop, then the closest point of that pass
+  stops(b) {
+    if (b.S) return b.S; const L = Badges.line(b), S = [], NEAR = .045; let j = -1;
+    Badges.lands(b).forEach(id => {
+      const sh = Badges.geo.shapes.filter(s => s.cid === id).map(s => { const pts = []; d3.geoStream(Badges.thin.get(s), { point(x, y) { pts.push([x, y]); }, lineStart() { }, lineEnd() { }, polygonStart() { }, polygonEnd() { }, sphere() { } }); return [s, Badges.far.get(s), pts]; });
+      const off = q => Math.min(...sh.map(([s, f, pts]) => { const d = d3.geoDistance(f[0], q); if (d > f[1] + .1) return d - f[1]; return d3.geoContains(s.geo, q) ? 0 : Math.min(...pts.map(t => d3.geoDistance(t, q))); }));
+      let hit = Math.min(j + 1, L.length - 1), m = 9; for (let i = hit; i < L.length; i++) { const d = off(L[i]); if (d < m - 1e-6) { m = d; hit = i; } if (!d || (m < NEAR && d > m + 1e-6)) break; }
+      S.push(j = hit); });
+    return b.S = S;
+  },
+  // a country owns the line halfway back to the last stop and halfway on to the next
+  leg(b, i) { const S = this.stops(b), n = S.length - 1; return [i ? (S[i - 1] + S[i]) / 2 : 0, i === n ? Badges.line(b).length - 1 : (S[i] + S[i + 1]) / 2]; },
+  cut(L, a, b) { const at = v => { const i = Math.floor(v); return v > i && i + 1 < L.length ? d3.geoInterpolate(L[i], L[i + 1])(v - i) : L[i]; }, o = [at(a)]; for (let i = Math.floor(a) + 1; i < b; i++) o.push(L[i]); o.push(at(b)); return o; },
+  // the gold stretches on a badge that is not finished. fresh: { i, k } is one being drawn right now
+  legs(b, x, path, w, fresh) {
+    if (!Badges.geo) return; const L = Badges.line(b), ids = Badges.lands(b);
+    ids.forEach((id, i) => { if (!(fresh && fresh.i === i) && (!Badges.got(id) || (fresh && fresh.later.includes(i)))) return; const [p, q] = this.leg(b, i), e = fresh && fresh.i === i ? p + (q - p) * fresh.k : q; if (e <= p) return; const seg = this.cut(L, p, e);
+      [['rgba(6, 14, 24, .75)', w + 2.2], [Badges.GOLD, w]].forEach(([c, n]) => { x.beginPath(); path({ type: 'LineString', coordinates: seg }); x.strokeStyle = c; x.lineWidth = n; x.stroke(); }); });
+  },
+  // which routes a country moves on: the one nearest to done goes first
+  of(id) { return Badges.list.filter(b => !Badges.has(b) && Badges.lands(b).includes(id)).sort((a, b) => Badges.left(a).length / Badges.lands(a).length - Badges.left(b).length / Badges.lands(b).length); }
+};
+const Piece = {
+  won(id) { if (!Routes.on || current === 'trek') return; const r = Routes.of(id); if (r.length) this.show(r[0], [id], r.length - 1); },
+  show(b, ids, more = 0) {
+    const e = $('#rtPiece'), all = Badges.lands(b), tok = this.tok = {}, n0 = all.length - Badges.left(b).length - ids.length, idx = ids.map(id => all.indexOf(id)).sort((x, y) => x - y);
+    $('b', e).textContent = b.n; $('.rt-c', e).textContent = ids.map(id => item('world', id).name).slice(-1)[0]; $('.rt-m', e).textContent = more ? `+${more} more route${more > 1 ? 's' : ''}` : ''; $('.rt-k', e).innerHTML = all.map((_, i) => `<i class="${Badges.got(all[i]) && !idx.includes(i) ? 'got' : ''}"></i>`).join('');
+    const cv = $('canvas', e), ticks = $$('.rt-k i', e);
+    Badges.ready().then(() => {
+      if (this.tok !== tok) return; const S = Routes.stops(b), L = Badges.line(b), at = i => (b.world ? L[S[i]] : null), T = REDUCED ? 0 : ids.length > 1 ? 650 : 1100; let t0 = 0, cam = at(idx[0]), done = -1; e.hidden = false; e.classList.remove('out'); again(e, 'in');
+      const f = now => {
+        if (this.tok !== tok) return; t0 = t0 || now; const t = now - t0 - (REDUCED ? 0 : 420), s = T ? clamp(Math.floor(t / T), 0, idx.length - 1) : idx.length - 1, i = idx[s], u = T ? clamp((t - s * T) / (T * .85), 0, 1) : 1, k = u * u * (3 - 2 * u);
+        if (at(i)) cam = d3.geoInterpolate(cam, at(i))(.12); Badges.draw(cv, b, 1, cam, false, { i, k, later: idx.slice(s + 1) });
+        const d = u === 1 ? s : s - 1; if (d > done) { for (let z = done + 1; z <= d; z++) { ticks[idx[z]].className = 'got new'; $('.rt-c', e).textContent = item('world', all[idx[z]]).name; } done = d; if (!$('.cut')) Sound.play('pop'); }
+        if (T && t < idx.length * T) return requestAnimationFrame(f); if (!Badges.left(b).length) e.classList.add('full');
+        this.t = setTimeout(() => { if (this.tok !== tok) return; e.classList.add('out'); setTimeout(() => { if (this.tok === tok) { e.hidden = true; e.classList.remove('full'); } }, 260); }, 1500);
+      }; requestAnimationFrame(f);
+    });
+  }
+};
+const Trek = {
+  b: null, run: 0, live: false, KEY: 'atlas-treks-v1', MEM: false,
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } }, keep(id, n) { const l = this.load(); if (n > (l[id] || -1)) { l[id] = n; try { localStorage.setItem(this.KEY, JSON.stringify(l)); } catch (e) { } } },
+  open(b, mem) {
+    this.b = b; this.MEM = !!mem; this.run++; this.i = 0; this.ok = 0; this.won = []; this.live = false; this.at = 0; this.anim = null; if (current !== 'trek') showScreen('trek'); $('#scr-trek').className = 'screen' + (mem ? ' mem' : ''); $('#tkGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); $('#tkFoot').innerHTML = '';
+    this.ids = Badges.lands(b); $('#tkWho').textContent = b.n; $('#tkMain').textContent = mem ? 'From memory' : 'Follow the route'; this.say(b.y); $('#tkStops').innerHTML = this.ids.map(() => '<i></i>').join('');
+    const run = this.run; Promise.all([loadScope('world'), Badges.ready()]).then(() => this.field()).then(() => { if (run !== this.run) return; const v = Badges.view(b).c, g = this.g(); if (g) { g.over = (c, pr, now) => this.line(c, pr, now); g.emb = false; HomeGlobe.look(v[0], v[1], this.zoom()); } setTimeout(() => { if (run === this.run) this.ask(); }, 1300); });
+  },
+  zoom() { return clamp(Badges.view(this.b).z * .72, 1, 2.4); },      // a short route fills the screen, a long one gets the whole globe
+  g() { return HomeGlobe.g(); }, flat() { return $('#tkGlobe').classList.contains('flat') ? this.map : null; },
+  async field() {
+    const tap = id => this.tap(id), terr = n => this.live && this.say(`That's ${n}, not a stop`), inSet = new Set(ITEMS.world.map(i => i.id)); $('#tkGlobe').classList.remove('flat');
+    if (HomeGlobe.can()) { HomeGlobe.start($('#tkGlobe'), inSet, tap, terr); return; }
+    $('#tkGlobe').classList.add('flat'); const M = this.map || (this.map = new MapView($('#tkFlat'), { onTap: tap, onTerr: terr })); await M.show('world', 'world', { inSet }); M.clearStates(); M.clearRing(); M.setNames([]);
+  },
+  // the line on the big globe, only as far as you have travelled
+  line(c, pr, now) {
+    let e = this.at, busy = false; if (this.anim) { const A = this.anim, u = clamp((now - A.t) / A.ms, 0, 1), k = u * u * (3 - 2 * u); e = A.from + (A.to - A.from) * k; busy = u < 1; if (u === 1) { this.at = A.to; this.anim = null; } }
+    if (e <= 0) return busy; const L = Badges.line(this.b), n = Math.floor(e), seg = L.slice(0, n + 1), tip = n + 1 < L.length && e > n ? d3.geoInterpolate(L[n], L[n + 1])(e - n) : L[n]; seg.push(tip); const path = d3.geoPath(pr, c); c.lineJoin = c.lineCap = 'round';
+    [['rgba(6, 14, 24, .8)', 6.5], [Badges.GOLD, 3.6]].forEach(([s, w]) => { c.beginPath(); path({ type: 'LineString', coordinates: seg }); c.strokeStyle = s; c.lineWidth = w; c.stroke(); });
+    if (d3.geoDistance(tip, pr.invert ? [-pr.rotate()[0], -pr.rotate()[1]] : tip) < 1.5) { const p = pr(tip); c.beginPath(); c.arc(p[0], p[1], 7, 0, 6.2832); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = Badges.GOLD; c.stroke(); } return busy;
+  },
+  say(t, cls) { const e = $('#tkFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
+  mark(id, s) { const M = this.flat(), g = this.g(); if (M) { M.setState(id, s); M.addName(id); } else if (g) { g.state.set(id, s); g.named = g.named.filter(x => x !== id).concat(id); HomeGlobe.kick(); } },
+  ask() {
+    this.cur = this.ids[this.i]; this.miss = 0; this.live = true; const m = $('#tkMain'), n = this.ids.length; m.textContent = this.MEM ? (this.i ? 'Where next?' : 'Where does it start?') : item('world', this.cur).name; again(m, 'swap'); this.say(this.MEM ? '' : this.i === 0 ? 'It starts in' : this.i === n - 1 ? 'Last stop' : 'Next stop'); $$('#tkStops i')[this.i].className = 'now';
+    const g = this.g(), M = this.flat(); if (M) M.clearRing(); else if (g) g.ring = null;
+  },
+  tap(id) {
+    if (!this.live) return; const g = this.g(), M = this.flat(), nm = item('world', this.cur).name;
+    if (id !== this.cur) {
+      const past = this.ids.indexOf(id), later = past > this.i; this.miss++; buzz(22); if (M) M.flash(id); else if (g) { g.flash.set(id, { t: performance.now(), ms: 500 }); HomeGlobe.kick(); }
+      if (this.miss < 2) return this.say(this.MEM && later ? `${item('world', id).name} comes later` : this.MEM && past >= 0 && past < this.i ? `You've been to ${item('world', id).name}` : `That's ${item('world', id).name}`, 'bad');
+      this.say(this.MEM ? 'Tap the blue one' : `That's ${item('world', id).name}. Tap the blue one`, 'bad'); if (this.MEM) $('#tkMain').textContent = nm; if (M) { M.setState(this.cur, 'target'); M.ring(this.cur); } else if (g) { g.ring = this.cur; g.state.set(this.cur, 'target'); HomeGlobe.goTo(this.cur, true); } return;
+    }
+    this.live = false; const clean = !this.miss, was = Badges.got(id); if (clean) this.ok++; if (!this.MEM) { Store.record('world', 'find', id, clean); Store._saveLocal(); if (!was && Badges.got(id)) this.won.push(id); }
+    this.mark(id, clean ? 'ok' : 'retry'); $$('#tkStops i')[this.i].className = clean ? 'ok' : 'late'; if (this.MEM) $('#tkMain').textContent = nm; this.say(clean ? 'Yes' : '', 'ok'); Sound.play('pop'); buzz(16);
+    const to = Routes.stops(this.b)[this.i], from = this.anim ? this.anim.to : this.at, ms = REDUCED ? 1 : clamp((to - from) * 26, 500, 1500); this.anim = { from, to, t: performance.now(), ms }; if (g && !M) { g.ring = null; HomeGlobe.goTo(id); }
+    this.i++; const run = this.run; setTimeout(() => { if (run !== this.run) return; this.i < this.ids.length ? this.ask() : this.end(); }, ms + 350);
+  },
+  end() {
+    const b = this.b, n = this.ids.length, L = Badges.line(b).length - 1, v = Badges.view(b).c, g = this.g(), run = this.run; $('#scr-trek').classList.add('end'); if (this.MEM) this.keep(b.id, this.ok); Store.save(); Board.auto();
+    if (g) { g.named = []; this.at = 0; this.anim = { from: 0, to: L, t: performance.now() + 300, ms: REDUCED ? 1 : 3200 }; HomeGlobe.look(v[0], v[1], this.zoom()); }
+    $('#tkMain').textContent = this.ok === n ? (this.MEM ? 'You know it by heart' : 'Every stop, first try') : `${this.ok} of ${n} first try`; this.say(b.t);
+    $('#tkFoot').innerHTML = this.MEM ? '<button class="btn primary" id="tkAgain">Again</button><button class="btn" id="tkBack2">Badges</button>' : '<button class="btn primary" id="tkAgain">Now from memory</button><button class="btn" id="tkBack2">Badges</button>'; $('#tkAgain').onclick = () => this.open(b, true); $('#tkBack2').onclick = () => showScreen('badges');
+    const won = this.won.slice(); setTimeout(() => { if (run === this.run && won.length && !Badges.has(b)) Piece.show(b, won); setTimeout(() => Badges.check(), won.length * 650 + 1500); }, REDUCED ? 0 : 3400);
+  },
+  close() { this.run++; this.live = false; const g = this.g(); if (g) { g.over = null; g.emb = true; } $('#tkGlobe').classList.remove('flat'); }
+};
+Routes.on = false || /[?&]routes\b/.test(location.search);
+{ const rec = Store.record; Store.record = function (scope, mode, id, ok) { const was = scope === 'world' && mode === 'find' && this.level(scope, mode, id) === 'good'; rec.call(this, scope, mode, id, ok); if (scope === 'world' && mode === 'find' && !was && this.level(scope, mode, id) === 'good') Piece.won(id); }; }
+$('#tkBack').onclick = () => Badges.open(Trek.b, 'badges');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -5108,7 +5230,7 @@ showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
 Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush();
-window.__atlas = { Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+window.__atlas = { Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
