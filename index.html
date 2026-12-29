@@ -4147,7 +4147,7 @@ function filmCut(hero, run, done, kind, opt) {
   const close = (fast) => {
     if (over) return; over = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey); cutLive = null;
     Sound.water(false); done(); ov.classList.add('out'); setTimeout(() => ov.remove(), fast ? 180 : 420);
-    if (kind !== 'launch' && kind !== 'sail') Launch.after(hero, run);
+    if (kind !== 'launch' && kind !== 'sail' && !O.alone) Launch.after(hero, run);
   };
   const onKey = e => { if (e.key === 'Escape') close(true); }; document.addEventListener('keydown', onKey);
   cutLive = () => close(true);
@@ -4811,7 +4811,7 @@ const Duel = {
   over(l) {
     const g = this.g(), name = item('world', l.id).name, sec = (l.ms / 1000).toFixed(1) + 's'; this.mark(l); this.busy = false; const M = this.flat(); if (M) { M.reveal(l.id); M.ring(l.id); }
     if (g) { g.ring = l.id; HomeGlobe.goTo(l.id); if (l.w === 'me' && !REDUCED && this.quick !== this.d.id + (this.seen - 1)) g.pop = { id: l.id, col: '#2fb84a', t: performance.now() }; }
-    if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); if (this.quick !== this.d.id + (this.seen - 1)) Sound.play('pop'); } else { this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
+    if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); if (this.quick !== this.d.id + (this.seen - 1)) Sound.play('pop'); } else { if (l.w === 'op') Sink.ahead('kraken'); this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
   },
   live() { const d = this.d; return !!d && d.st === 'play' && this.now() >= d.at && this.now() < d.at + this.MS && d.me.w < 3; },
   async tap(id) {      // your finger is answered at once; the referee hears about it in the background, in order
@@ -4857,7 +4857,7 @@ const Duel = {
     const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
     $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; if (Streak.told === d.id) Streak.tell(); else this.say('');
     const h = (real && d.left !== 'op' ? `<button class="btn${d.next ? ' primary' : ''}" id="duAgain">${d.next ? 'Accept rematch' : 'Rematch'}</button>` : '') + `<button class="btn${d.next ? '' : ' primary'}" id="duNew">Next opponent</button>` + (d.kind === 'friend' ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>');
-    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Board.auto(); Sound.play(won || tie ? 'slam' : 'wrong'); } }
+    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Board.auto(); Sound.play(won || tie ? 'slam' : 'wrong'); if (!won && !tie) { const run = this.run; Sink.play('kraken', () => run === this.run && current === 'duel'); } } }
     if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
   },
   // only when asked for. The place in line is kept until then, so a real player can still turn up
@@ -4877,6 +4877,17 @@ const Duel = {
 };
 Duel.on = true || /[?&]duel\b/.test(location.search);      // until it opens for everyone, only the test address shows the button; a friend's link always works
 $('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#duBack').onclick = () => showScreen('play');
+/* ---------- the ship goes down in a duel or on the ladder too (Dec 28) ----------
+   here() is asked every frame: leave, rematch or climb again and the film closes by itself. */
+const Sink = {
+  name(kind) { return FILM_HAS[kind + '_world'] ? kind + '_world' : kind; },
+  ahead(kind) { if (!REDUCED && Films.can(this.name(kind))) Films.load(this.name(kind)).catch(() => { }); },
+  play(kind, here) {
+    const f = this.name(kind); if (REDUCED || !Films.can(f)) return;
+    Films.when(f, 1200, () => { if (here()) filmCut({ get isConnected() { return here(); }, dataset: { run: 'sink' } }, 'sink', () => { }, kind, { data: f, boat: IMG_BOATS_BIG.world, tap: true, alone: true }); }, () => { });
+  }
+};
+
 /* ---------- LADDER (Dec 28) ----------
    Climb: one country a rung, harder as you go, the first wrong tap or a run-out clock and you fall. Runs on the phone alone, works offline.
    Win streak: duels won in a row, counted by the referee (streak.sql). */
@@ -4910,7 +4921,7 @@ const Ladder = {
   mark(id, c) { const M = this.flat(), g = this.g(); if (M) { M.setState(id, c); M.addName(id); } else if (g) { g.state.set(id, c); g.named = g.named.filter(x => x !== id).concat(id); HomeGlobe.kick(); } },
   say(t, cls) { const e = $('#ldFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
   ask() {
-    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.met(this.cur); this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
+    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.met(this.cur); if (!this.n) Sink.ahead('shark'); this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
     const g = this.g(), M = this.flat(); if (M) { M.clearRing(); M.fit(); } else if (g) { g.ring = null; HomeGlobe.ease(); } this.tick(this.run);
   },
   tick(run) {
@@ -4925,7 +4936,7 @@ const Ladder = {
   },
   fall(id) {
     this.live = false; const M = this.flat(), g = this.g(), right = item('world', this.cur).name; this.mark(this.cur, 'retry'); if (id) this.mark(id, 'miss'); if (M) { M.reveal(this.cur); M.ring(this.cur); } else if (g) { g.ring = this.cur; HomeGlobe.goTo(this.cur); }
-    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) this.end(); }, 1900);
+    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) { this.end(); Sink.play('shark', () => run === this.run && current === 'ladder'); } }, 1900);
   },
   end(all) {
     const n = this.n; Board.auto(); $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
