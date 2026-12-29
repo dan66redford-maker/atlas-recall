@@ -872,6 +872,23 @@ body:has(#scr-game:not([hidden])) #bdgBtn, body:has(#scr-duel.on:not([hidden])) 
 .bg-t { text-align: center; } #bgName { font: 700 clamp(26px, 7.6vw, 34px)/1.1 var(--font-display); } #bgYears { color: var(--muted); font-size: 15px; margin-top: 2px; } #bgFact { font-size: 17px; line-height: 1.4; margin: 10px auto 0; max-width: 34ch; text-wrap: balance; }
 #bgNeed { text-align: center; font-weight: 600; font-size: 16px; } #bgNeed.own { color: #fab219; } #bgGo { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgGo[hidden] { display: none; }
 #bgLands { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; } #bgLands span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); } #bgLands span.in { color: var(--text); } #bgLands img { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; filter: grayscale(1) brightness(.6); } #bgLands .in img { filter: none; }
+/* a badge is won */
+.md { position: fixed; inset: 0; z-index: 420; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2vh, 20px); padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); background: #0a1030; opacity: 0; transition: opacity .35s; overflow: hidden; text-align: center; } .md.in { opacity: 1; }
+@media (display-mode: standalone), (display-mode: fullscreen) { .md { height: 100vh; bottom: auto; } }
+.md-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.md-mid { --s: min(76vw, 44vh, 400px); position: relative; width: var(--s); height: var(--s); perspective: 1100px; flex: none; margin-top: 4vh; } .md-star { position: absolute; inset: -17%; width: 134%; height: 134%; transform: rotate(-80deg) scale(.2); opacity: 0; } .md.won .md-star { transform: none; opacity: 1; transition: transform .9s cubic-bezier(.16, 1.3, .4, 1), opacity .2s; }
+.md-coin { position: absolute; inset: 8%; transform-style: preserve-3d; transition: transform .46s cubic-bezier(.5, 0, .8, .5), opacity .3s; } .md-turn { position: absolute; inset: 0; transform-style: preserve-3d; } .md.in .md-turn { animation: mdup .7s cubic-bezier(.2, .9, .3, 1); } .md.won .md-turn { animation: mdspin 1.25s cubic-bezier(.18, .7, .2, 1), mdsway 5s 1.25s ease-in-out infinite; }
+@keyframes mdup { from { transform: translateY(60vh) rotateX(50deg); } } @keyframes mdspin { 0% { transform: scale(1.0) rotateY(0); } 12% { transform: scale(.9) rotateY(0); } 100% { transform: scale(1) rotateY(1080deg); } } @keyframes mdsway { 0%, 100% { transform: rotateY(0) rotateX(0); } 25% { transform: rotateY(20deg) rotateX(4deg); } 75% { transform: rotateY(-20deg) rotateX(-4deg); } }
+.md-turn > i, .md-back { position: absolute; inset: -3.5%; border-radius: 50%; background: #3a4a72; } .md.won .md-turn > i { background: #c98a1c; } .md.won .md-turn > i:nth-child(odd) { background: #a86f12; } .md-turn > i:nth-child(9) { background: linear-gradient(140deg, #56689a, #2a3760) !important; } .md.won .md-turn > i:nth-child(9) { background: linear-gradient(140deg, #ffeaa8, #fab219 38%, #a86f12 62%, #ffd36b) !important; }
+.md-back { transform: translateZ(-9px) rotateY(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; background: #2a3760; } .md.won .md-back { background: linear-gradient(140deg, #ffd36b, #c98a1c); } .md-back svg { width: 74%; opacity: .75; }
+.md-face { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateZ(7px); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: block; } .md-shine { position: absolute; inset: 0; border-radius: 50%; transform: translateZ(8px); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; opacity: 0; } .md.won .md-shine { opacity: 1; } .md-shine::after { content: ''; position: absolute; inset: -20%; background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, .5) 50%, transparent 56%); transform: translateX(-90%); } .md.won .md-shine::after { animation: mdshine 5s 1.5s ease-in-out infinite; } @keyframes mdshine { 0% { transform: translateX(-90%); } 28%, 100% { transform: translateX(90%); } }
+.md-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 330px; margin-top: clamp(14px, 4.4vh, 40px); min-height: 18px; } .md-flags img { height: 18px; border-radius: 2px; opacity: .16; transition: opacity .2s; } .md-flags img.in { opacity: 1; animation: mdpop .3s ease-out; } @keyframes mdpop { 0% { transform: scale(1.7); } }
+.md-x { opacity: 0; transform: translateY(14px); } .md.won .md-x { opacity: 1; transform: none; transition: opacity .4s .45s, transform .4s .45s; } .md-x b { display: block; font: 700 clamp(30px, 9.4vw, 46px)/1.05 var(--font-display); color: #ffd36b; text-wrap: balance; } .md-x span { display: block; margin-top: 6px; color: #c4cdea; font-size: 15px; } .md-x p { margin: 10px auto 0; max-width: 320px; font-size: 17px; line-height: 1.4; color: #fff; text-wrap: balance; }
+.md-go { width: 100%; max-width: 380px; min-height: 54px; font-size: 18px; margin-top: 6px; opacity: 0; pointer-events: none; } .md.won .md-go { opacity: 1; pointer-events: auto; transition: opacity .3s .8s; }
+.md.off { background: transparent; pointer-events: none; transition: background .4s; } .md.off .md-x, .md.off .md-go, .md.off .md-flags, .md.off .md-star { opacity: 0; transition: opacity .18s; } .md.off .md-turn { animation: none; } .md-hit { animation: mdhit .5s ease-out; } @keyframes mdhit { 30% { transform: scale(1.35); } }
+@media (max-height: 640px) { .md-mid { --s: min(62vw, 36vh); margin-top: 2vh; } .md-x p { font-size: 15px; } .md-x b { font-size: 26px; } }
+@media (orientation: landscape) and (max-height: 500px) { .md { display: grid; grid-template-columns: auto minmax(0, 360px); column-gap: 60px; justify-content: center; align-content: center; } .md-mid { --s: 62vh; grid-row: 1 / 4; margin: 0; } .md-flags { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .md *, .md *::after, .md-hit { animation: none !important; transition: none !important; } }
 #bgToast { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); display: grid; grid-template-columns: 52px auto; column-gap: 12px; align-items: center; padding: 8px 20px 8px 8px; border: 0; border-radius: 40px; background: var(--text); color: var(--ink); text-align: left; font: inherit; cursor: pointer; } #bgToast[hidden] { display: none; } #bgToast canvas { width: 52px; height: 52px; grid-row: 1 / 3; } #bgToast b { font: 700 17px/1.1 var(--font-display); align-self: end; white-space: nowrap; } #bgToast span { font-size: 13px; align-self: start; }
 
 /* ---- usernames ---- */
@@ -4216,7 +4233,7 @@ const Films = {
     return this.wait[name] || (this.wait[name] = (FILM_DATA[name] ? this.load(FILM_DATA[name].over) : fetch('films/' + name + '.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => { FILM_DATA[name] = Object.assign(j.head, { sky: j.sky, back: j.back, front: j.front, ship: j.ship }); return j.head.over ? this.load(j.head.over) : null; })).catch(e => { delete this.wait[name]; throw e; }));
   },
   here(name) { const d = FILM_DATA[name]; return !!d && (!d.over || !!FILM_DATA[d.over]); },      // a ship-only film also needs the creature's film it goes over
-  when(name, ms, yes, no) {                  // play it if it is here, or arrives within ms; otherwise do without
+  when(name, ms, yes, no) { { const y = yes, n = no, free = Medal.hold(() => { }); yes = () => { free(); y(); }; no = () => { free(); n(); }; }                  // play it if it is here, or arrives within ms; otherwise do without
     if (this.here(name)) { yes(); return; } let over = false; const t = setTimeout(() => { if (!over) { over = true; no(); } }, ms);
     this.load(name).then(() => { if (!over) { over = true; clearTimeout(t); yes(); } }, () => { if (!over) { over = true; clearTimeout(t); no(); } });
   },
@@ -5239,6 +5256,31 @@ $('#ladderBtn').hidden = !Ladder.on; $('#ladderBtn').onclick = () => Ladder.open
 /* ---------- TRAVELERS (Dec 28) ----------
    A badge is one real journey, drawn on its own small globe. Eight fill in as you master the countries that traveler crossed; four are won by how you play.
    Routes are the well-documented stops joined up, not the exact track; sources are in the notes. Kept on this phone. */
+/* ---------- badge globes turn under a finger ----------
+   A sideways drag, or a short hold and then any direction, so the page still scrolls. The view pulls back to the whole globe while it turns, glides on, and drifts home after a while. */
+const Spin = {
+  LIVE: new Map(),
+  on(cv, b, big) {
+    const old = this.LIVE.get(cv); if (old) { old.b = b() || null; old.c = null; return; } const S = { cv, get: b, b: b(), big, c: null, z: 1, v: [0, 0], drag: null, raf: 0, last: 0, t: 0 }; this.LIVE.set(cv, S); cv.style.touchAction = big ? 'none' : 'pan-y';
+    let hold = 0, held = false; const start = e => { if (S.drag) return; S.b = S.get(); const V = Badges.view(S.b); if (!Badges.geo) return; if (!S.c) { S.c = V.c.slice(); S.z = V.z; } S.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, go: false }; S.v = [0, 0]; S.t = 0; held = false; clearTimeout(hold); hold = setTimeout(() => { held = !!S.drag; if (held && !S.drag.go) { S.drag.go = true; buzz(6); this.wake(S); } }, big ? 0 : 170); try { cv.setPointerCapture(e.pointerId); } catch (_) { } };
+    const move = e => { const d = S.drag; if (!d || e.pointerId !== d.id) return; if (!d.go) { if (Math.abs(e.clientX - d.x0) < 5) return; d.go = true; } if (big) Badges.tok = {}; if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 6) d.far = true; const k = 57.3 / ((cv.clientWidth / 2 - 3) * S.z), dx = -(e.clientX - d.x) * k, dy = (e.clientY - d.y) * k, dt = Math.max(1, e.timeStamp - d.t) / 1000; S.c = [S.c[0] + dx, clamp(S.c[1] + dy, -80, 80)]; S.v = [S.v[0] * .4 + clamp(dx / dt, -500, 500) * .6, S.v[1] * .4 + clamp(dy / dt, -500, 500) * .6]; d.x = e.clientX; d.y = e.clientY; d.t = e.timeStamp; this.wake(S); };
+    const end = e => { const d = S.drag; if (!d || e.pointerId !== d.id) return; clearTimeout(hold); S.drag = null; if (d.far) S.ate = performance.now(); if (e.timeStamp - d.t > 80) S.v = [0, 0]; S.t = 0; if (d.go) { if (REDUCED) S.v = [0, 0]; this.wake(S); } held = false; };
+    cv.addEventListener('pointerdown', start); cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('touchmove', e => { if (S.drag && S.drag.go && e.cancelable) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('click', e => { if (S.ate && performance.now() - S.ate < 400) { e.stopImmediatePropagation(); e.preventDefault(); } S.ate = 0; }, true);      // a turn is not a tap
+  },
+  wake(S) { if (spinOk(S) && !S.raf) { S.last = 0; S.raf = requestAnimationFrame(n => this.tick(S, n)); } },
+  paint(S, fast) { const b = S.b, V = b.V; b.V = { c: S.c, z: S.z }; try { Badges.draw(S.cv, b, 1, S.c, fast); } finally { b.V = V; } },
+  tick(S, now) {
+    S.raf = 0; if (!spinOk(S)) { S.c = null; return; } const dt = S.last ? Math.min(.05, (now - S.last) / 1000) : .016, V = Badges.view(S.b); S.last = now; let on = true;
+    const home = !S.drag && !S.big && S.t > 2.6; S.t += S.drag ? -S.t : dt; const z = home ? V.z : 1; S.z += (z - S.z) * (REDUCED ? 1 : 1 - Math.exp(-dt * (home ? 5 : 9))); if (Math.abs(S.z - z) < .004) S.z = z;
+    if (!S.drag && !home) { S.c = [S.c[0] + S.v[0] * dt, clamp(S.c[1] + S.v[1] * dt, -80, 80)]; const f = Math.exp(-dt * 2.4); S.v = S.v.map(x => x * f); if (Math.hypot(...S.v) < 1) { S.v = [0, 0]; if (S.z === z) on = false; } }
+    if (home) { S.c = REDUCED ? V.c.slice() : d3.geoInterpolate(S.c, V.c)(1 - Math.exp(-dt * 5)); if (d3.geoDistance(S.c, V.c) < .003 && S.z === z) { S.c = V.c.slice(); this.paint(S, false); S.c = null; return; } }
+    const rest = !on && !S.drag; if (!rest || !S.still) this.paint(S, !rest); S.still = rest; if (rest && S.big) return; S.raf = requestAnimationFrame(n => this.tick(S, n));
+  },
+  shelf() { this.LIVE.forEach((S, cv) => { if (!cv.isConnected) this.LIVE.delete(cv); }); $$('#bgGrid button').forEach(b => this.on($('canvas', b), () => Badges.list[+b.dataset.i], false)); }
+};
+function spinOk(S) { return S.cv.isConnected && current === (S.big ? 'badge' : 'badges'); }
 const Badges = {
   KEY: 'atlas-badges-v1', GOLD: '#fab219', geo: null, list: [
     { id: 'hannibal', n: 'Hannibal', y: '218 to 202 BC', t: 'Took 37 war elephants over the Alps to attack Rome.', of: 'ESP FRA ITA TUN', p: [[-1, 37.6], [-.3, 39.7], [1.5, 41.8], [3, 42.7], [4.8, 44.1], [6.9, 45.2], [7.7, 45.1], [9.6, 45], [12.1, 43.1], [16.1, 41.3], [17.1, 39.1], [13.5, 37], [10.6, 35.8], [9.4, 36.2]] },
@@ -5257,7 +5299,7 @@ const Badges = {
   // ---- what is earned
   store() { if (!this.s) { try { this.s = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { } if (!this.s || typeof this.s !== 'object') this.s = { fresh: true, on: {} }; if (!this.s.on || typeof this.s.on !== 'object') this.s.on = {}; } return this.s; },
   save() { this.button(); try { localStorage.setItem(this.KEY, JSON.stringify(this.s)); } catch (e) { } },
-  lands(b) { return b.of ? b.of.split(' ') : []; }, got(id) { return Store.level('world', 'find', id) === 'good'; }, left(b) { return this.lands(b).filter(id => !this.got(id)); }, has(b) { return !!this.store().on[b.id]; },
+  lands(b) { return b.of ? b.of.split(' ') : []; }, got(id) { return Store.level('world', 'find', id) === 'good'; }, left(b) { return this.lands(b).filter(id => !this.got(id)); }, has(b) { return !!this.store().on[b.id] || this.mock === b.id; },
   // called after anything that could earn one. feat: the play badge just won
   check(feat) {
     if (!this.on) return; const s = this.store(), first = s.fresh, fresh = this.list.filter(b => !s.on[b.id] && (b.of ? !this.left(b).length : b.id === feat || (b.id === 'cook' && Daily.streak() >= 3) || (b.id === 'gagarin' && Ladder.best() >= 27)));
@@ -5294,7 +5336,7 @@ const Badges = {
   shelf() {
     if (!this.on) return; this.check(); const g = $('#bgGrid'); $('#bsCount').textContent = `${this.list.filter(b => this.has(b)).length} of ${this.list.length}`;
     g.innerHTML = this.list.map((b, i) => { const own = this.has(b), n = this.lands(b).length; return `<button data-i="${i}" class="${own ? 'own' : ''}"><canvas aria-hidden="true"></canvas><b>${esc(b.n)}</b><span>${own ? esc(b.y) : n ? `${n - this.left(b).length} of ${n}` : esc(b.do)}</span></button>`; }).join('');
-    $$('button', g).forEach(b => { b.onclick = () => this.open(this.list[+b.dataset.i], 'badges'); });
+    $$('button', g).forEach(b => { b.onclick = () => this.open(this.list[+b.dataset.i], 'badges'); }); Spin.shelf();
     this.ready().then(() => { let i = 0; const cvs = $$('canvas', g), step = () => { if (i >= cvs.length || current !== 'badges') return; this.draw(cvs[i], this.list[i]); i++; requestAnimationFrame(step); }; step(); });
   },
   // ---- one journey, full size: the line is drawn as you watch
@@ -5308,6 +5350,7 @@ const Badges = {
     $('#scr-badge').scrollTop = 0; this.ready().then(() => { if (this.b === b && current === 'badge') this.play(b); });
   },
   play(b) {
+    { const S = Spin.LIVE.get($('#bgGlobe')); if (S) S.c = null; }
     const cv = $('#bgGlobe'), tok = this.tok = {}, V = this.view(b), L = this.line(b), T = b.world ? 7000 : 4200; if (REDUCED) return this.draw(cv, b); let t0 = 0, cam = b.world ? L[0].slice() : V.c;
     const f = now => {
       if (this.tok !== tok || current !== 'badge') return; if (document.hidden) { t0 = 0; return requestAnimationFrame(f); } t0 = t0 || now; const u = Math.min(1, (now - t0) / T), k = u * u * (3 - 2 * u);
@@ -5322,7 +5365,52 @@ const Badges = {
 };
 Badges.on = true || /[?&]badges\b/.test(location.search);
 $('#bdgBtn').onclick = () => { if (current === 'game' || current === 'badges' || (current === 'duel' && Duel.d && Duel.d.st === 'play')) return; if (current !== 'badge') Badges.was = ['explore', 'progress', 'board'].includes(current) ? current : 'play'; showScreen('badges'); };
-$('#bsBack').onclick = () => showScreen(Badges.was || 'play'); Badges.button(); $('#bgBack').onclick = () => showScreen('badges'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
+$('#bsBack').onclick = () => showScreen(Badges.was || 'play'); Badges.button(); $('#bgBack').onclick = () => showScreen('badges'); Spin.on($('#bgGlobe'), () => Badges.b, true); $('#bgGlobe').onclick = () => { Spin.LIVE.get($('#bgGlobe')).c = null; Badges.play(Badges.b); };
+/* ---------- a badge is won: the whole screen, after every other ending has finished ----------
+   The journey is drawn across the globe, a compass opens behind it, and the globe is struck into a gold medal that spins round and flies to the badge button. */
+const Medal = {
+  on: false || /[?&]badge=/.test(location.search), pending: 0, q: [], up: null,
+  hold(f) { this.pending++; let d = false; return (...a) => { if (!d) { d = true; this.pending--; } return f(...a); }; },
+  // anything still playing, loading or being played
+  busy() { return !!(this.up || this.pending || $('.cut') || $('.ln') || !$('#splash').hidden || document.hidden || !$('#nameDlg').hidden || !$('#rtPiece').hidden || current === 'game' || (current === 'duel' && Duel.d && ['wait', 'meet', 'play'].includes(Duel.d.st)) || (current === 'ladder' && !$('#scr-ladder').classList.contains('end')) || (current === 'run' && !$('#scr-run').classList.contains('end') && !(Stage.who === Chase && Chase.phase === 'wait')) || (current === 'trek' && !$('#scr-trek').classList.contains('end'))); },
+  // owed until it has been seen, even if the app is closed first
+  owe(list) { const s = Badges.store(); s.due = [...new Set([...(s.due || []), ...list.map(b => b.id)])]; Badges.save(); this.go(); },
+  paid(id) { const s = Badges.store(); s.due = (s.due || []).filter(x => x !== id); Badges.save(); },
+  go() { if (this.t) return; let calm = 0; this.t = setInterval(() => { calm = this.busy() ? 0 : calm + 1; if (calm < 7) return; clearInterval(this.t); this.t = 0; const b = (Badges.store().due || []).map(id => Badges.list.find(x => x.id === id)).find(Boolean); if (b) this.show(b); }, 250); },
+  show(b, sample) {
+    const own = !sample; Badges.mock = sample ? b.id : null; if (own) this.paid(b.id); $('#bgToast').hidden = true; $('#rtPiece').hidden = true;
+    const e = document.createElement('div'); this.up = e; e.className = 'md'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', `New badge: ${b.n}`);
+    const star = [[8, 100, 0], [8, 74, 22.5], [16, 52, 11.25]].map(([n, r, o]) => Array.from({ length: n }, (_, i) => { const a = (i * 360 / n + o) * Math.PI / 180, w = r === 52 ? .05 : .13, p = (q, t) => `${(q * Math.sin(t)).toFixed(1)} ${(-q * Math.cos(t)).toFixed(1)}`; return `<path d="M0 0L${p(34, a - w * 2.4)}L${p(r, a)}Z" fill="#ffd36b"/><path d="M0 0L${p(34, a + w * 2.4)}L${p(r, a)}Z" fill="#b87a14"/>`; }).join('')).reverse().join('');
+    const lands = Badges.lands(b);
+    e.innerHTML = `<canvas class="md-dust" aria-hidden="true"></canvas><div class="md-mid"><svg class="md-star" viewBox="-104 -104 208 208" aria-hidden="true">${star}<circle r="66" fill="none" stroke="#ffd36b" stroke-width="1.2"/></svg><div class="md-coin"><div class="md-turn">${Array.from({ length: 9 }, (_, i) => `<i style="transform:translateZ(${i * 1.6 - 7}px)"></i>`).join('')}<div class="md-back"><svg viewBox="-104 -104 208 208" aria-hidden="true">${star}</svg></div><canvas class="md-face"></canvas><span class="md-shine"></span></div></div></div><div class="md-flags"></div><div class="md-x"><b>${esc(b.n)}</b><span>${esc(b.y)}</span><p>${esc(b.t)}</p></div><button class="btn primary md-go" type="button">Continue</button>`;
+    document.body.appendChild(e); const cv = $('.md-face', e), turn = $('.md-turn', e), go = $('.md-go', e), flags = $('.md-flags', e); let done = false, struck = false, gone = false;
+    const names = () => { flags.innerHTML = lands.map(id => { const u = Flags.d && Flags.d[FLAGS[id]]; return u ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''; }).join(''); }; if (lands.length) Flags.load().then(names, () => { });
+    const strike = () => {
+      if (struck || gone) return; struck = true; $$('img', flags).forEach(i => i.classList.add('in')); Badges.draw(cv, b, 1, Badges.view(b).c); e.classList.add('won'); if (!REDUCED) this.dust($('.md-dust', e), $('.md-coin', e)); Sound.play('slam', 1); Sound.play('bell', .8, .12); Sound.play('win', .9, .3); buzz([50, 40, 90]); setTimeout(() => { done = true; }, 700);
+    };
+    const close = () => {
+      if (gone) return; if (!done) { strike(); return; } gone = true; document.removeEventListener('keydown', key); const btn = $('#bdgBtn'), r = btn.getBoundingClientRect(), c = $('.md-coin', e), k = c.getBoundingClientRect(); e.classList.add('off');
+      if (!REDUCED && r.width && btn.offsetParent) c.style.transform = `translate(${r.left + r.width / 2 - k.left - k.width / 2}px, ${r.top + r.height / 2 - k.top - k.height / 2}px) scale(${r.width / k.width})`; else c.style.opacity = 0;
+      setTimeout(() => { e.remove(); this.up = null; Badges.mock = null; if (own) Badges.button(); again(btn, 'md-hit'); Sound.play('pop', .7); if (current === 'badges') Badges.shelf(); if ((Badges.store().due || []).length) this.go(); }, REDUCED ? 60 : 480);
+    }, key = v => { if (v.key === 'Escape' || v.key === 'Enter') { v.preventDefault(); close(); } };
+    document.addEventListener('keydown', key); go.onclick = close; $('.md-mid', e).onclick = () => { if (!done) strike(); };      // a tap hurries it along
+    Badges.ready().then(() => {
+      if (gone) return; const V = Badges.view(b), L = Badges.line(b), T = b.world ? 3600 : 2600; Badges.draw(cv, b, REDUCED ? 1 : .01, b.world ? L[0] : V.c); requestAnimationFrame(() => e.classList.add('in')); if (REDUCED) return strike();
+      const S = lands.length && Routes.stops ? Routes.stops(b) : []; Sound.play('creak', .5); let t0 = 0, cam = b.world ? L[0].slice() : V.c, lit = 0;
+      const f = now => {
+        if (gone || struck) return; t0 = t0 || now + 650; const u = clamp((now - t0) / T, 0, 1), k = u * u * (3 - 2 * u), at = Math.round((L.length - 1) * k); if (b.world) { const h = L[at]; cam = d3.geoInterpolate(cam, u < .9 ? [h[0], h[1] * .55] : V.c)(u < .9 ? .08 : .14); }
+        Badges.draw(cv, b, Math.max(.01, k), cam, true); const im = $$('img', flags); while (lit < S.length && S[lit] <= at && u > 0) { if (im[lit]) im[lit].classList.add('in'); Sound.play('pop', .35); lit++; }
+        if (u < 1) requestAnimationFrame(f); else setTimeout(strike, 120);
+      }; requestAnimationFrame(f);
+    }).catch(() => { e.classList.add('in'); strike(); });
+  },
+  // gold chips off the die
+  dust(cv, coin) {
+    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1), x = cv.getContext('2d'), k = coin.getBoundingClientRect(), cx = k.left + k.width / 2, cy = k.top + k.height / 2; cv.width = w * d; cv.height = h * d; x.scale(d, d);
+    const P = Array.from({ length: 90 }, () => { const a = Math.random() * 6.283, v = 190 + Math.random() * 420; return { x: cx + Math.cos(a) * k.width * .48, y: cy + Math.sin(a) * k.width * .48, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 140, s: 2 + Math.random() * 5, a: Math.random() * 6, w: (Math.random() - .5) * 16, c: ['#ffd36b', '#fab219', '#fff1c4', '#b87a14'][Math.random() * 4 | 0], m: .9 + Math.random() * .9 }; }); let l = 0, t = 0;
+    const f = now => { const dt = l ? Math.min(.04, (now - l) / 1000) : .016; l = now; t += dt; x.clearRect(0, 0, w, h); P.forEach(p => { p.vy += 760 * dt; p.vx *= .985; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; const o = clamp((p.m - t) * 2.5, 0, 1); if (!o) return; x.save(); x.globalAlpha = o; x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.s, -p.s * .35 * Math.abs(Math.cos(p.a * 1.7)) - .5, p.s * 2, p.s * .7 * Math.abs(Math.cos(p.a * 1.7)) + 1); x.restore(); }); if (t < 1.9 && cv.isConnected) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  }
+};
 /* ---------- USERNAMES (Dec 28) ----------
    Yours to type, checked by the database (names.sql) before anyone sees it. Until then you have the made-up one. */
 const Names = {
@@ -5717,6 +5805,7 @@ const ChaseScene = (() => {
 const Launch3 = {
   bad: false, MS: 8200, load() { return Promise.all([ChaseScene.load(), Yard.load()]); },
   play(hero, run, scope, g, mark) {
+    const free = Medal.hold(() => { }); setTimeout(free, 6500);
     const here = () => hero.isConnected && hero.dataset.run === run; let late = false; const t = setTimeout(() => { late = true; }, 6000);
     this.load().then(() => { clearTimeout(t); if (late || !here()) return; if (mark) { const s = Launch.seen(); s[mark] = 1; try { localStorage.setItem(Launch.KEY, JSON.stringify(s)); } catch (e) { } } this.show(scope === 'us' ? 'us' : g.id === 'all' ? 'world' : g.id, g.id === 'all' ? (scope === 'us' ? 'Every state' : 'The whole world') : g.name); }).catch(() => { clearTimeout(t); this.bad = true; if (here()) Launch.play(hero, run, scope, g, mark); });      // no 3D: the older film
   },
@@ -5871,6 +5960,7 @@ loadScope('world').catch(() => { });
 runSplash();
 { let day = Daily.today(); const turn = () => { if (document.hidden) return; const now = Daily.today(); if (now === day) return; day = now; Daily.home(); if ($('#lbList').offsetParent) Daily.paint(); };
   setInterval(turn, 15000); const wake = () => { turn(); if (!document.hidden) Daily.flush(); }; document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); }
+{ const m = /[?&]badge=([a-z]+)/.exec(location.search), b = m && Badges.list.find(x => x.id === m[1]); if (b) { const t = setInterval(() => { if ($('#splash').hidden && !Medal.up) { clearInterval(t); setTimeout(() => Medal.show(b, true), 500); } }, 200); } else if (Medal.on && (Badges.store().due || []).length) Medal.go(); }
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED);
 window.__atlas = { Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
