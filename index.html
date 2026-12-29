@@ -818,6 +818,8 @@ body.has-globe #scr-practice .preview #playMap { display: block; }
 #scr-duel.end #duFoot { grid-template-columns: 1fr 1fr; } #scr-duel.end #duFriend, #scr-duel.end #duNew:first-child { grid-column: 1 / 3; }
 @media (max-width: 350px) { .du-p { padding: 6px; column-gap: 6px; } .du-p b { font-size: 12px; } }
 #duFlat { display: none; } #duGlobe.flat .globebox { display: none; } #duGlobe.flat #duFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#duTag { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: -4px; } #duTag:empty { display: none; } #duTag i { width: 8px; height: 8px; border-radius: 50%; background: #2fb84a; }
+#scr-duel.lobby #duFb { font: 700 22px var(--font-display); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---- the page is exactly one screen (Dec 28): only lists inside it scroll ---- */
 html, body { overflow: hidden; overscroll-behavior: none; }
@@ -4721,7 +4723,7 @@ $('#bdBack').onclick = () => showScreen('play');
    The database is the referee (duel.sql). This side draws, and asks "what now?" about once a second.
    What goes out: a flag, two numbers that pick a made-up name, a random id for this phone, which country was tapped. Nothing typed. */
 const Duel = {
-  N: 7, MS: 20000, d: null, off: 0, rtt: 1e9, run: 0, t: 0, clock: 0, seen: -1, shown: -1, busy: false, fails: 0, since: 0,
+  N: 7, MS: 20000, LOOK: 30, d: null, off: 0, rtt: 1e9, run: 0, t: 0, clock: 0, seen: -1, shown: -1, busy: false, fails: 0, since: 0,
   now() { return Date.now() + this.off; },
   who() { const s = Daily.load(); return s.c || s.dc || (s.dc = Daily.guess()); },
   async rpc(fn, b) {
@@ -4763,7 +4765,6 @@ const Duel = {
     const old = this.d; if (old && old.id === r.id && (r.log.length < old.log.length)) return this.next(700);      // an older answer that arrived late
     if (!old || old.st !== r.st) this.since = Date.now(); this.d = r; const waited = Date.now() - this.since;
     if (r.st === 'gone' || (r.st === 'meet' && r.kind === 'stranger' && !this.again && waited > 7000)) { this.quit(); return this.open(); }
-    if (r.st === 'wait' && r.kind === 'stranger' && waited > 12000) { const s = await this.rpc('duel_solo', { p_id: r.id, p_device: this.dev() }); if (s && s.ok) return this.take(s); }
     if (r.st === 'play' || r.st === 'done' || r.st === 'left') this.play(); else this.paint();
     if (r.st === 'done' || r.st === 'left') { if (waited < 60000 && r.op && (r.kind === 'stranger' || r.kind === 'friend') && r.left !== 'op') this.next(1800); return; }
     this.next(r.st === 'play' ? 650 : r.kind === 'friend' ? 1500 : 900);
@@ -4778,7 +4779,7 @@ const Duel = {
     await M.show('world', 'world', { inSet: new Set(ITEMS.world.map(i => i.id)) }); M.clearStates(); M.clearRing(); M.setNames([]); if (this.d) this.d.log.forEach(l => this.mark(l));
   },
   play() {
-    const d = this.d; if (!this.started) { this.started = true; Streak.ask(d.id); this.field(); this.seen = 0; }
+    const d = this.d; if (!this.started) { this.started = true; this.say(''); Streak.ask(d.id); this.field(); this.seen = 0; }
     while (this.seen < d.log.length) { const l = d.log[this.seen++]; if (this.seen === d.log.length) this.over(l); else this.mark(l); }
     this.paint(); if (d.st === 'play') { if (!this.clock) this.tickClock(); } else { cancelAnimationFrame(this.clock); this.clock = 0; if (this.ended === d.id) this.finish(); else if (this.ending !== d.id) { this.ending = d.id; const run = this.run; setTimeout(() => { if (run === this.run) { this.ended = d.id; this.finish(); } }, d.st === 'done' ? 2600 : 0); } }
   },
@@ -4807,7 +4808,7 @@ const Duel = {
   // ---- what is on screen
   face(p, kind, me) {
     if (!p) return '<span class="pic q">?</span><b>Someone</b>';
-    if (kind === 'computer' && !me) return '<span class="pic q"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16h6" stroke="currentColor" stroke-width="2"/></svg></span><b>Computer</b>';
+    if (kind === 'computer' && !me) return '<span class="pic q"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16h6" stroke="currentColor" stroke-width="2"/></svg></span><b>Bot</b>';
     const u = Flags.d && Flags.d[(p.c || '').toLowerCase()]; return `<span class="pic">${u ? `<img alt="${esc(Daily.cname(p.c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : Daily.flag(p.c)}</span><b>${me ? 'You' : esc(Daily.sailor(p.a, p.n))}</b>`;
   },
   paint() {
@@ -4816,17 +4817,18 @@ const Duel = {
     const dots = p => `<span class="tries" aria-label="${3 - p.w} tries left">${[0, 1, 2].map(i => `<i class="${i < p.w ? 'x' : ''}"></i>`).join('')}</span>`;
     const put = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
     put($('#duMe'), this.face(me, '', true).replace('</b>', () => (on ? Streak.chip(Streak.me) : '') + '</b>') + (on ? `<em>${me.p}</em>${end ? '' : dots(me)}` : '')); put($('#duOp'), this.face(op, d && d.kind, false).replace('</b>', () => (on && op ? Streak.chip(Streak.op) : '') + '</b>') + (on ? `<em>${op ? op.p : 0}</em>${end || !op ? '' : dots(op)}` : ''));
-    $('#duOp').classList.toggle('blank', !op); put($('#duTag'), on && d.kind === 'recorded' ? 'Recorded earlier' : '');
+    $('#duOp').classList.toggle('blank', !op); put($('#duTag'), on && !end ? (d.kind === 'recorded' ? 'Recorded earlier' : d.kind === 'computer' ? '' : '<i></i>Real player') : '');
     put($('#duRow'), on ? Array.from({ length: this.N }, (_, i) => { const l = d.log[i]; return `<i class="${l ? l.w || 'no' : i === d.rd ? 'now' : ''}"></i>`; }).join('') : '');
     const foot = $('#duFoot'), main = $('#duMain');
     if (end) return; if (on) { put(foot, ''); return; }
     const mine = d && d.kind === 'friend', ready = d && d.st === 'meet';
-    main.textContent = this.msg || (ready ? (this.again ? 'Waiting for their yes' : mine ? 'Waiting for them to look' : 'Found one') : mine ? 'Waiting for your friend' : 'Looking for someone'); this.say('');
+    const look = d && d.st === 'wait' && d.kind === 'stranger', secs = look ? Math.floor((Date.now() - this.since) / 1000) : 0, long = secs >= this.LOOK;
+    main.textContent = this.msg || (ready ? (this.again ? 'Waiting for their yes' : mine ? 'Waiting for them to look' : 'Found a real player') : mine ? 'Waiting for your friend' : long ? 'Nobody else is on yet' : 'Looking for a real player'); this.say(look ? (long ? 'Still looking' : `${this.LOOK - secs}`) : '');
     const what = '<details><summary>What gets sent?</summary>Your flag, a made-up name, a random number that stands for this phone, and the countries you tap. Your duel can come back later as a recorded opponent for someone else. A scrambled form of your network address is kept for two days to stop flooding. Nothing you type.</details>';
-    put(foot, (this.dead ? '<button class="btn primary" id="duNew">Find someone</button>' : mine && d.code && !ready ? '<button class="btn primary" id="duSend"><span>Send the link</span></button>' : ready ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>') + what);
+    put(foot, (this.dead ? '<button class="btn primary" id="duNew">Find someone</button>' : mine && d.code && !ready ? '<button class="btn primary" id="duSend"><span>Send the link</span></button>' : ready ? '' : (long ? '<button class="btn primary" id="duBot">Play a bot</button>' : '') + '<button class="btn" id="duFriend">Challenge a friend</button>') + what);
     this.wire();
   },
-  wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); },
+  wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); on('#duBot', () => this.bot()); },
   finish() {
     const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
     $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; if (Streak.told === d.id) Streak.tell(); else this.say('');
@@ -4834,6 +4836,8 @@ const Duel = {
     const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Sound.play(won || tie ? 'slam' : 'wrong'); } }
     if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
   },
+  // only when asked for. The place in line is kept until then, so a real player can still turn up
+  async bot() { const b = $('#duBot'); if (b) b.disabled = true; clearTimeout(this.t); const r = await this.rpc('duel_bot', { p_id: this.d.id, p_device: this.dev() }); if (r && r.ok) this.take(r); else { if (b) b.disabled = false; this.next(600); } },
   async rematch() {
     const b = $('#duAgain'); if (b) b.disabled = true; const id = this.d.id, kind = this.d.kind, r = await this.rpc('duel_again', { p_id: id, p_device: this.dev() }); if (!r || !r.ok) { if (b) { b.disabled = false; b.textContent = 'No connection. Try again'; } return; }
     this.reset(); this.again = true; HomeGlobe.aim('world', 'world'); this.take(r); const run = this.run;
