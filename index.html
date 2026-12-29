@@ -887,11 +887,25 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
 #trialBtn[hidden], #rankBtn[hidden], #leadBar[hidden], #nmHow[hidden] { display: none !important; } #trialBtn svg { display: block; }
 #leadBar { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: none; color: var(--text); font: 600 15px/1.2 var(--font-body, inherit); cursor: pointer; } #leadBar .lb-1 { font-weight: 400; color: var(--muted); white-space: nowrap; } #leadBar b { color: var(--text); margin-left: 10px; font-size: 17px; }
 #nmHow { display: block; width: 100%; min-height: 44px; border: 0; background: none; color: var(--accent); font: 600 15px var(--font-body, inherit); cursor: pointer; }
-#scr-trial { display: flex; flex-direction: column; gap: 14px; height: 100%; overflow: hidden; box-sizing: border-box; padding-bottom: 12px; } #scr-trial[hidden] { display: none; } #scr-trial .p-head { display: flex; align-items: center; gap: 12px; } #scr-trial .p-head h2 { margin: 0; font: 700 26px var(--font-display); }
-.tr { flex: 1 1 0; min-height: 0; overflow: hidden; max-height: 300px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; align-items: center; gap: 6px; padding: 18px 16px; border: 0; border-radius: 20px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; } .tr svg { width: 100%; max-width: 260px; height: 100%; max-height: 120px; min-height: 0; } @media (max-height: 640px) { .tr { padding: 10px 14px; gap: 3px; } .tr-n { font-size: 22px; } } .tr-n { font: 700 26px/1.1 var(--font-display); } .tr-d { color: var(--muted); font-size: 15px; } .tr-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 15px; min-height: 22px; } .tr-b b { margin-left: 8px; } .tr-l { color: #fab219; }
+.tr { position: relative; display: block; width: 100%; flex: 1 1 0; min-height: 0; overflow: hidden; padding: 0; border: 0; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+#scr-trial { display: flex; flex-direction: column; height: 100%; overflow: hidden; box-sizing: border-box; padding: 0 !important; } #scr-trial[hidden] { display: none; } #trBack { position: absolute; z-index: 3; left: 16px; margin-top: 12px; } #scr-trial { position: relative; }
+.tr-x { position: absolute; z-index: 2; left: 20px; right: 20px; display: grid; gap: 3px; text-shadow: 0 1px 6px rgba(8, 12, 40, .55); } .tr-n { font: 700 30px/1.05 var(--font-display); } .tr-d { font-size: 15px; } .tr-b { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 16px; font-weight: 600; min-height: 22px; } .tr-b b { margin-left: 8px; } .tr-l { color: #ffd479; }
+#trClock { flex: 1.15 1 0; background: linear-gradient(180deg, #264e92 0, #968eb2 30%, #f6c47c 66%); } #trClock .tr-x { top: 62px; } #trClock .sun { position: absolute; right: 13%; top: 40%; } #trGlobe { position: absolute; left: 50%; top: 45%; width: 640px; height: 640px; margin-left: -320px; pointer-events: none; } #trGlobe .globebox { position: absolute; inset: 0; width: auto; height: auto; margin: 0; }
+.sun { display: block; width: 72px; height: 72px; border-radius: 50%; background: #ffd56b; box-shadow: 0 0 0 10px rgba(255, 224, 140, .22); }
+#trRace { background: linear-gradient(180deg, #20225f 0, #96426f 34%, #f4864e 62%); } #trRace .tr-x { top: 18px; } #trSea { position: absolute; left: 0; right: 0; bottom: 0; } #trSea .sea-n { display: none; } #trSea .sea { height: 150px; } #trSea .ship { width: 104px; } #trSea .ship.op { width: 88px; bottom: 74px; } #trSea .ship.me { bottom: 22px; } #trSea .sea::before { height: 100px; }
+@media (max-height: 640px) { .tr-n { font-size: 25px; } #trClock .tr-x { top: 12px; left: 66px; } #trSea .sea { height: 104px; } #trSea .ship { width: 74px; } #trSea .ship.op { width: 62px; bottom: 50px; } #trSea .ship.me { bottom: 12px; } #trSea .sea::before { height: 68px; } }
+.sea { position: relative; overflow: hidden; height: 96px; } .sea::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(180deg, #7aa0b4 0, #2f688c 3px, #1d4c70 60%, #143a59 100%); }
+.ship { position: absolute; left: 6px; bottom: 6px; width: 66px; } .ship.op { width: 56px; bottom: 36px; } .ship img { display: block; width: 100%; clip-path: inset(0 0 13.2% 0); margin-bottom: -14%; transform-origin: 50% 84%; } .ship u { position: absolute; right: 74%; bottom: 1px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75)); } .ship.op u { height: 2px; }
+.fin { position: absolute; right: 7%; bottom: 0; width: 8px; height: 62px; background: repeating-linear-gradient(180deg, #fff 0 7px, #d84a3f 7px 14px); border-radius: 4px 4px 0 0; } #trSea .fin { height: 102px; }
+.sea-n { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; font-size: 15px; } .sea-n b { font: 700 21px var(--font-display); margin-left: 4px; font-variant-numeric: tabular-nums; } .sea-n .b { text-align: right; color: #fab219; } .sea-n .a { color: var(--accent); } .sea-n .c { font-weight: 600; } .sea-n .ok { color: #53d86e; } .sea-n .bad { color: #ff8a80; }
+#scr-run.race .sea { margin: 0 -16px; background: linear-gradient(180deg, rgba(8, 15, 38, 0) 0, #3b2f66 24%, #c8646a 40%); } @keyframes shiphit { 30% { rotate: -16deg; } 60% { rotate: 9deg; } } .ship.hit { animation: shiphit .45s ease-out; }
+#rnSky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; } #rnSky .sun { position: absolute; left: 0; top: 0; will-change: transform; } #scr-run.clock .rn-t, #scr-run.clock #rnMain, #scr-run.clock #rnFb { color: #fff; text-shadow: 0 1px 7px rgba(6, 12, 40, .6); } #scr-run.clock #rnFb { font-weight: 600; }
+.star { position: absolute; border-radius: 50%; background: #fff6d8; animation: starin .5s ease-out both; } @keyframes starin { from { transform: scale(0); } 60% { transform: scale(2.2); } } @media (prefers-reduced-motion: reduce) { .star, .ship.hit { animation: none; } }
+#scr-explore.globe { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: hidden; box-sizing: border-box; padding-bottom: 8px; } #scr-explore.globe[hidden] { display: none; } #scr-explore.globe #exMap, #scr-explore.globe #embKey { display: none; } #scr-explore.globe > * { flex: none; } #scr-explore.globe .mapwrap { flex: 1 1 0; height: auto; min-height: 150px; margin: 0 -16px; position: relative; } #scr-explore.globe .zoomctl { right: 14px; }
+#exGlobe { display: none; } .globe #exGlobe { display: block; position: absolute; inset: 0; } #exGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; touch-action: none; } #scr-explore.globe #exInfo { max-height: 36%; overflow-y: auto; margin: 0; } .ex-flag { width: 34px; height: 24px; object-fit: cover; border-radius: 3px; vertical-align: -3px; margin-right: 10px; }
 #scr-run { display: flex; flex-direction: column; gap: 6px; height: 100%; overflow: hidden; padding-top: 6px; } #scr-run[hidden] { display: none; } .rn-head { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 44px; flex: none; } #rnTop { position: relative; text-align: center; } .rn-t { font: 700 42px/1 var(--font-display); font-variant-numeric: tabular-nums; } .rn-t.low { color: #ff6b6b; } #rnSkip { border: 0; background: none; color: var(--muted); font: 600 15px var(--font-body, inherit); min-height: 44px; padding: 0; cursor: pointer; } #rnSkip[hidden] { display: none; }
 .rn-fly { position: absolute; left: calc(50% + 58px); top: 4px; font: 700 26px/1 var(--font-display); font-style: normal; animation: rnfly .9s ease-out forwards; } .rn-fly.good { color: #53d86e; } .rn-fly.bad { color: #ff6b6b; } @keyframes rnfly { from { transform: translateY(8px) scale(.7); } 25% { transform: none; } 70% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
-#rnBars { flex: none; display: grid; gap: 5px; } .rn-bar { height: 8px; border-radius: 4px; background: #33456b; overflow: hidden; } .rn-bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; } .rn-bar i.low { background: #e04848; } .rn-r { display: grid; grid-template-columns: 92px 1fr 24px; gap: 10px; align-items: center; font-size: 14px; } .rn-r > span { overflow-wrap: anywhere; line-height: 1.1; } .rn-r .rn-bar i { transition: transform .2s ease-out; } .rn-r.op i { background: #fab219; } .rn-r b { text-align: right; font-variant-numeric: tabular-nums; }
+#rnBars { flex: none; display: grid; gap: 5px; } 
 .rn-steps { display: flex; gap: 4px; } .rn-steps i { flex: 1; height: 6px; border-radius: 3px; background: #33456b; } .rn-steps i.now { background: #e8eef8; } .rn-steps i.ok { background: #2fb84a; }
 #rnFb { min-height: 1.4em; font-size: 15px; text-align: center; flex: none; } #rnMain { text-align: center; font: 700 clamp(25px, 7.4vw, 34px)/1.1 var(--font-display); min-height: 1.1em; flex: none; }
 #rnField { flex: 1; min-height: 120px; margin: 0 -16px; position: relative; } #rnGlobe { position: absolute; inset: 0; } #rnGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; touch-action: none; } #rnFlat { display: none; } #rnGlobe.flat .globebox { display: none; } #rnGlobe.flat #rnFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -901,6 +915,9 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
 .rn-rail { position: absolute; left: 16px; top: 12%; bottom: 12%; width: 38px; display: flex; flex-direction: column; justify-content: space-around; border: solid var(--text); border-width: 0 3px; } .rn-rail i { height: 7px; background: rgba(230, 240, 250, .22); } .rn-rail i.next { background: rgba(230, 240, 250, .65); } .rn-rail i.got { background: #fab219; } .rn-rail.snap { animation: ldsnap .7s cubic-bezier(.5, 0, .9, .6) forwards; transform-origin: 50% 100%; } @media (prefers-reduced-motion: reduce) { .rn-rail.snap, .rn-fly { animation: none; } }
 .rn-badge { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; } .rn-badge canvas { width: min(78%, 42vh, 340px); aspect-ratio: 1; margin-bottom: 8px; } .rn-badge b { font: 700 26px var(--font-display); } .rn-badge span { color: #fab219; font-weight: 600; font-size: 17px; min-height: 1.4em; }
 .rn-list { height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; pointer-events: auto; } .rn-list button { flex: 1; max-height: 82px; min-height: 44px; display: grid; align-content: center; gap: 2px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; cursor: pointer; padding: 0 4px; } .rn-list button:last-child { border-bottom: 0; } .rn-list b { font: 700 20px/1.1 var(--font-display); } .rn-list span { color: var(--muted); font-size: 15px; }
+#scr-trial { gap: 0 !important; } #scr-explore.globe .ex-tools { flex-wrap: nowrap; }
+@media (max-height: 640px) { #scr-explore.globe .zoomctl #eZin, #scr-explore.globe .zoomctl #eZout { display: none; } #scr-explore.globe #exInfo { max-height: 32%; } }
+body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6; background: none; box-shadow: none; border-color: transparent; backdrop-filter: none; } body:has(#scr-run.clock:not([hidden])) .topbar::before { opacity: 0; }
 </style>
 </head>
 <body>
@@ -956,13 +973,14 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
 
     <!-- TIME TRIAL -->
     <section class="screen" id="scr-trial" hidden>
-      <div class="p-head"><button class="icon-btn" id="trBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Time trial</h2></div>
-      <button class="tr" id="trClock"><svg viewBox="0 0 260 120" aria-hidden="true"><circle cx="130" cy="60" r="46" fill="none" stroke="#33456b" stroke-width="12"/><path d="M130 14a46 46 0 1 1-46 46" fill="none" stroke="#7fd4f7" stroke-width="12" stroke-linecap="round"/><path d="M196 46v28M182 60h28" stroke="#53d86e" stroke-width="7" stroke-linecap="round"/><path d="M50 60h28" stroke="#ff6b6b" stroke-width="7" stroke-linecap="round"/><path d="M130 60V34" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><span class="tr-n">Beat the clock</span><span class="tr-d">Right adds time, wrong takes it</span><span class="tr-b"></span></button>
-      <button class="tr" id="trRace"><svg viewBox="0 0 260 120" aria-hidden="true"><path d="M16 40h228M16 82h228" stroke="#33456b" stroke-width="14" stroke-linecap="round"/><path d="M16 40h150" stroke="#7fd4f7" stroke-width="14" stroke-linecap="round"/><path d="M16 82h188" stroke="#fab219" stroke-width="14" stroke-linecap="round"/><path d="M244 20v82" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/></svg><span class="tr-n">Race the leader</span><span class="tr-d">20 countries, as fast as you can</span><span class="tr-b"></span></button>
+      <button class="icon-btn" id="trBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="tr" id="trClock"><i class="sun"></i><span id="trGlobe"></span><span class="tr-x"><span class="tr-n">Beat the sunset</span><span class="tr-d">Right brings the sun up, wrong takes it down</span><span class="tr-b"></span></span></button>
+      <button class="tr" id="trRace"><span class="tr-x"><span class="tr-n">Race the leader</span><span class="tr-d">20 countries, as fast as you can</span><span class="tr-b"></span></span><span id="trSea"></span></button>
     </section>
 
     <!-- THE FIELD FOR TIMED GAMES AND THE TUTORIAL -->
     <section class="screen" id="scr-run" hidden>
+      <div id="rnSky" aria-hidden="true"></div>
       <div class="rn-head"><button class="icon-btn" id="rnBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="rnTop"></div><button id="rnSkip" hidden>Skip</button></div>
       <div id="rnBars"></div><div id="rnFb" class="p-fb" aria-live="polite"></div><div id="rnMain" aria-live="polite"></div>
       <div id="rnField"><div id="rnGlobe"><div class="mapbox" id="rnFlat"></div></div><div id="rnOver"></div></div>
@@ -1069,7 +1087,7 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
         <button class="btn sm" id="exQuiz">Quiz this area</button>
       </div>
       <div class="mapwrap tall">
-        <div class="mapbox" id="exMap"><div class="loading">Loading the map</div></div>
+        <div id="exGlobe"></div><div class="mapbox" id="exMap"><div class="loading">Loading the map</div></div>
         <div class="zoomctl"><button id="eEmbT" class="embt on" aria-label="Show or hide resource emblems" title="Emblems"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><use href="#em-gem"/></svg></button><button id="eZin" aria-label="Zoom in">+</button><button id="eZout" aria-label="Zoom out">&minus;</button><button id="eZfit" class="fit" aria-label="Fit the area">FIT</button></div>
       </div>
       <div class="card info" id="exInfo"></div>
@@ -2805,6 +2823,7 @@ function showScreen(name) {
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
   if (current === 'trek' && name !== 'trek') Trek.close();
   if (current === 'run' && name !== 'run') Stage.close();
+  if (current === 'explore' && Atlas.up) Atlas.leave();
   current = name;
   ['play', 'trial', 'run', 'duel', 'ladder', 'trek', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
   const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' || name === 'trial' ? 'play' : name === 'run' ? null : name === 'badge' || name === 'badges' || name === 'trek' ? null : name;
@@ -3508,33 +3527,33 @@ Object.defineProperty(EX, 'set', { get: () => Prefs.p.set });
 const exMap = new MapView($('#exMap'), { emblems: true, onTap: id => exSelect(id), onTerr: n => { exMap.setState(EX.sel, null); EX.sel = null; $('#exInfo').innerHTML = `<div class="i-name">${esc(n)}</div><div class="i-row">${esc(DATA.TERRITORIES[n.toLowerCase()] || 'Not a country in this game')}</div>`; } });
 $('#eZin').onclick = () => exMap.zoomBy(1.8); $('#eZout').onclick = () => exMap.zoomBy(1 / 1.8); $('#eZfit').onclick = () => exMap.fit();
 function renderExplore() {
-  const scope = EX.scope, setId = EX.set[scope];
+  const scope = EX.scope, setId = EX.set[scope]; if (!Atlas.on() && Atlas.up) Atlas.leave();
   segInit($('#exScope'), scope, v => { EX.scope = v; EX.sel = null; renderExplore(); });
-  if (!EX.sel) exMap.clearRing();
+  if (!EX.sel) Atlas.view().clearRing();
   renderPicker($('#exPicker'), scope, setId, Prefs.p.mode, id => { EX.set[scope] = id; Prefs.save(); EX.sel = null; renderExplore(); });
   $('#exLabels').checked = EX.labels;
-  $('#exLabels').onchange = () => { EX.labels = $('#exLabels').checked; exMap.setLabels(EX.labels); };
+  $('#exLabels').onchange = () => { EX.labels = $('#exLabels').checked; Atlas.view().setLabels(EX.labels); };
   $('#exQuiz').onclick = () => showScreen('practice');
   $('#eEmbT').hidden = scope !== 'world'; $('#embKey').hidden = scope !== 'world';
-  exMap.clearStates();
-  exMap.show(scope, setId, { labels: EX.labels });
+  Atlas.view().clearStates();
+  Atlas.view().show(scope, setId, { labels: EX.labels });
   if (EX.sel && item(scope, EX.sel)) exSelect(EX.sel); else exEmpty();
 }
 function exEmpty() {
   const n = setItems(EX.scope, EX.set[EX.scope]).length;
-  $('#exInfo').innerHTML = `<div class="i-name">${esc(setLabel(EX.scope, EX.set[EX.scope]))}</div><div class="i-row">${n} ${NOUN[EX.scope][1]}. Tap any ${NOUN[EX.scope][0]} to see its name, capital and neighbors. Turn on names to study the whole area at once.</div>`;
+  $('#exInfo').innerHTML = `<div class="i-name">${esc(setLabel(EX.scope, EX.set[EX.scope]))}</div><div class="i-row">${Atlas.empty(n) || `${n} ${NOUN[EX.scope][1]}. Tap any ${NOUN[EX.scope][0]} to see its name, capital and neighbors. Turn on names to study the whole area at once.`}</div>`;
 }
 function exSelect(id) {
   const scope = EX.scope; const it = item(scope, id); if (!it) return;
-  if (EX.sel) exMap.setState(EX.sel, null);
-  EX.sel = id; exMap.setState(id, 'hl'); exMap.ring(id);
+  if (EX.sel) Atlas.view().setState(EX.sel, null);
+  EX.sel = id; Atlas.view().setState(id, 'hl'); Atlas.view().ring(id);
   loadScope(scope).then(G => {
     if (EX.sel !== id) return;
     const nb = G.info.get(id).neighbors.slice().sort((a, b) => item(scope, a).name.localeCompare(item(scope, b).name));
     const where = scope === 'world' ? `${DATA.CHUNKS[it.chunk][1]}${DATA.CHUNKS[it.chunk][1] === DATA.CONTINENTS.find(c => c.id === it.cont).name ? '' : ', ' + DATA.CONTINENTS.find(c => c.id === it.cont).name}` : `${DATA.US_DIVISIONS[it.div]}, ${setLabel('us', it.region)}`;
     const rec = MODE_IDS.map(m => { const s = Store.stat(scope, m, id); return s ? `${MODES[m].label} ${s[0]}/${s[1]}` : null; }).filter(Boolean);
     const near = nb.length ? '' : nearest(scope, id, 3);
-    $('#exInfo').innerHTML = `<div class="i-name">${esc(it.name)}</div>
+    $('#exInfo').innerHTML = `<div class="i-name">${Atlas.on() ? Atlas.flag(id) : ""}${esc(it.name)}</div>
       <div class="i-row"><span class="il">Capital</span><b>${esc(it.capital)}</b></div>
       <div class="i-row"><span class="il">Region</span><span>${esc(where)}</span></div>
       ${scope === 'world' && EMB[id] ? `<div class="i-row"><span class="il">Known for</span><div class="embs-row">${EMB[id].map(e => embTag(e[0], e[1])).join('')}</div></div>` : ''}
@@ -3542,7 +3561,7 @@ function exSelect(id) {
       ${it.note ? `<div class="i-note">${esc(it.note)}</div>` : ''}
       ${factOf(scope, id) ? `<div class="i-fact"><b>Did you know?</b> ${esc(factOf(scope, id))}</div>` : ''}
       <div class="i-row"><span class="il">Your record</span><span>${rec.length ? esc(rec.join(' · ')) : 'Not quizzed yet'}</span></div>`;
-    $$('#exInfo .nbrs button').forEach(b => b.onclick = () => { const nid = b.dataset.id; const ns = setItems(scope, EX.set[scope]).some(x => x.id === nid); if (!ns) { EX.set[scope] = scope === 'world' ? item('world', nid).chunk : item('us', nid).region; EX.sel = nid; renderExplore(); } else { exSelect(nid); exMap.reveal(nid); } });
+    $$('#exInfo .nbrs button').forEach(b => b.onclick = () => { const nid = b.dataset.id; const ns = setItems(scope, EX.set[scope]).some(x => x.id === nid); if (!ns) { EX.set[scope] = scope === 'world' ? item('world', nid).chunk : item('us', nid).region; EX.sel = nid; renderExplore(); } else { exSelect(nid); Atlas.view().reveal(nid); } });
   });
 }
 
@@ -4579,7 +4598,7 @@ const HomeGlobe = (() => {
   }
   function frame(now) {
     raf = 0;
-    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && current !== 'trek' && current !== 'run' && !(current === 'game' && game)) || document.hidden || !fit()) return;
+    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && current !== 'trek' && current !== 'run' && current !== 'trial' && current !== 'explore' && !(current === 'game' && game)) || document.hidden || !fit()) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (game) { if (gameFrame(now, dt)) raf = requestAnimationFrame(frame); else last = 0; return; }
     if (REDUCED) { lon = want.spin ? 15 : want.lon; lat = want.lat; zoom = want.zoom; draw(0); still = true; return; }
@@ -5292,34 +5311,53 @@ const Times = {
   },
   look() { const s = Daily.load(); return this.rpc('race_board', { p_device: s.off ? null : s.device }); },
   async send(k, v, ms, pace) { Board.auto(); const s = Daily.load(); if (s.off) return null; if (!s.c) s.c = Daily.guess(); if (!s.c) return null; return this.rpc('race_submit', { p_device: s.device, p_kind: k, p_country: s.c, p_name_a: s.a, p_name_n: s.n, p_val: v, p_ms: Math.round(ms), p_pace: pace || null }); },
-  open() { showScreen('trial'); this.paint(); this.look().then(() => { if (current === 'trial') this.paint(); }); },
+  open() { showScreen('trial'); $('#trGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); HomeGlobe.aim('world', 'world'); $('#trSea').innerHTML = Sea.html('Leader'); const t0 = performance.now(), go = () => { if (current !== 'trial') return; const t = performance.now(), u = REDUCED ? 1 : clamp((t - t0) / 2600, 0, 1), k = 1 - Math.pow(1 - u, 3); Sea.put($('#trSea'), 'op', .66 * k, t); Sea.put($('#trSea'), 'me', .5 * k, t); if (t - t0 < 9000 && !REDUCED) requestAnimationFrame(go); }; go(); this.paint(); this.look().then(() => { if (current === 'trial') this.paint(); }); },
   paint() {
     const l = this.load(), d = this.d, row = (k, f) => { const L = d && d[k].lead; return (L ? `<span class="tr-l"><i></i>${L.me ? 'You are first' : k === 'race' ? 'To beat' : esc(L.u)}<b>${f(L.v)}</b></span>` : d ? '<span class="tr-l">No one yet. Yours would be first</span>' : '') + (l[k] > 0 && !(L && L.me) ? `<span class="tr-m">You<b>${f(l[k])}</b></span>` : ''); };
     $('#trClock .tr-b').innerHTML = row('clock', v => v); $('#trRace .tr-b').innerHTML = row('race', v => mmss(v, true)); $('#trRace .tr-n').textContent = d && d.race.lead && !d.race.lead.me ? `Race ${d.race.lead.u}` : 'Race the leader';
   }
 };
-/* start with a minute: right adds time, wrong takes it */
+/* ---- daylight is the clock: the sun goes down behind the globe, and every country you found comes out as a star ---- */
+const Sky = {
+  // seconds left, then the sky from the top down
+  KEYS: [[60, [24, 92, 158], [74, 156, 212], [178, 219, 238]], [38, [38, 78, 146], [150, 142, 178], [246, 196, 124]], [18, [32, 34, 96], [150, 66, 112], [244, 134, 78]], [6, [16, 18, 58], [84, 38, 92], [196, 76, 66]], [0, [6, 10, 28], [11, 19, 48], [22, 32, 72]]],
+  mix(v) { const K = this.KEYS; if (v >= 60) return K[0].slice(1); for (let i = 1; i < K.length; i++) if (v >= K[i][0]) { const u = (v - K[i][0]) / (K[i - 1][0] - K[i][0]); return [1, 2, 3].map(j => K[i][j].map((c, q) => Math.round(c + (K[i - 1][j][q] - c) * u))); } return K[K.length - 1].slice(1); },
+  css(v) { return `linear-gradient(180deg, ${this.mix(v).map((c, i) => `rgb(${c.join(',')}) ${[0, 26, 50][i]}%`).join(', ')}, rgb(${this.mix(v)[0].map(c => Math.round(c * .42)).join(',')}) 86%)`; },
+  open() { $('#rnSky').innerHTML = '<i class="sun"></i>'; this.v = null; this.put(Clock.START / 1000); },
+  // the edge of the globe on the right, where the sun goes under
+  limb() { const f = $('#rnField').getBoundingClientRect(), W = f.width, H = f.height, R = Math.max(Math.min(W * .62, H * .49), Math.min(W, H) * .45), dx = Math.min(W * .3, R * .8); return [f.left + W / 2 + dx, f.top + H / 2 - Math.sqrt(R * R - dx * dx)]; },
+  put(v) { const e = $('#rnSky'), n = $('.sun', e); if (!n) return; if (this.v == null || Math.abs(v - this.v) > .12) { this.v = v; e.style.background = this.css(v); } const [x, y] = this.at || (this.at = this.limb()), top = 74, u = clamp(1 - v / 60, -.12, 1); n.style.transform = `translate(${(x - 36).toFixed(1)}px, ${(top + (y + 14 - top) * Math.pow(Math.max(0, u), .85) + Math.min(0, u) * 60).toFixed(1)}px)`; },
+  stars(n) { const e = $('#rnSky'), W = innerWidth, y1 = this.limb()[1] + 10; let a = 7; const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647; for (let i = 0; i < Math.min(n, 197); i++) { const d = document.createElement('i'); d.className = 'star'; const q = 3 + rnd() * 3.5; d.style.cssText = `left:${(rnd() * W).toFixed(0)}px;top:${(64 + rnd() * (y1 - 64)).toFixed(0)}px;width:${q.toFixed(1)}px;height:${q.toFixed(1)}px;animation-delay:${(i * Math.min(70, 1800 / n)).toFixed(0)}ms`; e.appendChild(d); } },
+  shut() { const e = $('#rnSky'); e.innerHTML = ''; e.style.background = ''; this.at = null; }
+};
+/* ---- two ships and a finish line. Where each one is on the water is how far it really is ---- */
+const Sea = {
+  html(op, you = 'You') { const ship = (c, b) => `<div class="ship ${c}"><u></u><img alt="" src="${IMG_BOATS_BIG[b].src}"></div>`; return `<div class="sea-n"><span class="a">${esc(you)} <b>0</b></span><span class="c"></span>${op ? `<span class="b">${esc(op)} <b>0</b></span>` : '<span></span>'}</div><div class="sea"><div class="fin"></div>${op ? ship('op', 'eu') : ''}${ship('me', 'world')}</div>`; },
+  // p: how far, 0 to 1. The ship rocks as it goes
+  put(root, c, p, t) { const e = $(`.ship.${c}`, root); if (!e) return; const w = e.parentNode.clientWidth, x = p * (w - e.clientWidth * 1.55); e.style.transform = `translateX(${x.toFixed(1)}px)`; $('u', e).style.width = Math.max(0, x + e.clientWidth * .3).toFixed(1) + 'px'; const k = c === 'me' ? 0 : 1.7; $('img', e).style.transform = `translateY(${(1.6 * Math.sin(t / 420 + k)).toFixed(2)}px) rotate(${(2.2 * Math.sin(t / 610 + k)).toFixed(2)}deg)`; }
+};
+/* start with a minute of daylight: right adds time, wrong takes it */
 const Clock = {
   START: 60000, LOSS: 3000, gain(n) { return n < 15 ? 4000 : n < 35 ? 3000 : 2000; },      // it pays less the longer you last, so every run ends
   open() {
-    this.n = 0; this.ids = Ladder.order(); this.left = this.START; this.used = 0; this.over = false; Stage.open(this, 'clock').then(run => { this.draw(); Stage.main('Ready'); Stage.say('Right adds time, wrong takes it'); setTimeout(() => { if (run !== Stage.run) return; this.last = performance.now(); this.ask(); this.tick(run); }, 1500); });
-    $('#rnTop').innerHTML = `<span class="rn-t">${mmss(this.START)}</span>`; $('#rnBars').innerHTML = '<div class="rn-bar"><i></i></div>'; Sink.ahead('dolphins');
+    this.n = 0; this.ids = Ladder.order(); this.left = this.START; this.used = 0; this.over = false; Stage.open(this, 'clock').then(run => { this.draw(); Stage.main('Ready'); Stage.say('Right brings the sun up, wrong takes it down'); setTimeout(() => { if (run !== Stage.run) return; this.last = performance.now(); this.ask(); this.tick(run); }, 1500); });
+    $('#rnTop').innerHTML = `<span class="rn-t">${mmss(this.START)}</span>`; this.shown = 60; Sky.shut(); requestAnimationFrame(() => { if (Stage.who === this && current === 'run') Sky.open(); }); Sink.ahead('dolphins');
   },
   ask() { this.cur = this.ids[this.n]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
   tick(run) {
-    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.draw(); requestAnimationFrame(() => this.tick(run));
+    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.shown += (this.left / 1000 - this.shown) * (1 - Math.exp(-dt / 140)); this.draw(); requestAnimationFrame(() => this.tick(run));
   },
-  draw() { const t = $('#rnTop .rn-t'), i = $('#rnBars i'); if (!t || !i) return; const s = mmss(this.left + 999); if (t.textContent !== s) t.textContent = s; t.classList.toggle('low', this.left < 10000); i.style.transform = `scaleX(${clamp(this.left / this.START, 0, 1).toFixed(3)})`; i.classList.toggle('low', this.left < 10000); },
+  draw() { const t = $('#rnTop .rn-t'); if (!t) return; const s = mmss(this.left + 999); if (t.textContent !== s) t.textContent = s; t.classList.toggle('low', this.left < 10000); Sky.put(this.shown); },
   tap(id) {
     if (id !== this.cur) { this.tries++; this.left -= this.LOSS; Stage.fly('-3', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
     const clean = this.tries < 3; Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { const g = this.gain(this.n); this.left += g; Stage.fly('+' + g / 1000, true); this.got = (this.got || 0) + 1; } this.n++; Sound.play('pop'); buzz(14); Stage.say(`${this.count()} found`); if (this.n >= this.ids.length) return this.end(); this.ask();
   },
   count() { return this.got || 0; },
   end() {
-    if (this.over) return; this.over = true; Stage.live = false; this.left = Math.max(0, this.left); this.draw(); const n = this.count(), best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used; this.got = 0; $('#scr-run').classList.add('end'); Sound.play('wrong'); if (this.cur && !Stage.flat()) { Stage.mark(this.cur, 'target'); HomeGlobe.goTo(this.cur); }
+    if (this.over) return; this.over = true; Stage.live = false; this.left = 0; this.shown = 0; this.draw(); const n = this.count(); Sky.stars(n); const  best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used; this.got = 0; $('#scr-run').classList.add('end'); Sound.play('bell'); HomeGlobe.ease();
     Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : `Your best is ${best}`); foot(() => this.open());
     if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu));
-  }, shut() { this.over = true; this.got = 0; }
+  }, shut() { this.over = true; this.got = 0; Sky.shut(); }
 };
 /* twenty countries as fast as you can, against the pace of whoever is first */
 const Race = {
@@ -5329,18 +5367,20 @@ const Race = {
     Stage.open(this, 'race').then(run => { Stage.main('Ready'); Stage.say('20 countries. A wrong tap costs 3 seconds'); (this.L ? Promise.resolve() : Times.look()).then(() => { if (run !== Stage.run) return; this.L = Times.d && Times.d.race.lead; this.bars(); setTimeout(() => { if (run !== Stage.run) return; this.t0 = performance.now(); this.ask(); this.tick(run); }, 1500); }); });
     $('#rnTop').innerHTML = '<span class="rn-t">0:00</span>'; this.bars(); Sink.ahead('dolphins');
   },
-  bars() { const L = this.L, row = (c, n) => `<div class="rn-r ${c}"><span>${esc(n)}</span><div class="rn-bar"><i style="transform:scaleX(0)"></i></div><b>0</b></div>`; $('#rnBars').innerHTML = row('me', 'You') + (L ? row('op', L.me ? 'Your best' : L.u) : ''); },
+  bars() { const L = this.L, e = $('#rnBars'); e.innerHTML = Sea.html(L ? (L.me ? 'Your best' : L.u) : ''); this.mx = 0; this.sail(performance.now(), 0); },
+  // the leader's ship moves smoothly between one country and the next, at the pace they really had
+  far(t) { const P = this.L.pace, n = P.filter(x => x <= t).length; if (n >= this.N) return [n, 1]; const a = n ? P[n - 1] : 0; return [n, (n + clamp((t - a) / (P[n] - a), 0, 1)) / this.N]; },
+  sail(now, t) { const e = $('#rnBars'); this.mx += (this.n / this.N - this.mx) * .09; Sea.put(e, 'me', this.mx, now); if (this.L) { const [n, p] = this.far(t), b = $('.b b', e); Sea.put(e, 'op', p, now); if (b.textContent !== String(n)) b.textContent = n; } },
   now() { return performance.now() - this.t0 + this.pen; },
   ask() { this.cur = this.ids[this.n]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
-  put(c, n) { const r = $(`#rnBars .${c}`); if (!r || r.dataset.n === String(n)) return; r.dataset.n = n; $('i', r).style.transform = `scaleX(${n / this.N})`; $('b', r).textContent = n; },
-  tick(run) { if (run !== Stage.run || this.over) return; const t = this.now(), e = $('#rnTop .rn-t'), s = mmss(t); if (e.textContent !== s) e.textContent = s; if (this.L) this.put('op', this.L.pace.filter(x => x <= t).length); requestAnimationFrame(() => this.tick(run)); },
+  tick(run) { if (run !== Stage.run || this.over) return; const t = this.now(), e = $('#rnTop .rn-t'), s = mmss(t); if (e.textContent !== s) e.textContent = s; this.sail(performance.now(), t); requestAnimationFrame(() => this.tick(run)); },
   tap(id) {
-    if (id !== this.cur) { this.tries++; this.pen += this.PEN; Stage.fly('+3', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
-    this.pace.push(Math.round(this.now())); this.n++; Stage.mark(id, this.tries ? 'retry' : 'ok'); this.put('me', this.n); Sound.play('pop'); buzz(14); const L = this.L; if (L) { const d = this.pace[this.n - 1] - L.pace[this.n - 1]; Stage.say(`${(Math.abs(d) / 1000).toFixed(1)} s ${d <= 0 ? 'ahead' : 'behind'}`, d <= 0 ? 'ok' : 'bad'); } else Stage.say('');
+    if (id !== this.cur) { this.tries++; this.pen += this.PEN; Stage.fly('+3', false); again($('#rnBars .ship.me'), 'hit'); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
+    this.pace.push(Math.round(this.now())); this.n++; Stage.mark(id, this.tries ? 'retry' : 'ok'); $('#rnBars .a b').textContent = this.n; Sound.play('pop'); buzz(14); const L = this.L; if (L) { const d = this.pace[this.n - 1] - L.pace[this.n - 1]; const c = $('#rnBars .c'); c.textContent = `${(Math.abs(d) / 1000).toFixed(1)} s ${d <= 0 ? 'ahead' : 'behind'}`; c.className = 'c ' + (d <= 0 ? 'ok' : 'bad'); } Stage.say('');
     if (this.n >= this.N) this.end(); else this.ask();
   },
   end() {
-    this.over = true; Stage.live = false; const v = this.pace[this.N - 1], best = Times.load().race || 0, nu = Times.keep('race', v), run = Stage.run, L = this.L; $('#scr-run').classList.add('end'); $('#rnTop .rn-t').textContent = mmss(v); Stage.look(15, 15, 1);
+    this.over = true; Stage.live = false; const v = this.pace[this.N - 1], best = Times.load().race || 0, nu = Times.keep('race', v), run = Stage.run, L = this.L; $('#scr-run').classList.add('end'); $('#rnTop .rn-t').textContent = mmss(v); Stage.look(15, 15, 1); { const t1 = performance.now(), glide = () => { if (run !== Stage.run) return; const t = performance.now(); this.sail(t, this.L ? this.now() : 0); if (t - t1 < 5000 || (this.L && this.now() < this.L.v && t - t1 < 40000)) requestAnimationFrame(glide); }; glide(); }
     Stage.main(mmss(v, true)); const d = L && (v - L.v) / 1000; Stage.say(L && !L.me ? (d < 0 ? `You beat ${L.u} by ${(-d).toFixed(1)} s` : `${d.toFixed(1)} s behind ${L.u}`) : nu && best ? `Your best yet, down from ${mmss(best, true)}` : best && !nu ? `Your best is ${mmss(best, true)}` : 'The time to beat', !L || d < 0 ? 'ok' : ''); Sound.play(!L || d < 0 ? 'slam' : 'pop'); foot(() => this.open());
     Times.send('race', v, v, this.pace).then(r => tellLead(r, 'race', run, nu));
   }, shut() { this.over = true; }
@@ -5379,7 +5419,7 @@ const Tour = {
     Badges.ready().then(() => { let t0 = 0; const T = 1100, f = now => { if (run !== Stage.run || this.STEPS[this.s] !== 'badges') return; t0 = t0 || now; const t = REDUCED ? 1e6 : now - t0 - 500, i = clamp(Math.floor(t / T), 0, 3), u = clamp((t - i * T) / (T * .85), 0, 1); this.fake = t < 0 ? [] : ids.slice(0, i + 1); Badges.draw(cv, b, 1, null, false, { i: t < 0 ? -1 : i, k: u * u * (3 - 2 * u), later: [] }); const n = t < 0 ? '' : item('world', ids[i]).name; if (sp.textContent !== n) { sp.textContent = n; if (n) Sound.play('pop'); } if (t < 4 * T) return requestAnimationFrame(f); sp.textContent = 'All four: the badge is yours'; }; requestAnimationFrame(f); }); this.btn('Next', () => { this.fake = null; this.next(); });
   },
   ready() {
-    Stage.main("You're ready"); Stage.say(''); const R = [['Play', 'Ten countries, three tries each', () => Front.go()], ['Duel', 'First to tap it, seven rounds', () => Duel.open()], ['Ladder', 'How many in a row', () => Ladder.open()], ['Daily', 'The same ten for everyone, once a day', () => Daily.start()], ['Voyage', 'Pick a place and how to play it', () => showScreen('practice')], ['Time trial', 'Beat the clock, or the leader', () => Times.open()]];
+    Stage.main("You're ready"); Stage.say(''); const R = [['Play', 'Ten countries, three tries each', () => Front.go()], ['Duel', 'First to tap it, seven rounds', () => Duel.open()], ['Ladder', 'How many in a row', () => Ladder.open()], ['Daily', 'The same ten for everyone, once a day', () => Daily.start()], ['Voyage', 'Pick a place and how to play it', () => showScreen('practice')], ['Time trial', 'Beat the sunset, or race the leader', () => Times.open()]];
     $('#rnOver').innerHTML = `<div class="rn-list">${R.map((r, i) => `<button data-i="${i}"><b>${r[0]}</b><span>${r[1]}</span></button>`).join('')}</div>`; $$('#rnOver button').forEach(b => { b.onclick = R[+b.dataset.i][2]; }); $('#rnSkip').hidden = true; $('#rnFoot').innerHTML = '<button class="btn primary" id="rnGo">Play</button>'; $('#rnGo').onclick = R[0][2]; Sound.play('slam');
   },
   btn(t, f) { $('#rnFoot').innerHTML = `<button class="btn primary" id="rnGo">${t}</button>`; $('#rnGo').onclick = f; },
@@ -5395,6 +5435,27 @@ const Tour = {
   shut() { clearInterval(this.iv); this.fake = null; }
 };
 { const got = Badges.got; Badges.got = function (id) { return Tour.fake ? Tour.fake.includes(id) : got.call(this, id); }; const has = Badges.has; Badges.has = function (b) { return Tour.fake ? false : has.call(this, b); }; }
+/* ---- Explore on the globe: countries only; the US states keep their flat map ---- */
+const Atlas = {
+  up: false, box: null,
+  on() { return Next.on && EX.scope === 'world' && !this.no; },
+  ids() { return setItems('world', EX.set.world).map(i => i.id); },
+  view() { return this.on() ? this : exMap; }, empty(n) { return this.on() ? `${n} countries. Tap one` : ''; },
+  async show(scope, set, o) {
+    $('#scr-explore').classList.add('globe'); this.lab = o.labels; const mine = this.tok = {};
+    if (!this.up) {
+      await loadScope('world'); for (let i = 0; i < 40 && !HomeGlobe.can(); i++) await new Promise(r => setTimeout(r, 100)); if (this.tok !== mine || current !== 'explore') return; if (!HomeGlobe.can()) { this.no = true; $('#scr-explore').classList.remove('globe'); return renderExplore(); }
+      this.up = true; HomeGlobe.wear(null); HomeGlobe.start($('#exGlobe'), new Set(ITEMS.world.map(i => i.id)), id => exSelect(id), n => { if (EX.sel) this.setState(EX.sel, null); EX.sel = null; $('#exInfo').innerHTML = `<div class="i-name">${esc(n)}</div><div class="i-row">${esc(DATA.TERRITORIES[n.toLowerCase()] || 'not a country in this game')}</div>`; }); if (EX.sel) this.setState(EX.sel, 'hl');
+    }
+    this.names(); if (EX.sel) HomeGlobe.goTo(EX.sel, true); else this.fit();
+  },
+  // turn to the area you picked and come close enough to fill the picture with it
+  fit() { const L = this.ids(), G = GEO.world; if (L.length > 120) return HomeGlobe.look(15, 12, 1); const pts = L.map(id => d3.geoCentroid(G.info.get(id).main || { type: 'Point', coordinates: G.info.get(id).geoC })), c = d3.geoCentroid({ type: 'MultiPoint', coordinates: pts }), far = Math.max(...pts.map(p => d3.geoDistance(p, c))) + .12; HomeGlobe.look(c[0], c[1], clamp(.62 / Math.sin(Math.min(far, 1.4)), 1, 4)); },
+  g() { return HomeGlobe.g(); }, setState(id, s) { const g = this.g(); if (!this.up || !g || !id) return; s ? g.state.set(id, 'target') : g.state.delete(id); this.names(); }, clearStates() { const g = this.g(); if (this.up && g) g.state.clear(); }, clearRing() { const g = this.g(); if (this.up && g) { g.ring = null; HomeGlobe.kick(); } }, ring(id) { const g = this.g(); if (this.up && g) { g.ring = id; HomeGlobe.kick(); } }, reveal(id) { if (this.up) HomeGlobe.goTo(id, true); },
+  // biggest last, so the biggest gets its name first where two would touch
+  names() { const g = this.g(); if (!this.up || !g) return; const a = id => { const m = GEO.world.info.get(id).main; return m ? d3.geoArea(m) : 0; }; g.named = (this.lab ? this.ids().sort((x, y) => a(x) - a(y)) : []).filter(x => x !== EX.sel).concat(EX.sel ? [EX.sel] : []); HomeGlobe.kick(); }, setLabels(v) { this.lab = v; this.names(); },
+  at() { return HomeGlobe.at(); }, leave() { this.up = false; this.tok = null; $('#scr-explore').classList.remove('globe'); }, flag(id) { const u = Flags.d && Flags.d[FLAGS[id]]; return u ? `<img class="ex-flag" alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''; }
+};
 const Next = {
   on: false || /[?&]next\b/.test(location.search),
   // who is first, on Home: read once when the game opens
@@ -5402,6 +5463,7 @@ const Next = {
   start(hash) {
     if (!this.on) return; $('#rankBtn').hidden = true; $('#trialBtn').hidden = false; $('#leadBar').hidden = false; $('#nmHow').hidden = false; $('#pracBtn span').textContent = 'Voyage'; $('#weakBtn').textContent = 'Weak spots'; $('#prWeakBtn').textContent = 'Play these'; document.body.classList.add('next');
     $('#trialBtn').onclick = () => Times.open(); $('#leadBar').onclick = () => showScreen('board'); $('#trBack').onclick = () => showScreen('play'); $('#trClock').onclick = () => Clock.open(); $('#trRace').onclick = () => Race.open(); $('#rnBack').onclick = () => (Stage.who === Tour ? showScreen('play') : Times.open()); $('#rnSkip').onclick = () => showScreen('play'); $('#nmHow').onclick = () => { $('#nameDlg').hidden = true; Tour.open(); };
+    { const z = [['#eZin', 1.8], ['#eZout', 1 / 1.8]]; z.forEach(([q, f]) => { const was = $(q).onclick; $(q).onclick = () => (Atlas.up ? HomeGlobe.zoomBy(f) : was()); }); const fit = $('#eZfit').onclick; $('#eZfit').onclick = () => (Atlas.up ? Atlas.fit() : fit()); const em = $('#eEmbT').onclick; $('#eEmbT').addEventListener('click', () => { const g = HomeGlobe.g(); if (Atlas.up && g) { g.emb = $('#eEmbT').classList.contains('on'); HomeGlobe.kick(); } }); $('#exQuiz').textContent = 'Play this area'; $('#exLabels').parentNode.lastChild.nodeValue = ' Show names'; Flags.load().catch(() => { }); }
     this.bar(); setTimeout(() => { if (Board.data) return this.bar(); const s = Daily.load(); Board.rpc('progress_board', { p_device: s.board ? s.device : null }).then(r => { if (r && r.ok) { Board.data = Board.data || r; this.bar(); } }); }, 1500); Tour.first(hash);
   }
 };
@@ -5418,7 +5480,7 @@ showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED);
-window.__atlas = { Next, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+window.__atlas = { Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
