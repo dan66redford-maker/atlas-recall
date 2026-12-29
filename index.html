@@ -849,7 +849,10 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 #scr-ladder.end .ld-n { visibility: hidden; }
 
 /* ---- Travelers (Dec 28): a badge is a journey on its own globe ---- */
-#prBadges[hidden] { display: none; } #bgGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } @media (min-width: 700px) { #bgGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+#bdgBtn { order: 1; position: relative; } #bdgBtn[hidden] { display: none; } #bdgBtn.own { color: #fab219; } #bdgBtn b { position: absolute; right: -5px; top: -5px; min-width: 17px; height: 17px; box-sizing: border-box; padding: 0 4px; border-radius: 9px; background: #fab219; color: #1a1204; font: 700 11px/17px var(--font-body, inherit); text-align: center; } #bdgBtn b[hidden] { display: none; }
+body:has(#scr-game:not([hidden])) #bdgBtn, body:has(#scr-duel.on:not([hidden])) #bdgBtn { display: none; }
+#scr-badges .p-head { display: flex; align-items: center; gap: 12px; } #scr-badges .p-head h2 { margin: 0; flex: 1; } #bsCount { color: var(--muted); font-size: 15px; } #scr-badges #bgGrid { margin-top: 18px; }
+#bgGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } @media (min-width: 700px) { #bgGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 #bgGrid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; text-align: center; min-width: 0; } #bgGrid canvas { width: 100%; aspect-ratio: 1; display: block; margin-bottom: 3px; }
 #bgGrid b { font: 600 14px/1.2 var(--font-body, inherit); } #bgGrid span { font-size: 12.5px; line-height: 1.25; color: var(--muted); } #bgGrid .own span { color: #fab219; }
 #scr-badge { display: flex; flex-direction: column; gap: 10px; } #scr-badge[hidden] { display: none; } #scr-badge .p-head { display: flex; align-items: center; } #bgGlobe { display: block; width: min(100%, 46vh, 460px); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
@@ -878,7 +881,7 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
       <span>Atlas Recall</span>
     </div>
     
-    <button class="snd-btn" id="meBtn"></button><button class="snd-btn" id="sndBtn" type="button" aria-label="Sound on"></button>
+    <button class="snd-btn" id="bdgBtn" type="button" aria-label="Badges"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.6 14.2 7 21.5l5-2.6 5 2.6-1.600-7.300"/><circle cx="12" cy="8.800" r="6.300"/><circle cx="12" cy="8.800" r="2" fill="currentColor" stroke="none"/></svg><b hidden></b></button><button class="snd-btn" id="meBtn"></button><button class="snd-btn" id="sndBtn" type="button" aria-label="Sound on"></button>
     
     
   </header>
@@ -892,6 +895,12 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
         <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button><button class="btn" id="ladderBtn" hidden>Ladder</button></div>
         <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       </div>
+    </section>
+
+    <!-- ALL THE BADGES -->
+    <section class="screen" id="scr-badges" hidden>
+      <div class="p-head"><button class="icon-btn" id="bsBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Badges</h2><span id="bsCount"></span></div>
+      <div id="bgGrid"></div>
     </section>
 
     <!-- ONE TRAVELER -->
@@ -1015,7 +1024,6 @@ body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #
       <div class="seg" id="prScope"><button data-v="world" class="on">World countries</button><button data-v="us">US states</button></div>
       <div class="seg sm" id="prMode"></div>
       <div class="card fleet" id="prFleet"><h3>Your fleet</h3><div class="fl-scene" id="flScene"></div><div class="fl-key"><span><i class="k2"></i>Built: mastered</span><span><i class="k1"></i>In frame: seen</span><span><i class="k0"></i>Not yet</span></div><div class="map-tip" id="flTip"></div></div>
-      <div class="card" id="prBadges" hidden><h3>Travelers</h3><div id="bgGrid"></div></div>
       <div class="tiles" id="prTiles"></div>
       <div class="card">
         <div class="card-h"><h3>Score by round</h3><select id="prTrack" aria-label="Area"></select></div>
@@ -2739,11 +2747,12 @@ function showScreen(name) {
   if (current === 'duel' && name !== 'duel') Duel.close();
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
   current = name;
-  ['play', 'duel', 'ladder', 'badge', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
-  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' ? 'progress' : name;
+  ['play', 'duel', 'ladder', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' || name === 'badges' ? null : name;
   $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
-  if (name === 'progress') { PR.track = null; renderProgress(); Badges.shelf(); }
+  if (name === 'progress') { PR.track = null; renderProgress(); }
+  if (name === 'badges') Badges.shelf();
   if (name === 'explore') renderExplore();
   if (name === 'practice') renderPlay();
   if (name === 'play') { Board.close(); Front.render(); }
@@ -3073,7 +3082,7 @@ function showResults() {
   $('#rTitle').textContent = `${MODES[R.mode].label} · ${setLabel(scope, R.setId)}`;
   $('#scr-results').scrollTop = 0;
   const bestPrev = prev.length ? Math.max(...prev.map(p => p.sc)) : null;
-  const hero = $('#rHero'); hero.className = 'r-hero t' + tierOf(a.sc); hero.dataset.run = String(Date.now()); hero.dataset.beast = a.sc < 60 ? beastFor() : ''; hero.innerHTML = heroScene(a.sc, bestPrev);
+  const hero = $('#rHero'); hero.className = 'r-hero t' + tierOf(a.sc); hero.dataset.run = String(Date.now()); hero.dataset.end = Ends.of(a.sc); hero.dataset.beast = hero.dataset.end === 'reef' ? '' : hero.dataset.end; hero.innerHTML = heroScene(a.sc, bestPrev); Ends.seen(a.sc);
   playHero(a.sc, bestPrev != null && a.sc > bestPrev);
   $('#rSub').textContent = `${a.ft} of ${a.n} right first try · ${fmtTime(a.d)}` + (a.hn ? ` · ${a.hn} hint${a.hn > 1 ? 's' : ''}` : '');
   const chips = [];
@@ -3543,16 +3552,23 @@ function trendText(h) {
 }
 $('#prReset').onclick = async () => {
   const yes = await dialog('Reset all progress?', 'This deletes every round and every mastery record, for countries and states. It cannot be undone.', 'Delete everything');
-  if (yes) { Store.reset(); Badges.s = { on: {} }; Badges.save(); renderProgress(); Badges.shelf(); }
+  if (yes) { Store.reset(); Badges.s = { on: {} }; Badges.save(); renderProgress(); }
 };
 
 
 /* ---------- results scene ----------
    The ship sails from 0 to the island at 100; where it stops is the score, drawn to scale.
-   The buoy marks your best earlier round in this area. The weather is the tier: storm (<45), choppy (45-69), fair (70-89), clear (90+). */
+   The buoy marks your best earlier round in this area. The weather is the tier: storm (55 or less), choppy (56-70), fair (71-89), clear (90+). */
 const HERO = { x0: 34, x1: 300, y: 112 };
 const heroX = v => HERO.x0 + (HERO.x1 - HERO.x0) * v / 100;
-function tierOf(sc) { return sc >= 90 ? 4 : sc >= 70 ? 3 : sc >= 45 ? 2 : 1; }
+const ENDS = { low: ['whale', 'reef'], mid: ['kraken', 'shark'] };
+const Ends = {
+  s: (() => { try { return JSON.parse(localStorage.getItem('atlas-ends')) || {}; } catch (e) { return {}; } })(),
+  band: sc => sc <= 55 ? 'low' : sc <= 70 ? 'mid' : '',
+  of(sc) { const b = this.band(sc); if (!b) return ''; if (FORCE_BEAST) return FORCE_BEAST; const [x, y] = ENDS[b]; return this.s[b] === x ? y : x; },
+  seen(sc) { const b = this.band(sc); if (!b) return; this.s[b] = this.of(sc); try { localStorage.setItem('atlas-ends', JSON.stringify(this.s)); } catch (e) { } }
+};
+function tierOf(sc) { return sc >= 90 ? 4 : sc > 70 ? 3 : sc > 55 ? 2 : 1; }
 function wavePath(amp, y, phase) { let d = `M${-120 + phase} ${y}`; for (let x = -120 + phase; x < 520; x += 40) d += `q10 ${-amp} 20 0t20 0`; return d + 'V170H-120z'; }
 function heroScene(sc, best) {
   const T = tierOf(sc), amp = [0, 8.5, 5.5, 3.2, 2][T], y = HERO.y;
@@ -3569,14 +3585,14 @@ function heroScene(sc, best) {
   // a perfect round: a little old-time explorer steps off the ship and plants the flag
   const explorer = sc === 100 ? `<g class="col" transform="translate(306,106)"><g class="cmove"><g class="cbob"><path class="ccape" d="M-2.2 -8.600L-4.600 -1.800L-.4 -2.600z"/><path class="cleg" d="M-1 -3.600v3.600M1.100 -3.600v3.600"/><path class="ccoat" d="M-2.200 -8.700h4.400l.7 5.600h-5.800z"/><path class="cbelt" d="M-2.700 -5.300h5.400"/><path class="carm" d="M1.800 -7.600L5 -6.400"/><circle class="cface" cy="-10.700" r="2.100"/><path class="chair" d="M-2.100 -11c-.7 1.600-.5 2.800.1 3.400l1-.9z"/><path class="chat" d="M-3.300 -11.700c.9-2.800 5.700-2.800 6.600 0l-.7 .9h-5.200z"/><path class="cbrim" d="M-3.800 -11.300h7.600"/></g><g class="cflag"><path class="pole" d="M5 0v-16"/><path class="flag ccloth" d="M5 -16l8.500 2.600-8.500 2.600z"/></g></g></g>` : '';
   // under 70 the trip ends badly: a rock waits just ahead of where a choppy round stops; a storm round goes under
-  const beast = sc < 60 ? beastFor() : '', bi = (k, cls, x, y, w, h, st, extra) => `<image class="bst ${cls}" href="${IMG_BEAST[k]}" x="${x}" y="${y}" width="${w}" height="${h}" style="transform:${st}"${extra || ''}/>`;
+  const ending = Ends.of(sc), beast = ending === 'reef' ? '' : ending, bi = (k, cls, x, y, w, h, st, extra) => `<image class="bst ${cls}" href="${IMG_BEAST[k]}" x="${x}" y="${y}" width="${w}" height="${h}" style="transform:${st}"${extra || ''}/>`;
   const bBack = beast === 'kraken' ? `<g transform="translate(${heroX(sc).toFixed(1)},${y})">${bi('krakenhead', 'kh', -8, -47, 44, 42, 'translateY(56px)')}${bi('tentacle', 'kt', 6, -37, 21, 36.500, 'translateY(50px)', ' data-dir="-1"')}</g>` : '';
   const bFront = !beast ? '' : `<g id="hBeast" transform="translate(${heroX(sc).toFixed(1)},${y})">` + (beast === 'kraken' ? `<g transform="translate(-27,0) scale(-1,1)">${bi('tentacle', 'kt', -10.500, -33, 21, 36.500, 'translateY(50px)', ' data-dir="-1"')}</g><g transform="translate(28,0)">${bi('tentacle', 'kt', -10.500, -35, 21, 36.500, 'translateY(50px)', ' data-dir="-1" data-stay="1"')}</g>`
     : beast === 'whale' ? bi('whale', 'wh', -52, -32.500, 104, 65, 'translate(-96px, 64px) rotate(-58deg)')
     : bi('shark', 'sk', -44, -28.500, 88, 57, 'translate(-84px, 56px) rotate(-42deg)') + '<g class="left"><path class="sfin" d="M-7 3l8.500 -12 5 12z"/><rect class="plank" x="9" y="1" width="11" height="2" rx="1" transform="rotate(-8 14 2)"/></g>') + '</g>';
   const sx = heroX(sc), dim = T <= 2 ? ' filter="url(#hdim)"' : '';      // in bad weather the models lose their sunshine
-  const reef = T === 2 && sc >= 60 ? `<g class="reef" transform="translate(${(sx + 12).toFixed(1)},${y})"><path class="rf" d="M0 8l3 -13 4 4 4 -10 5 8 3 -3 4 14z"/><path class="rf2" d="M11 -11l-4 10 4 5 2 -8z"/></g>` : '';
-  const bubbles = T === 1 ? `<g class="bub" transform="translate(${sx.toFixed(1)},${y})"><circle cx="-7" cy="2" r="1.6"/><circle cx="2" cy="4" r="1.2"/><circle cx="8" cy="1" r="1.9"/></g>` : '';
+  const reef = ending === 'reef' ? `<g class="reef" transform="translate(${(sx + 12).toFixed(1)},${y})"><path class="rf" d="M0 8l3 -13 4 4 4 -10 5 8 3 -3 4 14z"/><path class="rf2" d="M11 -11l-4 10 4 5 2 -8z"/></g>` : '';
+  const bubbles = T === 1 && ending !== 'reef' ? `<g class="bub" transform="translate(${sx.toFixed(1)},${y})"><circle cx="-7" cy="2" r="1.6"/><circle cx="2" cy="4" r="1.2"/><circle cx="8" cy="1" r="1.9"/></g>` : '';
   const bestLab = best != null ? `<path class="bf" d="M${heroX(best).toFixed(1)} 143l-3 -5h6z"/><text class="bt" x="${heroX(best).toFixed(1)}" y="135">best</text>` : '';
   return `<svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your ship sailed ${sc} percent of the way to the island${best != null ? ', best before was ' + best : ''}">
 <defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset=".46" class="s1"/><stop offset=".7" class="s2"/></linearGradient><radialGradient id="hsun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".27" stop-color="#ffe58f"/><stop offset=".33" stop-color="#ffd45c" stop-opacity=".5"/><stop offset=".6" stop-color="#ffd45c" stop-opacity=".14"/><stop offset="1" stop-color="#ffd45c" stop-opacity="0"/></radialGradient><linearGradient id="hdeep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03101c" stop-opacity="0"/><stop offset="1" stop-color="#03101c" stop-opacity=".6"/></linearGradient><linearGradient id="hhull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6540"/><stop offset="1" stop-color="#472a18"/></linearGradient><linearGradient id="hsail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#c9bfa6"/></linearGradient><linearGradient id="hsail2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#e6dfcc"/><stop offset="1" stop-color="#aaa18b"/></linearGradient><linearGradient id="hsand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5c2"/><stop offset=".6" stop-color="#d2bf91"/><stop offset="1" stop-color="#94815b"/></linearGradient><filter id="hdim"><feComponentTransfer><feFuncR type="linear" slope="${T === 1 ? .5 : .78}"/><feFuncG type="linear" slope="${T === 1 ? .54 : .8}"/><feFuncB type="linear" slope="${T === 1 ? .62 : .86}"/></feComponentTransfer></filter><filter id="hsoft" x="-25%" y="-40%" width="150%" height="180%"><feGaussianBlur stdDeviation="1.25"/></filter></defs>
@@ -3610,17 +3626,17 @@ function playHero(sc, newBest) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.intersectionRatio >= 0.98)) { io.disconnect(); go(); } }, { threshold: [0.98] });
   io.observe(hero);
 }
-// how the trip ends under 70. Storm (under 45): the ship goes down, and the mast top stays above water to mark how far you got.
-// Choppy (45-69): it runs onto the rock and sticks there. The ship never moves sideways, so its place still shows the score.
+// how the trip ends at 70 or less: a creature takes her down and the mast top marks how far you got, or she runs onto the rock and sticks there. The ship never moves sideways, so its place still shows the score.
 const FATE = { 1: 'translate(0px, 25px) rotate(-13deg)', 2: 'translate(2px, -2px) rotate(-14deg)' };
 function shipFate(hero, T, sc, run, instant) {
-  if (sc < 60) { beastFate(hero, sc, run, instant); return; }
-  if (sc >= 70 && !instant && Films.can('land')) { Films.when('land', 2500, () => filmCut(hero, run, () => { if (sc >= 90) confetti($('#hConf'), sc === 100 ? 327 / 360 : heroX(sc) / 360); }, 'land', { sc }), () => Films.without(() => shipFate(hero, T, sc, run, instant))); return; }     // a good round: the ship comes into harbour
+  if (hero.dataset.beast) { beastFate(hero, sc, run, instant); return; }
+  if (hero.dataset.end === 'reef') T = 2;      // on the rocks she sticks, whatever the weather
+  if (sc > 70 && !instant && Films.can('land')) { Films.when('land', 2500, () => filmCut(hero, run, () => { if (sc >= 90) confetti($('#hConf'), sc === 100 ? 327 / 360 : heroX(sc) / 360); }, 'land', { sc }), () => Films.without(() => shipFate(hero, T, sc, run, instant))); return; }     // a good round: the ship comes into harbour
   const rock = hero.querySelector('#hShip .rock'), end = FATE[T]; if (!rock || !end) return;
   const done = () => { rock.style.transform = end; if (T === 1) hero.classList.add('sunk'); };
   const cur = getComputedStyle(rock).transform; rock.style.animation = 'none';
   if (instant || !rock.animate) { done(); return; }
-  if (T === 2 && Films.can('reef')) { Films.when('reef', 2500, () => filmCut(hero, run, done, 'reef', { sc }), () => Films.without(() => shipFate(hero, T, sc, run, instant))); return; }     // 60 to 69: she runs aground on that continent's hazard
+  if (T === 2 && Films.can('reef')) { Films.when('reef', 2500, () => filmCut(hero, run, done, 'reef', { sc }), () => Films.without(() => shipFate(hero, T, sc, run, instant))); return; }     // she runs aground on that continent's hazard
   const from = cur && cur !== 'none' ? cur : 'translate(0px, 0px) rotate(0deg)';
   const frames = T === 1
     ? [{ transform: from }, { transform: 'translate(0px, 2px) rotate(-24deg)', offset: .3 }, { transform: end }]
@@ -4086,7 +4102,7 @@ const Films = {
   ahead() {                                  // near the end of a round: fetch the endings this round can still reach, one after another
     if (!R || REDUCED || R.i < R.ids.length - 2) return;
     const n = R.ids.length, p = R.results.reduce((s, r) => s + r.pts, 0), lo = p / n * 100, hi = (p + n - R.i) / n * 100, list = [];
-    if (hi >= 70) list.push('land'); if (hi >= 60 && lo < 70) list.push('reef'); if (lo < 60) list.push(beastFor()); if (Launch.near()) list.push('launch');      // only the creature whose turn it is (2 to 3 MB), not all three
+    if (hi > 70) list.push('land'); if (hi > 55 && lo <= 70) list.push(Ends.of(60)); if (lo <= 55) list.push(Ends.of(0)); if (Launch.near()) list.push('launch');      // only the endings whose turn it is (2 to 3 MB each)
     list.map(k => k === 'land' || k === 'reef' || k === 'launch' ? k : this.pick(k)).filter(k => FILM_HAS[k]).reduce((q, k) => q.then(() => this.load(k)).catch(() => { }), Promise.resolve());
   }
 };
@@ -4223,14 +4239,7 @@ const Fleet = (() => {
   return { render };
 })();
 
-const BEAST_HOME = { eu: 'kraken', as: 'kraken', world: 'kraken', na: 'whale', sa: 'whale', af: 'shark', oc: 'shark', us: 'shark' }, BEAST_ORDER = ['kraken', 'whale', 'shark'];
 let FORCE_BEAST = null;
-function beastFor() {
-  if (FORCE_BEAST) return FORCE_BEAST;
-  let area = 'world'; if (R) { if (R.scope === 'us') area = 'us'; else { const v = R.viewSet || R.setId; area = BEAST_HOME[v] ? v : (parentOf('world', v) || 'world'); } }
-  const n = R && R.summary && R.summary.prev ? R.summary.prev.length : 0;
-  return BEAST_ORDER[(BEAST_ORDER.indexOf(BEAST_HOME[area] || 'kraken') + n) % 3];
-}
 function beastFate(hero, sc, run, instant) {
   const kind = hero.dataset.beast, rock = hero.querySelector('#hShip .rock'), q = s => hero.querySelector(s), alive = () => hero.isConnected && hero.dataset.run === run;
   rock.style.animation = 'none';
@@ -4969,7 +4978,7 @@ const Badges = {
   ],
   // ---- what is earned
   store() { if (!this.s) { try { this.s = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { } if (!this.s || typeof this.s !== 'object') this.s = { fresh: true, on: {} }; if (!this.s.on || typeof this.s.on !== 'object') this.s.on = {}; } return this.s; },
-  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.s)); } catch (e) { } },
+  save() { this.button(); try { localStorage.setItem(this.KEY, JSON.stringify(this.s)); } catch (e) { } },
   lands(b) { return b.of ? b.of.split(' ') : []; }, got(id) { return Store.level('world', 'find', id) === 'good'; }, left(b) { return this.lands(b).filter(id => !this.got(id)); }, has(b) { return !!this.store().on[b.id]; },
   // called after anything that could earn one. feat: the play badge just won
   check(feat) {
@@ -5001,16 +5010,18 @@ const Badges = {
     x.restore(); x.beginPath(); x.arc(W / 2, W / 2, R, 0, 6.2832); x.strokeStyle = own ? this.GOLD : '#4a5d85'; x.lineWidth = own ? Math.max(2, W / 60) : 1.2; x.stroke();
   },
   async ready() { if (!this.geo) { this.geo = await loadScope('world'); this.far = new Map(this.geo.shapes.map(s => { const c = d3.geoCentroid(s.geo); let m = 0; d3.geoStream(s.geo, { point(x, y) { m = Math.max(m, d3.geoDistance([x, y], c)); }, lineStart() { }, lineEnd() { }, polygonStart() { }, polygonEnd() { }, sphere() { } }); return [s, [c, m]]; })); this.thin = new Map(this.geo.shapes.map(s => { const ps = s.geo.type === 'Polygon' ? [s.geo.coordinates] : s.geo.coordinates, big = ps.map(q => { const g = q[0], st = g.length > 600 ? 6 : g.length > 200 ? 4 : g.length > 50 ? 2 : 1; const o = g.filter((_, i) => i % st === 0); o.push(o[0]); return [o]; }).filter(q => q[0].length > 5); return [s, big.length ? { type: 'MultiPolygon', coordinates: big } : s.geo]; })); } return this.geo; },
-  // ---- the shelf, in Progress
+  // ---- its button, top right: gold with a count once one is yours
+  button() { const e = $('#bdgBtn'), n = this.list.filter(b => this.has(b)).length, c = $('b', e); e.hidden = !this.on; e.classList.toggle('own', !!n); c.hidden = !n; c.textContent = n; e.setAttribute('aria-label', `Badges, ${n} of ${this.list.length}`); },
+  // ---- the shelf
   shelf() {
-    const e = $('#prBadges'); e.hidden = !this.on; if (!this.on) return; this.check(); const g = $('#bgGrid');
+    if (!this.on) return; this.check(); const g = $('#bgGrid'); $('#bsCount').textContent = `${this.list.filter(b => this.has(b)).length} of ${this.list.length}`;
     g.innerHTML = this.list.map((b, i) => { const own = this.has(b), n = this.lands(b).length; return `<button data-i="${i}" class="${own ? 'own' : ''}"><canvas aria-hidden="true"></canvas><b>${esc(b.n)}</b><span>${own ? esc(b.y) : n ? `${n - this.left(b).length} of ${n}` : esc(b.do)}</span></button>`; }).join('');
-    $$('button', g).forEach(b => { b.onclick = () => this.open(this.list[+b.dataset.i], 'progress'); });
-    this.ready().then(() => { let i = 0; const cvs = $$('canvas', g), step = () => { if (i >= cvs.length || current !== 'progress') return; this.draw(cvs[i], this.list[i]); i++; requestAnimationFrame(step); }; step(); });
+    $$('button', g).forEach(b => { b.onclick = () => this.open(this.list[+b.dataset.i], 'badges'); });
+    this.ready().then(() => { let i = 0; const cvs = $$('canvas', g), step = () => { if (i >= cvs.length || current !== 'badges') return; this.draw(cvs[i], this.list[i]); i++; requestAnimationFrame(step); }; step(); });
   },
   // ---- one journey, full size: the line is drawn as you watch
   open(b, from) {
-    this.b = b; this.from = from || this.from || 'progress'; if (current !== 'badge') showScreen('badge'); const own = this.has(b), left = this.left(b), all = this.lands(b); $('#bgName').textContent = b.n; $('#bgYears').textContent = b.y; $('#bgFact').textContent = b.t;
+    this.b = b; this.from = from || this.from || 'badges'; if (current !== 'badge') showScreen('badge'); const own = this.has(b), left = this.left(b), all = this.lands(b); $('#bgName').textContent = b.n; $('#bgYears').textContent = b.y; $('#bgFact').textContent = b.t;
     $('#bgNeed').textContent = own ? 'Yours' : b.do ? b.do : left.length === all.length ? `Master the ${all.length} countries on the route` : `${left.length} to go`; $('#bgNeed').className = own ? 'own' : '';
     const flags = () => { $('#bgLands').innerHTML = all.map(id => { const u = Flags.d && Flags.d[FLAGS[id]]; return `<span class="${own || this.got(id) ? 'in' : ''}">${u ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''}${esc(item('world', id).name)}</span>`; }).join(''); }; flags(); Flags.load().then(() => { if (this.b === b) flags(); }, () => { });
     const go = $('#bgGo'); go.hidden = own || !left.length && !b.do; go.textContent = b.do ? { cook: 'Play the Daily', bly: 'Play', amundsen: 'Duel', gagarin: 'Ladder' }[b.id] : left.length === 1 ? 'Practice the last one' : left.length <= 10 ? `Practice these ${left.length}` : 'Practice 10 of these';
@@ -5027,11 +5038,12 @@ const Badges = {
   },
   // ---- the moment you earn one: waits for the ending film, stays out of the way
   tell(list, first) {
-    const b = list[list.length - 1], e = $('#bgToast'), wait = () => { if ($('.cut') || !$('#splash').hidden || current === 'game') return setTimeout(wait, 400); $('b', e).textContent = b.n; $('span', e).textContent = first && list.length > 1 ? `${list.length} badges already yours` : list.length > 1 ? `${list.length} new badges` : 'New badge'; e.hidden = false; this.ready().then(() => this.draw($('canvas', e), b)); Sound.play('slam'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.hidden = true; }, 9000); e.onclick = () => { e.hidden = true; if (current === 'duel' && Duel.d && Duel.d.st === 'play') return; this.open(b, current === 'results' || current === 'badge' ? 'progress' : current === 'progress' ? 'progress' : 'play'); }; }; setTimeout(wait, 900);
+    const b = list[list.length - 1], e = $('#bgToast'), wait = () => { if ($('.cut') || !$('#splash').hidden || current === 'game') return setTimeout(wait, 400); $('b', e).textContent = b.n; $('span', e).textContent = first && list.length > 1 ? `${list.length} badges already yours` : list.length > 1 ? `${list.length} new badges` : 'New badge'; e.hidden = false; this.ready().then(() => this.draw($('canvas', e), b)); Sound.play('slam'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.hidden = true; }, 9000); e.onclick = () => { e.hidden = true; if (current === 'duel' && Duel.d && Duel.d.st === 'play') return; this.open(b, 'badges'); }; }; setTimeout(wait, 900);
   }
 };
 Badges.on = true || /[?&]badges\b/.test(location.search);
-$('#bgBack').onclick = () => showScreen(Badges.from === 'play' ? 'play' : 'progress'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
+$('#bdgBtn').onclick = () => { if (current === 'game' || current === 'badges' || (current === 'duel' && Duel.d && Duel.d.st === 'play')) return; if (current !== 'badge') Badges.was = ['explore', 'progress', 'board'].includes(current) ? current : 'play'; showScreen('badges'); };
+$('#bsBack').onclick = () => showScreen(Badges.was || 'play'); Badges.button(); $('#bgBack').onclick = () => showScreen('badges'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
 /* ---------- USERNAMES (Dec 28) ----------
    Yours to type, checked by the database (names.sql) before anyone sees it. Until then you have the made-up one. */
 const Names = {
