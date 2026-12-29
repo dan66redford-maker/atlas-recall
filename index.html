@@ -827,6 +827,24 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 #scr-play .hero { flex: 1 1 0; min-height: 0; } #scr-play .front { flex: none; } #scr-play .hero .globebox { height: 100%; }
 @media (min-height: 760px) { #goBtn, #duelBtn, #ladderBtn { min-height: 76px !important; } #scr-play .door, #scr-play .daily { min-height: 74px; } }
 @media (max-height: 420px) { #scr-play { overflow-y: auto; } #scr-play .hero { flex: none; height: 180px; } }
+
+/* ---- Ladder (Dec 28): the rail beside the globe is the score ---- */
+.go2:has(#ladderBtn:not([hidden])) { grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; } .go2:has(#ladderBtn:not([hidden])) .btn { padding: 0 4px; font-size: clamp(18px, 5.6vw, 23px); } .go2:has(#ladderBtn:not([hidden])) #goBtn { font-size: clamp(22px, 6.6vw, 27px); }
+#ladderBtn { min-height: 66px; font-family: var(--font-display); font-weight: 700; border-radius: 18px; border: 2px solid var(--text); background: transparent; color: var(--text); } #ladderBtn[hidden] { display: none; }
+#scr-ladder { display: flex; flex-direction: column; gap: 6px; height: 100%; overflow: hidden; padding-top: 6px; } #scr-ladder[hidden] { display: none; }
+.ld-head { display: grid; grid-template-columns: 36px 1fr 64px; align-items: center; gap: 8px; flex: none; } .ld-ask { text-align: center; min-width: 0; } #ldMain { font: 700 clamp(25px, 7.4vw, 36px)/1.1 var(--font-display); } #ldFb { min-height: 1.4em; font-size: 15px; text-align: center; }
+.ld-n { text-align: right; font: 700 44px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+#ldBar { height: 5px; border-radius: 3px; background: var(--panel); overflow: hidden; flex: none; } #ldBar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; } #ldBar i.low { background: #e04848; } #scr-ladder.end #ldBar { visibility: hidden; }
+#ldField { flex: 1; min-height: 120px; margin: 0 -16px; position: relative; } #ldGlobe { position: absolute; inset: 0; } #ldGlobe .globebox { position: absolute; inset: 0; height: auto; margin: 0; border-radius: 0; touch-action: none; }
+#ldFlat { display: none; } #ldGlobe.flat .globebox { display: none; } #ldGlobe.flat #ldFlat { display: block; position: absolute; inset: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#ldRungs { position: absolute; left: 14px; top: 10px; bottom: 10px; width: 36px; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 0; border: solid var(--text); border-width: 0 3px; pointer-events: none; }
+#ldRungs i { position: relative; display: block; height: 5px; background: rgba(230, 240, 250, .22); } #ldRungs i.got { height: 7px; } #ldRungs i.next { background: rgba(230, 240, 250, .6); } #ldRungs i.at { outline: 2px solid #fff; outline-offset: 1px; }
+#ldRungs b { position: absolute; left: 42px; top: -7px; font: 600 12px/18px var(--font-body, inherit); color: #fab219; text-shadow: 0 1px 3px #000; } #ldRungs .best, #ldRungs .dare { box-shadow: 0 0 0 1.5px #fab219; }
+@keyframes ldstep { from { transform: translateY(-7%); } } #ldRungs.step { animation: ldstep .3s ease-out; } @keyframes ldsnap { 30% { transform: rotate(3deg) translateY(4px); } 100% { transform: rotate(-7deg) translateY(18px); } } #ldRungs.snap { animation: ldsnap .7s cubic-bezier(.5, 0, .9, .6) forwards; transform-origin: 50% 100%; } #ldRungs.snap i.next { background: #e04848; }
+@media (prefers-reduced-motion: reduce) { #ldRungs.step, #ldRungs.snap { animation: none; } }
+#ldFoot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #ldFoot:empty { display: none; } #ldFoot .btn { min-height: 50px; }
+.run { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: #fab219; font-weight: 700; vertical-align: -1px; }
+#scr-ladder.end .ld-n { visibility: hidden; }
 </style>
 </head>
 <body>
@@ -849,9 +867,17 @@ html, body { overflow: hidden; overscroll-behavior: none; }
     <section class="screen" id="scr-play">
       <div class="hero"><div class="globebox" id="playGlobe"><canvas class="g2"></canvas><canvas class="g3"></canvas></div></div>
       <div class="front">
-        <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button></div>
+        <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button><button class="btn" id="ladderBtn" hidden>Ladder</button></div>
         <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       </div>
+    </section>
+
+    <!-- LADDER -->
+    <section class="screen" id="scr-ladder" hidden>
+      <div class="ld-head"><button class="icon-btn" id="ldBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ld-ask"><div id="ldMain" aria-live="polite"></div></div><div class="ld-n"><span id="ldN">0</span></div></div>
+      <div id="ldBar"><i></i></div><div id="ldFb" class="p-fb" aria-live="polite"></div>
+      <div id="ldField"><div id="ldGlobe"><div class="mapbox" id="ldFlat"></div></div><div id="ldRungs" aria-hidden="true"></div></div>
+      <div id="ldFoot"></div>
     </section>
 
     <!-- DUEL -->
@@ -2678,10 +2704,11 @@ function renderPicker(el, scope, setId, mode, onPick) {
 let current = 'play';
 function showScreen(name) {
   if (current === 'duel' && name !== 'duel') Duel.close();
+  if (current === 'ladder' && name !== 'ladder') Ladder.close();
   current = name;
-  ['play', 'duel', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  ['play', 'duel', 'ladder', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
   const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name;
-  $('#tabs').hidden = name === 'game' || name === 'duel';
+  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
   if (name === 'progress') { PR.track = null; renderProgress(); }
   if (name === 'explore') renderExplore();
@@ -4440,7 +4467,7 @@ const HomeGlobe = (() => {
   }
   function frame(now) {
     raf = 0;
-    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && !(current === 'game' && game)) || document.hidden || !fit()) return;
+    if (held || !ready || !seen || (current !== 'play' && current !== 'board' && current !== 'duel' && current !== 'ladder' && !(current === 'game' && game)) || document.hidden || !fit()) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     if (game) { if (gameFrame(now, dt)) raf = requestAnimationFrame(frame); else last = 0; return; }
     if (REDUCED) { lon = want.spin ? 15 : want.lon; lat = want.lat; zoom = want.zoom; draw(0); still = true; return; }
@@ -4730,7 +4757,7 @@ const Duel = {
     await M.show('world', 'world', { inSet: new Set(ITEMS.world.map(i => i.id)) }); M.clearStates(); M.clearRing(); M.setNames([]); if (this.d) this.d.log.forEach(l => this.mark(l));
   },
   play() {
-    const d = this.d; if (!this.started) { this.started = true; this.field(); this.seen = 0; }
+    const d = this.d; if (!this.started) { this.started = true; Streak.ask(d.id); this.field(); this.seen = 0; }
     while (this.seen < d.log.length) { const l = d.log[this.seen++]; if (this.seen === d.log.length) this.over(l); else this.mark(l); }
     this.paint(); if (d.st === 'play') { if (!this.clock) this.tickClock(); } else { cancelAnimationFrame(this.clock); this.clock = 0; if (this.ended === d.id) this.finish(); else if (this.ending !== d.id) { this.ending = d.id; const run = this.run; setTimeout(() => { if (run === this.run) { this.ended = d.id; this.finish(); } }, d.st === 'done' ? 2600 : 0); } }
   },
@@ -4767,7 +4794,7 @@ const Duel = {
     $('#scr-duel').className = 'screen ' + (end ? 'end' : on ? 'on' : 'lobby');
     const dots = p => `<span class="tries" aria-label="${3 - p.w} tries left">${[0, 1, 2].map(i => `<i class="${i < p.w ? 'x' : ''}"></i>`).join('')}</span>`;
     const put = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
-    put($('#duMe'), this.face(me, '', true) + (on ? `<em>${me.p}</em>${end ? '' : dots(me)}` : '')); put($('#duOp'), this.face(op, d && d.kind, false) + (on ? `<em>${op ? op.p : 0}</em>${end || !op ? '' : dots(op)}` : ''));
+    put($('#duMe'), this.face(me, '', true).replace('</b>', () => (on ? Streak.chip(Streak.me) : '') + '</b>') + (on ? `<em>${me.p}</em>${end ? '' : dots(me)}` : '')); put($('#duOp'), this.face(op, d && d.kind, false).replace('</b>', () => (on && op ? Streak.chip(Streak.op) : '') + '</b>') + (on ? `<em>${op ? op.p : 0}</em>${end || !op ? '' : dots(op)}` : ''));
     $('#duOp').classList.toggle('blank', !op); put($('#duTag'), on && d.kind === 'recorded' ? 'Recorded earlier' : '');
     put($('#duRow'), on ? Array.from({ length: this.N }, (_, i) => { const l = d.log[i]; return `<i class="${l ? l.w || 'no' : i === d.rd ? 'now' : ''}"></i>`; }).join('') : '');
     const foot = $('#duFoot'), main = $('#duMain');
@@ -4781,9 +4808,9 @@ const Duel = {
   wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); },
   finish() {
     const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
-    $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; this.say('');
+    $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; if (Streak.told === d.id) Streak.tell(); else this.say('');
     const h = (real && d.left !== 'op' ? `<button class="btn${d.next ? ' primary' : ''}" id="duAgain">${d.next ? 'Accept rematch' : 'Rematch'}</button>` : '') + `<button class="btn${d.next ? '' : ' primary'}" id="duNew">Next opponent</button>` + (d.kind === 'friend' ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>');
-    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; Sound.play(won || tie ? 'slam' : 'wrong'); } }
+    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; Streak.ask(d.id, true); Sound.play(won || tie ? 'slam' : 'wrong'); } }
     if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
   },
   async rematch() {
@@ -4801,6 +4828,83 @@ const Duel = {
 };
 Duel.on = true || /[?&]duel\b/.test(location.search);      // until it opens for everyone, only the test address shows the button; a friend's link always works
 $('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#duBack').onclick = () => showScreen('play');
+/* ---------- LADDER (Dec 28) ----------
+   Climb: one country a rung, harder as you go, the first wrong tap or a run-out clock and you fall. Runs on the phone alone, works offline.
+   Win streak: duels won in a row, counted by the referee (streak.sql). */
+const Ladder = {
+  MS: 20000, KEY: 'atlas-ladder-v1', n: 0, run: 0, live: false, ids: [], got: [],
+  // how well known, easiest first; whatever is not named here comes after, and the countries that are only a dot come last. Claude's pick.
+  STEPS: ['USA CAN MEX BRA ARG GBR FRA DEU ITA ESP RUS CHN IND JPN AUS EGY ZAF SAU TUR GRC', 'PRT IRL NOR SWE FIN POL UKR NLD CHE AUT ISL COL PER CHL VEN CUB KOR PRK THA VNM IDN PHL PAK IRN IRQ ISR AFG NZL NGA KEN MAR DZA LBY ETH MDG', 'DNK BEL CZE HUN ROU BGR SRB HRV BLR KAZ MNG NPL BGD LKA MYS KHM MMR SYR JOR YEM OMN ARE BOL ECU PRY URY PAN CRI GTM HND NIC DOM HTI JAM TUN SDN GHA CIV SEN MLI AGO COD TZA UGA MOZ ZWE ZMB SOM'],
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+  best() { const b = +this.load().best; return b > 0 && b < 198 ? Math.round(b) : 0; },
+  keep(n) { if (n > this.best()) try { localStorage.setItem(this.KEY, JSON.stringify({ best: n })); } catch (e) { } },
+  order() {
+    const all = ITEMS.world.map(i => i.id), named = this.STEPS.map(s => s.split(' ').filter(id => all.includes(id))), known = new Set(named.flat()), dot = id => Daily.DOTS.includes(id);
+    const a = shuffle(named[0]), b = shuffle(named[1]), c = shuffle(named[2]);      // eight easy, twelve middling, then it opens up; what was left over is not lost, it comes back at the end
+    return [...a.slice(0, 8), ...b.slice(0, 12), ...c.slice(0, 15), ...shuffle(all.filter(id => !known.has(id) && !dot(id))), ...c.slice(15), ...b.slice(12), ...a.slice(8), ...shuffle(all.filter(id => !known.has(id) && dot(id)))];
+  },
+  open(beat) {
+    this.beat = beat || 0; this.run++; this.n = 0; this.got = []; this.ids = this.order(); this.live = false; this.top = this.best(); if (current !== 'ladder') showScreen('ladder');
+    $('#scr-ladder').className = 'screen'; $('#ldGlobe').appendChild($('#playGlobe')); HomeGlobe.wear(null); $('#ldFoot').innerHTML = ''; this.say(this.beat ? `Beat ${this.beat}` : 'One miss and you fall'); $('#ldMain').textContent = 'Ready'; $('#ldBar i').style.transform = 'scaleX(1)'; this.draw();
+    const run = this.run; loadScope('world').then(() => this.field()).then(() => { if (run === this.run) setTimeout(() => { if (run === this.run) this.ask(); }, 1100); });
+  },
+  g() { return HomeGlobe.g(); }, flat() { return $('#ldGlobe').classList.contains('flat') ? this.map : null; },
+  async field() {
+    const tap = id => this.tap(id), terr = n => this.live && this.say(`That's ${n}, not one of the 197`), inSet = new Set(ITEMS.world.map(i => i.id)); $('#ldGlobe').classList.remove('flat');
+    if (HomeGlobe.can()) { HomeGlobe.start($('#ldGlobe'), inSet, tap, terr); return; }
+    $('#ldGlobe').classList.add('flat'); const M = this.map || (this.map = new MapView($('#ldFlat'), { onTap: tap, onTerr: terr })); await M.show('world', 'world', { inSet }); M.clearStates(); M.clearRing(); M.setNames([]);
+  },
+  mark(id, c) { const M = this.flat(), g = this.g(); if (M) { M.setState(id, c); M.addName(id); } else if (g) { g.state.set(id, c); g.named = g.named.filter(x => x !== id).concat(id); HomeGlobe.kick(); } },
+  say(t, cls) { const e = $('#ldFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
+  ask() {
+    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
+    const g = this.g(), M = this.flat(); if (M) { M.clearRing(); M.fit(); } else if (g) { g.ring = null; HomeGlobe.ease(); } this.tick(this.run);
+  },
+  tick(run) {
+    if (run !== this.run || !this.live || current !== 'ladder') return; const t = Date.now() - this.t0, bar = $('#ldBar i'); bar.style.transform = `scaleX(${clamp(1 - t / this.MS, 0, 1).toFixed(3)})`; bar.classList.toggle('low', t > this.MS - 5000);
+    if (t >= this.MS) return this.fall(null); requestAnimationFrame(() => this.tick(run));
+  },
+  tap(id) {
+    if (!this.live) return; if (id !== this.cur) return this.fall(id);
+    this.live = false; this.n++; this.got.push(id); this.keep(this.n); this.mark(id, 'ok'); const g = this.g(); if (g && !this.flat() && !REDUCED) g.pop = { id, col: '#2fb84a', t: performance.now() };
+    Sound.play('pop'); buzz(18); this.draw(true); const past = this.n === this.top + 1 && this.top > 0, beat = this.beat && this.n === this.beat + 1; this.say(beat ? 'You beat them' : past ? 'New best' : 'Yes', 'ok');
+    const run = this.run; setTimeout(() => { if (run !== this.run) return; if (this.n === this.ids.length) this.end('All 197'); else this.ask(); }, REDUCED ? 500 : 950);
+  },
+  fall(id) {
+    this.live = false; const M = this.flat(), g = this.g(), right = item('world', this.cur).name; this.mark(this.cur, 'retry'); if (id) this.mark(id, 'miss'); if (M) { M.reveal(this.cur); M.ring(this.cur); } else if (g) { g.ring = this.cur; HomeGlobe.goTo(this.cur); }
+    Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) this.end(); }, 1900);
+  },
+  end(all) {
+    const n = this.n; $('#scr-ladder').className = 'screen end'; $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
+    $('#ldFoot').innerHTML = '<button class="btn primary" id="ldAgain">Climb again</button>' + (n ? '<button class="btn" id="ldShare"><span>Dare a friend</span></button>' : ''); $('#ldAgain').onclick = () => this.open(this.beat); const s = $('#ldShare'); if (s) s.onclick = () => Share.send(`I got ${n} countr${n === 1 ? 'y' : 'ies'} in a row on the map. Beat me:`, `${Share.home}#ladder=${n}`, s);
+  },
+  close() { this.run++; this.live = false; $('#ldGlobe').classList.remove('flat'); },
+  // the ladder itself: a rung per country in that continent's colour, your best and the dare as marks on the rail
+  draw(step) {
+    const n = this.n, from = Math.max(0, n - 7), h = []; for (let i = from; i < from + 14 && i < 197; i++) { const id = this.got[i], tag = i + 1 === this.beat ? 'dare' : i + 1 === this.top ? 'best' : ''; h.push(`<i class="${id ? 'got' : ''}${i === n ? ' next' : ''}${i === n - 1 ? ' at' : ''} ${tag}" style="${id ? `background:${KHEX[item('world', id).cont]}` : ''}">${tag ? `<b>${tag === 'dare' ? 'beat' : 'best'}</b>` : ''}</i>`); }
+    const e = $('#ldRungs'); e.innerHTML = h.reverse().join(''); e.classList.remove('snap'); if (step && from) again(e, 'step'); $('#ldN').textContent = n; $('#ldN').parentNode.setAttribute('aria-label', `${n} in a row`);
+  },
+  fromLink() {
+    const m = /[#&]ladder=(\d{1,3})\b/.exec(location.hash || ''); if (!m) return; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    const go = () => { const sp = $('#splash'); if (sp && !sp.hidden && !sp.classList.contains('out')) return setTimeout(go, 120); if (current === 'play') this.open(clamp(+m[1], 0, 196)); }; setTimeout(go, 0);
+  }
+};
+/* duels won in a row: asked for as a duel starts and as it ends */
+const Streak = {
+  me: null, op: null, top: 0, forId: null,
+  async ask(id, late) {
+    const key = id + (late ? ':end' : ''); if (!Ladder.on || this.forId === key) return; this.forId = key; if (!late) this.op = null; const n = v => (Number.isFinite(+v) ? clamp(Math.round(+v), 0, 500) : 0);
+    try {
+      const r = await fetch(`${Daily.url}/rest/v1/rpc/duel_streaks`, { method: 'POST', headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_device: Duel.dev(), p_id: id }) }), j = await r.json(); if (!r.ok || !j.ok || this.forId !== key) return;
+      this.was = late ? this.me : null; this.me = n(j.me && j.me.n); this.top = n(j.me && j.me.top); if (!late) this.op = j.op == null ? null : n(j.op); if (current === 'duel') { Duel.paint(); if (late) { this.told = id; this.tell(); } }
+    } catch (e) { this.forId = null; }
+  },
+  // on a player's card, from two in a row up
+  chip(n) { return n > 1 ? `<span class="run" aria-label="${n} duels won in a row"><svg width="9" height="13" viewBox="0 0 9 13" aria-hidden="true"><path d="M1 0v13M8 0v13M1 3h7M1 6.5h7M1 10h7" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>${n}</span>` : ''; },
+  tell() { const n = this.me; Duel.say(n > 1 ? `${n} wins in a row${n >= this.top ? ', your best' : `. Best ${this.top}`}` : n === 1 ? 'Streak: 1' : this.was > 1 ? `Your streak ends at ${this.was}` : '', n ? 'ok' : ''); }
+};
+Ladder.on = false || /[?&]ladder\b/.test(location.search);
+$('#ladderBtn').hidden = !Ladder.on; $('#ladderBtn').onclick = () => Ladder.open(); $('#ldBack').onclick = () => showScreen('play');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -4813,8 +4917,8 @@ const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
-Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Daily.flush();
-window.__atlas = { Duel, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Daily.flush();
+window.__atlas = { Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
