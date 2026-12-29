@@ -845,6 +845,16 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 #ldFoot { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; width: 100%; max-width: 460px; margin: 0 auto; } #ldFoot:empty { display: none; } #ldFoot .btn { min-height: 50px; }
 .run { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: #fab219; font-weight: 700; vertical-align: -1px; }
 #scr-ladder.end .ld-n { visibility: hidden; }
+
+/* ---- Travelers (Dec 28): a badge is a journey on its own globe ---- */
+#prBadges[hidden] { display: none; } #bgGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } @media (min-width: 700px) { #bgGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+#bgGrid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; text-align: center; min-width: 0; } #bgGrid canvas { width: 100%; aspect-ratio: 1; display: block; margin-bottom: 3px; }
+#bgGrid b { font: 600 14px/1.2 var(--font-body, inherit); } #bgGrid span { font-size: 12.5px; line-height: 1.25; color: var(--muted); } #bgGrid .own span { color: #fab219; }
+#scr-badge { display: flex; flex-direction: column; gap: 10px; } #scr-badge[hidden] { display: none; } #scr-badge .p-head { display: flex; align-items: center; } #bgGlobe { display: block; width: min(100%, 46vh, 460px); aspect-ratio: 1; margin: 0 auto; cursor: pointer; }
+.bg-t { text-align: center; } #bgName { font: 700 clamp(26px, 7.6vw, 34px)/1.1 var(--font-display); } #bgYears { color: var(--muted); font-size: 15px; margin-top: 2px; } #bgFact { font-size: 17px; line-height: 1.4; margin: 10px auto 0; max-width: 34ch; text-wrap: balance; }
+#bgNeed { text-align: center; font-weight: 600; font-size: 16px; } #bgNeed.own { color: #fab219; } #bgGo { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgGo[hidden] { display: none; }
+#bgLands { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; } #bgLands span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); } #bgLands span.in { color: var(--text); } #bgLands img { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; filter: grayscale(1) brightness(.6); } #bgLands .in img { filter: none; }
+#bgToast { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); display: grid; grid-template-columns: 52px auto; column-gap: 12px; align-items: center; padding: 8px 20px 8px 8px; border: 0; border-radius: 40px; background: var(--text); color: var(--ink); text-align: left; font: inherit; cursor: pointer; } #bgToast[hidden] { display: none; } #bgToast canvas { width: 52px; height: 52px; grid-row: 1 / 3; } #bgToast b { font: 700 17px/1.1 var(--font-display); align-self: end; white-space: nowrap; } #bgToast span { font-size: 13px; align-self: start; }
 </style>
 </head>
 <body>
@@ -862,6 +872,7 @@ html, body { overflow: hidden; overscroll-behavior: none; }
     
   </header>
 
+  <button id="bgToast" hidden><canvas></canvas><b></b><span></span></button>
   <main id="screens">
     <!-- HOME -->
     <section class="screen" id="scr-play">
@@ -870,6 +881,15 @@ html, body { overflow: hidden; overscroll-behavior: none; }
         <div class="go2"><button class="btn primary" id="goBtn">Play</button><button class="btn" id="duelBtn" hidden>Duel</button><button class="btn" id="ladderBtn" hidden>Ladder</button></div>
         <div class="doors"><button class="daily" id="dailyBtn"></button><button class="door" id="pracBtn"><span>Practice</span><span class="dots" aria-hidden="true"><i class="k-af" style="background:var(--kc)"></i><i class="k-as" style="background:var(--kc)"></i><i class="k-eu" style="background:var(--kc)"></i><i class="k-na" style="background:var(--kc)"></i><i class="k-sa" style="background:var(--kc)"></i><i class="k-oc" style="background:var(--kc)"></i></span></button><button class="door" id="rankBtn"><span>Leaderboard</span><span class="pod" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
       </div>
+    </section>
+
+    <!-- ONE TRAVELER -->
+    <section class="screen" id="scr-badge" hidden>
+      <div class="p-head"><button class="icon-btn" id="bgBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2 4 8l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <canvas id="bgGlobe" role="img" aria-label="The route on a globe. Tap to see it drawn again."></canvas>
+      <div class="bg-t"><div id="bgName"></div><div id="bgYears"></div><div id="bgFact"></div></div>
+      <div id="bgNeed"></div><button class="btn primary" id="bgGo"></button>
+      <div id="bgLands"></div>
     </section>
 
     <!-- LADDER -->
@@ -984,6 +1004,7 @@ html, body { overflow: hidden; overscroll-behavior: none; }
       <div class="seg" id="prScope"><button data-v="world" class="on">World countries</button><button data-v="us">US states</button></div>
       <div class="seg sm" id="prMode"></div>
       <div class="card fleet" id="prFleet"><h3>Your fleet</h3><div class="fl-scene" id="flScene"></div><div class="fl-key"><span><i class="k2"></i>Built: mastered</span><span><i class="k1"></i>In frame: seen</span><span><i class="k0"></i>Not yet</span></div><div class="map-tip" id="flTip"></div></div>
+      <div class="card" id="prBadges" hidden><h3>Travelers</h3><div id="bgGrid"></div></div>
       <div class="tiles" id="prTiles"></div>
       <div class="card">
         <div class="card-h"><h3>Score by round</h3><select id="prTrack" aria-label="Area"></select></div>
@@ -2706,11 +2727,11 @@ function showScreen(name) {
   if (current === 'duel' && name !== 'duel') Duel.close();
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
   current = name;
-  ['play', 'duel', 'ladder', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
-  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name;
+  ['play', 'duel', 'ladder', 'badge', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
+  const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' ? 'play' : name === 'badge' ? 'progress' : name;
   $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
-  if (name === 'progress') { PR.track = null; renderProgress(); }
+  if (name === 'progress') { PR.track = null; renderProgress(); Badges.shelf(); }
   if (name === 'explore') renderExplore();
   if (name === 'practice') renderPlay();
   if (name === 'play') { Board.close(); Front.render(); }
@@ -3027,7 +3048,7 @@ function finishRound() {
     hn: R.results.filter(r => r.hint).length, mm: 0
   };
   a.mm = Store.mastered(R.scope, R.mode);
-  Store.addAttempt(a); Store.save(); Board.sync();
+  Store.addAttempt(a); Store.save(); Board.sync(); Badges.round(a);
   R.summary = { a, prev };
   showResults();
 }
@@ -3510,7 +3531,7 @@ function trendText(h) {
 }
 $('#prReset').onclick = async () => {
   const yes = await dialog('Reset all progress?', 'This deletes every round and every mastery record, for countries and states. It cannot be undone.', 'Delete everything');
-  if (yes) { Store.reset(); renderProgress(); }
+  if (yes) { Store.reset(); Badges.s = { on: {} }; Badges.save(); renderProgress(); Badges.shelf(); }
 };
 
 
@@ -4810,7 +4831,7 @@ const Duel = {
     const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
     $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; if (Streak.told === d.id) Streak.tell(); else this.say('');
     const h = (real && d.left !== 'op' ? `<button class="btn${d.next ? ' primary' : ''}" id="duAgain">${d.next ? 'Accept rematch' : 'Rematch'}</button>` : '') + `<button class="btn${d.next ? '' : ' primary'}" id="duNew">Next opponent</button>` + (d.kind === 'friend' ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>');
-    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; Streak.ask(d.id, true); Sound.play(won || tie ? 'slam' : 'wrong'); } }
+    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Sound.play(won || tie ? 'slam' : 'wrong'); } }
     if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
   },
   async rematch() {
@@ -4875,7 +4896,7 @@ const Ladder = {
     Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) this.end(); }, 1900);
   },
   end(all) {
-    const n = this.n; $('#scr-ladder').className = 'screen end'; $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
+    const n = this.n; $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
     $('#ldFoot').innerHTML = '<button class="btn primary" id="ldAgain">Climb again</button>' + (n ? '<button class="btn" id="ldShare"><span>Dare a friend</span></button>' : ''); $('#ldAgain').onclick = () => this.open(this.beat); const s = $('#ldShare'); if (s) s.onclick = () => Share.send(`I got ${n} countr${n === 1 ? 'y' : 'ies'} in a row on the map. Beat me:`, `${Share.home}#ladder=${n}`, s);
   },
   close() { this.run++; this.live = false; $('#ldGlobe').classList.remove('flat'); },
@@ -4905,6 +4926,89 @@ const Streak = {
 };
 Ladder.on = true || /[?&]ladder\b/.test(location.search);
 $('#ladderBtn').hidden = !Ladder.on; $('#ladderBtn').onclick = () => Ladder.open(); $('#ldBack').onclick = () => showScreen('play');
+/* ---------- TRAVELERS (Dec 28) ----------
+   A badge is one real journey, drawn on its own small globe. Eight fill in as you master the countries that traveler crossed; four are won by how you play.
+   Routes are the well-documented stops joined up, not the exact track; sources are in the notes. Kept on this phone. */
+const Badges = {
+  KEY: 'atlas-badges-v1', GOLD: '#fab219', geo: null, list: [
+    { id: 'hannibal', n: 'Hannibal', y: '218 to 202 BC', t: 'Took 37 war elephants over the Alps to attack Rome.', of: 'ESP FRA ITA TUN', p: [[-1, 37.6], [-.3, 39.7], [1.5, 41.8], [3, 42.7], [4.8, 44.1], [6.9, 45.2], [7.7, 45.1], [9.6, 45], [12.1, 43.1], [16.1, 41.3], [17.1, 39.1], [13.5, 37], [10.6, 35.8], [9.4, 36.2]] },
+    { id: 'alexander', n: 'Alexander the Great', y: '334 to 323 BC', t: 'Marched from Greece to the edge of India. Dead at 32.', of: 'GRC TUR SYR LBN ISR EGY IRQ IRN AFG UZB TJK PAK IND', p: [[22.5, 40.8], [26.4, 40.2], [28, 38.5], [32, 39.7], [36.2, 36.8], [35.2, 33.3], [34.5, 31.5], [31.2, 30], [25.5, 29.2], [31.2, 30], [35.2, 33.3], [38, 36], [43.3, 36.4], [44.4, 32.5], [48.3, 32.2], [52.9, 29.9], [51.4, 35.7], [62.2, 34.3], [65.7, 31.6], [69.2, 34.5], [66.9, 39.7], [69.6, 40.3], [66.9, 36.8], [71.5, 34], [73.6, 32.8], [75.2, 31.5], [71.5, 30], [67.5, 24.9], [62, 26], [57.5, 28.3], [52.9, 29.9], [48.3, 32.2], [44.4, 32.5]] },
+    { id: 'musa', n: 'Mansa Musa', y: '1324 to 1325', t: 'Gave away so much gold in Cairo that its price fell.', of: 'MLI MRT DZA LBY EGY SAU', p: [[-8.3, 12.5], [-7, 17.3], [-5, 23.6], [-.3, 27.9], [10.2, 25], [15, 27], [22, 29], [31.2, 30], [34.9, 29.5], [39.6, 24.5], [39.8, 21.4]] },
+    { id: 'polo', n: 'Marco Polo', y: '1271 to 1295', t: 'Left Venice at 17. Came home 24 years later.', of: 'ITA ISR TUR IRN AFG TJK CHN VNM IDN LKA IND', p: [[12.3, 45.4], [18.5, 40], [28, 34], [35.1, 32.9], [36, 36.8], [41, 39.9], [46.3, 38.1], [56.4, 27.1], [58, 33], [66.9, 36.8], [72, 37], [75.9, 39.5], [80, 37], [94.7, 40.1], [103.8, 36], [116.2, 42.4], [116.4, 39.9], [118.6, 24.9], [113, 15], [109.3, 12], [104.5, 2], [98, 5], [81, 7], [76, 10], [72, 18], [60, 25], [56.4, 27.1], [46.3, 38.1], [39.7, 41], [29, 41.1], [24, 37], [19, 39], [12.3, 45.4]] },
+    { id: 'battuta', n: 'Ibn Battuta', y: '1325 to 1354', t: 'Left for Mecca at 21 and kept going for 29 years.', of: 'MAR DZA TUN LBY EGY SYR SAU IRQ IRN YEM SOM KEN TZA OMN TUR RUS UZB AFG PAK IND LKA BGD IDN CHN ESP MLI NER', p: [[-5.8, 35.8], [3, 36.7], [10.2, 36.8], [13.2, 32.9], [31.2, 30], [36.3, 33.5], [39.8, 21.4], [44.4, 33.3], [51.7, 32.7], [44.4, 33.3], [39.8, 21.4], [43, 14], [45, 12.6], [45.3, 2], [39.7, -4], [39.5, -9], [54, 16.9], [56.4, 27], [39.8, 21.4], [35, 36], [30.7, 37], [35, 42], [36, 45], [46, 47], [48, 46.3], [64.4, 39.8], [69.2, 34.5], [68, 27], [77.2, 28.6], [73, 19], [75.8, 11.2], [73.5, 4.2], [80, 7.5], [91.8, 23], [97, 5], [106, 8], [118.6, 24.9], [106, 6], [97, 5], [75.8, 11.2], [54, 17], [44.4, 33.3], [36.3, 33.5], [31.2, 30], [10.2, 36.8], [-5, 34], [-4.4, 36.7], [-5, 34], [-4.3, 31.3], [-5, 23.6], [-7, 17.3], [-7, 13], [-3, 16.8], [0, 16.3], [8, 17], [2, 27], [-5, 34]] },
+    { id: 'zheng', n: 'Zheng He', y: '1405 to 1433', t: 'Seven voyages, with about 28,000 men on the first.', of: 'CHN VNM THA MYS IDN LKA IND IRN OMN YEM SOM KEN', p: [[118.8, 32], [122, 30], [119.5, 25.9], [109.5, 13.5], [106, 8], [101.3, 11.5], [104.5, 5], [108, -3], [112.7, -7], [106, -3], [102.2, 2.1], [97, 5.4], [81, 6.3], [75.8, 11.2], [63, 22], [56.4, 26.9], [59, 23], [54, 16.5], [45, 12.6], [51.5, 12.3], [46, 2.2], [40.2, -3.2]] },
+    { id: 'magellan', n: 'Ferdinand Magellan', y: '1519 to 1522', t: 'About 270 men left Spain. 18 finished the trip. He was killed on the way, and Elcano brought the ship home.', of: 'ESP BRA URY ARG CHL PHL BRN IDN TLS CPV', world: [-60, -10], p: [[-6.4, 36.8], [-16.5, 28.3], [-20, 10], [-33, -6], [-43, -23], [-56, -35], [-67.5, -49.3], [-69, -52.5], [-74, -52.7], [-80, -40], [-110, -20], [-150, -5], [-180, 8], [144.8, 13.4], [124, 10.3], [119, 8], [115, 5], [120, 5], [127.4, .7], [126, -5], [124.5, -9], [100, -25], [60, -37], [20, -36.5], [0, -15], [-17, 5], [-23.5, 15], [-25, 33], [-6.4, 36.8]] },
+    { id: 'humboldt', n: 'Alexander von Humboldt', y: '1799 to 1804', t: 'Five years of measuring, mapping and climbing in the Americas.', of: 'VEN CUB COL ECU PER MEX USA', p: [[-64.2, 10.5], [-66.9, 10.5], [-67.5, 7.5], [-67, 2], [-64, 8], [-64.7, 10.1], [-72, 17], [-82.4, 23.1], [-80, 14], [-75.5, 10.4], [-74.1, 4.7], [-78.5, -.2], [-78.8, -1.5], [-79, -7], [-77, -12], [-80, -3], [-90, 8], [-99.9, 16.9], [-99.1, 19.4], [-96.1, 19.2], [-82.4, 23.1], [-79, 29], [-75.2, 39.9]] },
+    { id: 'cook', n: 'James Cook', y: '1768 to 1771', t: 'Sailed the Pacific three times. This is the first.', do: 'Play the Daily three days in a row', world: [175, -20], p: [[-4.1, 50.4], [-17, 32.7], [-25, 5], [-43, -23], [-63, -50], [-66, -56], [-90, -52], [-130, -30], [-149.5, -17.5], [-150, -38], [178, -38.5], [173, -34.5], [168, -46], [174, -41], [151.2, -34], [153.5, -26], [145.3, -15.5], [142.5, -10.6], [130, -9.5], [106.8, -6], [75, -20], [35, -32], [18.4, -34], [5, -20], [-5.7, -16], [-25, 15], [-20, 42], [1.4, 51.2]] },
+    { id: 'bly', n: 'Nellie Bly', y: '1889 to 1890', t: 'A reporter who raced a novel\'s 80 days around the world. She took 72.', do: 'Get all ten right in Play in under 72 seconds', world: [80, 20], p: [[-74, 40.7], [-40, 48], [-1.4, 50.9], [2.3, 49.9], [18, 40.6], [32.3, 31.3], [38, 20], [45, 12.8], [79.8, 6.9], [100.3, 5.4], [103.8, 1.3], [114.2, 22.3], [139.6, 35.4], [180, 42], [-150, 42], [-122.4, 37.8], [-107, 35], [-87.6, 41.9], [-74, 40.7]] },
+    { id: 'amundsen', n: 'Roald Amundsen', y: '1910 to 1911', t: 'Beat Scott to the South Pole by 34 days.', do: 'Win a duel', world: [-20, -50], p: [[8, 58.1], [-4, 48], [-17, 32.7], [-26, 5], [-28, -20], [0, -44], [40, -50], [100, -56], [160, -62], [-175, -70], [-164, -78.5], [-164, -89.9]] },
+    { id: 'gagarin', n: 'Yuri Gagarin', y: '12 April 1961', t: 'Once around the Earth in 108 minutes, at 27 years old.', do: 'Climb 27 rungs on the Ladder', world: [-150, 10], p: [[63.3, 45.9], [95, 60], [130, 64], [160, 56], [180, 38], [-170, 0], [-150, -30], [-115, -55], [-75, -64], [-40, -58], [-10, -35], [10, -10], [22, 12], [32, 32], [46, 51.3]] }
+  ],
+  // ---- what is earned
+  store() { if (!this.s) { try { this.s = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { } if (!this.s || typeof this.s !== 'object') this.s = { fresh: true, on: {} }; if (!this.s.on || typeof this.s.on !== 'object') this.s.on = {}; } return this.s; },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.s)); } catch (e) { } },
+  lands(b) { return b.of ? b.of.split(' ') : []; }, got(id) { return Store.level('world', 'find', id) === 'good'; }, left(b) { return this.lands(b).filter(id => !this.got(id)); }, has(b) { return !!this.store().on[b.id]; },
+  // called after anything that could earn one. feat: the play badge just won
+  check(feat) {
+    if (!this.on) return; const s = this.store(), first = s.fresh, fresh = this.list.filter(b => !s.on[b.id] && (b.of ? !this.left(b).length : b.id === feat || (b.id === 'cook' && Daily.streak() >= 3) || (b.id === 'gagarin' && Ladder.best() >= 27)));
+    fresh.forEach(b => { s.on[b.id] = Daily.today(); }); if (first) delete s.fresh; if (fresh.length || first) this.save(); if (fresh.length) this.tell(fresh, first);
+  },
+  round(a) { this.check(a.m === 'find' && a.s === SK.world && a.set === 'world' && a.n >= 10 && a.sc === 100 && a.d < 72 ? 'bly' : null); },
+  // ---- the picture: land, the countries on the route, the route. k runs 0 to 1 along it
+  line(b) { return b.L || (b.L = (() => { const o = []; b.p.forEach((q, i) => { if (!i) return o.push(q); const f = d3.geoInterpolate(b.p[i - 1], q), n = Math.max(2, Math.ceil(d3.geoDistance(b.p[i - 1], q) * 28)); for (let j = 1; j <= n; j++) o.push(f(j / n)); });
+    // corners eased, as a ship or a caravan turns; the two ends stay put
+    const v = o.map(q => { const a = q[0] * Math.PI / 180, h = q[1] * Math.PI / 180; return [Math.cos(h) * Math.cos(a), Math.cos(h) * Math.sin(a), Math.sin(h)]; }), S = b.world ? 5 : 1;
+    return o.map((q, i) => { const m = Math.min(S, i, o.length - 1 - i); if (!m) return q; const t = [0, 0, 0]; for (let j = -m; j <= m; j++) { const w = m + 1 - Math.abs(j); t.forEach((_, c) => { t[c] += v[i + j][c] * w; }); } return [Math.atan2(t[1], t[0]) * 180 / Math.PI, Math.atan2(t[2], Math.hypot(t[0], t[1])) * 180 / Math.PI]; }); })()); },
+  view(b) {
+    if (b.V) return b.V; if (b.world) return b.V = { c: b.world, z: 1 }; const pts = this.line(b), box = d3.geoBounds({ type: 'MultiPoint', coordinates: pts }), c = [(box[0][0] + box[1][0]) / 2, (box[0][1] + box[1][1]) / 2], far = Math.max(...pts.map(p => d3.geoDistance(p, c)));
+    return b.V = { c, z: clamp(0.8 / Math.sin(Math.min(far, 1.5)), 1, 3.4) };
+  },
+  draw(cv, b, k = 1, c = null, fast = false) {
+    const W = cv.clientWidth, dpr = Math.min(fast ? 1.5 : 3, window.devicePixelRatio || 1), G = s => (fast || W < 160 ? this.thin.get(s) : s.geo); if (!W || !this.geo) return; const n = Math.round(W * dpr); if (cv.width !== n) cv.width = cv.height = n;
+    const x = cv.getContext('2d'), V = this.view(b), at = c || V.c, R = W / 2 - 3, own = this.has(b), on = new Set(this.lands(b)), pr = d3.geoOrthographic().translate([W / 2, W / 2]).scale(R * V.z).rotate([-at[0], -at[1]]).clipAngle(90).precision(fast ? 1 : .4), path = d3.geoPath(pr, x), L = this.line(b), upto = L.slice(0, Math.max(2, Math.round(L.length * k)));
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, W); x.save(); x.beginPath(); x.arc(W / 2, W / 2, R, 0, 6.2832); x.fillStyle = own ? '#17466b' : '#101c36'; x.fill(); x.clip(); x.lineJoin = x.lineCap = 'round';
+    const reach = Math.asin(Math.min(1, 1 / V.z)) + .02, see = this.geo.shapes.filter(s => { const q = this.far.get(s); return d3.geoDistance(q[0], at) < reach + q[1]; }), all = pr2 => d3.geoPath(pr2, x), back = d3.geoOrthographic().translate([W / 2, W / 2]).scale(R * V.z).rotate([-at[0], -at[1]]).clipAngle(180);
+    if (V.z === 1) { x.beginPath(); all(back)({ type: 'LineString', coordinates: upto }); x.strokeStyle = own ? 'rgba(250, 178, 25, .28)' : 'rgba(230, 238, 250, .16)'; x.lineWidth = own ? Math.max(1.5, W / 90) : 1; x.stroke(); }
+    x.beginPath(); see.forEach(s => { if (!on.has(s.cid)) path(G(s)); }); x.fillStyle = own ? '#47708f' : '#293a5b'; x.fill(); if (W > 160 && !fast) { x.strokeStyle = own ? '#2b5575' : '#1b2946'; x.lineWidth = .7; x.stroke(); }
+    see.forEach(s => { if (!on.has(s.cid)) return; x.beginPath(); path(G(s)); const g = own || this.got(s.cid); x.fillStyle = g ? KHEX[item('world', s.cid).cont] : '#3d5178'; x.fill(); x.strokeStyle = g ? 'rgba(11, 30, 46, .8)' : '#8fa3c7'; x.lineWidth = W > 160 ? 1 : .8; x.stroke(); });
+    const track = { type: 'LineString', coordinates: upto }, w = Math.max(1.8, W / 75);
+    if (own) { x.beginPath(); path(track); x.strokeStyle = 'rgba(6, 14, 24, .75)'; x.lineWidth = w + 2.2; x.stroke(); x.beginPath(); path(track); x.strokeStyle = this.GOLD; x.lineWidth = w; x.stroke(); }
+    else { x.beginPath(); path(track); x.strokeStyle = '#eef3fb'; x.setLineDash([.1, w * 2.1]); x.lineWidth = w * .85; x.stroke(); x.setLineDash([]); }
+    const end = upto[upto.length - 1]; if (own && d3.geoDistance(end, at) < 1.5) { const p = pr(end); if (p) { x.beginPath(); x.arc(p[0], p[1], w * 1.9, 0, 6.2832); x.fillStyle = '#fff'; x.fill(); x.lineWidth = w * .8; x.strokeStyle = this.GOLD; x.stroke(); } }
+    x.restore(); x.beginPath(); x.arc(W / 2, W / 2, R, 0, 6.2832); x.strokeStyle = own ? this.GOLD : '#4a5d85'; x.lineWidth = own ? Math.max(2, W / 60) : 1.2; x.stroke();
+  },
+  async ready() { if (!this.geo) { this.geo = await loadScope('world'); this.far = new Map(this.geo.shapes.map(s => { const c = d3.geoCentroid(s.geo); let m = 0; d3.geoStream(s.geo, { point(x, y) { m = Math.max(m, d3.geoDistance([x, y], c)); }, lineStart() { }, lineEnd() { }, polygonStart() { }, polygonEnd() { }, sphere() { } }); return [s, [c, m]]; })); this.thin = new Map(this.geo.shapes.map(s => { const ps = s.geo.type === 'Polygon' ? [s.geo.coordinates] : s.geo.coordinates, big = ps.map(q => { const g = q[0], st = g.length > 600 ? 6 : g.length > 200 ? 4 : g.length > 50 ? 2 : 1; const o = g.filter((_, i) => i % st === 0); o.push(o[0]); return [o]; }).filter(q => q[0].length > 5); return [s, big.length ? { type: 'MultiPolygon', coordinates: big } : s.geo]; })); } return this.geo; },
+  // ---- the shelf, in Progress
+  shelf() {
+    const e = $('#prBadges'); e.hidden = !this.on; if (!this.on) return; this.check(); const g = $('#bgGrid');
+    g.innerHTML = this.list.map((b, i) => { const own = this.has(b), n = this.lands(b).length; return `<button data-i="${i}" class="${own ? 'own' : ''}"><canvas aria-hidden="true"></canvas><b>${esc(b.n)}</b><span>${own ? esc(b.y) : n ? `${n - this.left(b).length} of ${n}` : esc(b.do)}</span></button>`; }).join('');
+    $$('button', g).forEach(b => { b.onclick = () => this.open(this.list[+b.dataset.i], 'progress'); });
+    this.ready().then(() => { let i = 0; const cvs = $$('canvas', g), step = () => { if (i >= cvs.length || current !== 'progress') return; this.draw(cvs[i], this.list[i]); i++; requestAnimationFrame(step); }; step(); });
+  },
+  // ---- one journey, full size: the line is drawn as you watch
+  open(b, from) {
+    this.b = b; this.from = from || this.from || 'progress'; if (current !== 'badge') showScreen('badge'); const own = this.has(b), left = this.left(b), all = this.lands(b); $('#bgName').textContent = b.n; $('#bgYears').textContent = b.y; $('#bgFact').textContent = b.t;
+    $('#bgNeed').textContent = own ? 'Yours' : b.do ? b.do : left.length === all.length ? `Master the ${all.length} countries on the route` : `${left.length} to go`; $('#bgNeed').className = own ? 'own' : '';
+    const flags = () => { $('#bgLands').innerHTML = all.map(id => { const u = Flags.d && Flags.d[FLAGS[id]]; return `<span class="${own || this.got(id) ? 'in' : ''}">${u ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''}${esc(item('world', id).name)}</span>`; }).join(''); }; flags(); Flags.load().then(() => { if (this.b === b) flags(); }, () => { });
+    const go = $('#bgGo'); go.hidden = own || !left.length && !b.do; go.textContent = b.do ? { cook: 'Play the Daily', bly: 'Play', amundsen: 'Duel', gagarin: 'Ladder' }[b.id] : left.length === 1 ? 'Practice the last one' : left.length <= 10 ? `Practice these ${left.length}` : 'Practice 10 of these';
+    go.onclick = () => (b.id === 'cook' ? Daily.start() : b.id === 'bly' ? Front.go() : b.id === 'amundsen' ? Duel.open() : b.id === 'gagarin' ? Ladder.open() : startRound({ scope: 'world', mode: 'find', setId: 'weak', ids: shuffle(left).slice(0, 10), kind: 'weak', input: Prefs.p.input }));
+    $('#scr-badge').scrollTop = 0; this.ready().then(() => { if (this.b === b && current === 'badge') this.play(b); });
+  },
+  play(b) {
+    const cv = $('#bgGlobe'), tok = this.tok = {}, V = this.view(b), L = this.line(b), T = b.world ? 7000 : 4200; if (REDUCED) return this.draw(cv, b); let t0 = 0, cam = b.world ? L[0].slice() : V.c;
+    const f = now => {
+      if (this.tok !== tok || current !== 'badge') return; if (document.hidden) { t0 = 0; return requestAnimationFrame(f); } t0 = t0 || now; const u = Math.min(1, (now - t0) / T), k = u * u * (3 - 2 * u);
+      if (b.world) { const h = L[Math.min(L.length - 1, Math.round(L.length * k))], to = u < 1 ? [h[0], h[1] * .55] : V.c; cam = d3.geoInterpolate(cam, to)(.07); if (u === 1 && d3.geoDistance(cam, V.c) < .02) cam = V.c; }
+      this.draw(cv, b, Math.max(.01, k), cam, u < 1); if (u < 1 || cam !== V.c) requestAnimationFrame(f);
+    }; requestAnimationFrame(f);
+  },
+  // ---- the moment you earn one: waits for the ending film, stays out of the way
+  tell(list, first) {
+    const b = list[list.length - 1], e = $('#bgToast'), wait = () => { if ($('.cut') || !$('#splash').hidden || current === 'game') return setTimeout(wait, 400); $('b', e).textContent = b.n; $('span', e).textContent = first && list.length > 1 ? `${list.length} badges already yours` : list.length > 1 ? `${list.length} new badges` : 'New badge'; e.hidden = false; this.ready().then(() => this.draw($('canvas', e), b)); Sound.play('slam'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.hidden = true; }, 9000); e.onclick = () => { e.hidden = true; if (current === 'duel' && Duel.d && Duel.d.st === 'play') return; this.open(b, current === 'results' || current === 'badge' ? 'progress' : current === 'progress' ? 'progress' : 'play'); }; }; setTimeout(wait, 900);
+  }
+};
+Badges.on = false || /[?&]badges\b/.test(location.search);
+$('#bgBack').onclick = () => showScreen(Badges.from === 'play' ? 'play' : 'progress'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -4917,8 +5021,8 @@ const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
-Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Daily.flush();
-window.__atlas = { Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush();
+window.__atlas = { Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
