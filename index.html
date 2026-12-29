@@ -4313,7 +4313,7 @@ const IMG_HOMEPORT = { lamp: [0.9321, 0.5067], src: 'data:image/webp;base64,UklG
    Each ship is a small 3D model cut into ten pieces, laid in the order a ship is built. A tenth of her places mastered puts one piece on.
    Pieces not earned yet are see-through. Pieces won since the last visit fly in and snap on. Models come from yard_models.py (films/yard.json). */
 const Yard = (() => {
-  const OPEN = false, Q = location.search, DEMO = /[?&]yarddemo/.test(Q), KEY = 'atlas-yard';
+  const OPEN = true, Q = location.search, DEMO = /[?&]yarddemo/.test(Q), KEY = 'atlas-yard';
   const SHIP = { eu: 'Caravel', as: 'Junk', af: 'Dhow', na: 'Schooner', oc: 'Voyaging canoe', sa: 'Reed boat', us: 'Steamboat', world: 'Sloop' };
   const PIECE = {
     eu: ['stern hull', 'middle hull', 'bow hull', 'deck', 'rails', 'stern castle', 'main mast', 'main sail', 'mizzen mast and sail', 'rigging'],
@@ -5728,7 +5728,7 @@ const Launch3 = {
 /* ---------- the time trial (Dec 29): a minute's start on the kraken ----------
    60 seconds. A country found is +3, a wrong tap is -5. The seconds left are the water between you and it. */
 const Chase = {
-  on: false || /[?&]chase\b/.test(location.search), START: 60000, GAIN: 3000, LOSS: 5000,
+  on: true || /[?&]chase\b/.test(location.search), START: 60000, GAIN: 3000, LOSS: 5000,
   open() {
     this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = Ladder.order(); this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; const best = Times.load().clock || 0;
     Stage.open(this, 'chase').then(run => { Stage.look(15, 15, 1); this.lead(run); $('#rnFoot').innerHTML = '<button class="btn primary" id="chGo">Go</button>'; $('#chGo').onclick = () => this.go(run); });
@@ -5799,7 +5799,7 @@ const Tour = {
     Badges.ready().then(() => { let t0 = 0; const T = 1100, f = now => { if (run !== Stage.run || this.STEPS[this.s] !== 'badges') return; t0 = t0 || now; const t = REDUCED ? 1e6 : now - t0 - 500, i = clamp(Math.floor(t / T), 0, 3), u = clamp((t - i * T) / (T * .85), 0, 1); this.fake = t < 0 ? [] : ids.slice(0, i + 1); Badges.draw(cv, b, 1, null, false, { i: t < 0 ? -1 : i, k: u * u * (3 - 2 * u), later: [] }); const n = t < 0 ? '' : item('world', ids[i]).name; if (sp.textContent !== n) { sp.textContent = n; if (n) Sound.play('pop'); } if (t < 4 * T) return requestAnimationFrame(f); sp.textContent = 'All four: the badge is yours'; }; requestAnimationFrame(f); }); this.btn('Next', () => { this.fake = null; this.next(); });
   },
   ready() {
-    Stage.main("You're ready"); Stage.say(''); const R = [['Play', 'Ten countries, three tries each', () => Front.go()], ['Duel', 'First to tap it, seven rounds', () => Duel.open()], ['Ladder', 'How many in a row', () => Ladder.open()], ['Daily', 'The same ten for everyone, once a day', () => Daily.start()], ['Voyage', 'Pick a place and how to play it', () => showScreen('practice')], ['Time trial', 'Beat the sunset, or race the leader', () => Times.open()]];
+    Stage.main("You're ready"); Stage.say(''); const R = [['Play', 'Ten countries, three tries each', () => Front.go()], ['Duel', 'First to tap it, seven rounds', () => Duel.open()], ['Ladder', 'How many in a row', () => Ladder.open()], ['Daily', 'The same ten for everyone, once a day', () => Daily.start()], ['Voyage', 'Pick a place and how to play it', () => showScreen('practice')], ['Time trial', 'Sixty seconds, a kraken behind you', () => Times.open()]];
     $('#rnOver').innerHTML = `<div class="rn-list">${R.map((r, i) => `<button data-i="${i}"><b>${r[0]}</b><span>${r[1]}</span></button>`).join('')}</div>`; $$('#rnOver button').forEach(b => { b.onclick = R[+b.dataset.i][2]; }); $('#rnSkip').hidden = true; $('#rnFoot').innerHTML = '<button class="btn primary" id="rnGo">Play</button>'; $('#rnGo').onclick = R[0][2]; Sound.play('slam');
   },
   btn(t, f) { $('#rnFoot').innerHTML = `<button class="btn primary" id="rnGo">${t}</button>`; $('#rnGo').onclick = f; },
@@ -5859,6 +5859,8 @@ const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
+{ let day = Daily.today(); const turn = () => { if (document.hidden) return; const now = Daily.today(); if (now === day) return; day = now; Daily.home(); if ($('#lbList').offsetParent) Daily.paint(); };
+  setInterval(turn, 15000); const wake = () => { turn(); if (!document.hidden) Daily.flush(); }; document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); }
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED);
 window.__atlas = { Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
