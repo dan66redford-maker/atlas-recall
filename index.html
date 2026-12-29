@@ -4711,7 +4711,7 @@ const Board = {
     const rows = d.top.map(p => Object.assign({ key: 'r' + p.rk }, p));
     if (!rows.some(p => p.me)) rows.push({ key: 'me', c: s.c, a: s.a, n: s.n, has: mine, m: mine.length, rk: d.me ? d.me.rk : 0, me: true, out: !d.me });
     const flag = c => { const u = Flags.d && Flags.d[(c || '').toLowerCase()]; return u ? `<img alt="${esc(Daily.cname(c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : `<span>${Daily.flag(c)}</span>`; };
-    list.innerHTML = rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}${p.out ? ' wait' : ''}" data-k="${p.key}"><span class="bar" style="width:${(p.m / 197 * 100).toFixed(1)}%"></span><span class="rk">${p.rk || ''}</span>${flag(p.c)}<span class="nm">${p.me ? `You<small>${esc(Names.mine())}</small>` : esc(Names.of(p))}</span><span class="v">${p.m}</span></button>`).join('');
+    list.innerHTML = rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}${p.out ? ' wait' : ''}" data-k="${p.key}"><span class="bar" style="width:${(p.m / 197 * 100).toFixed(1)}%"></span><span class="rk">${p.rk || ''}</span>${flag(p.c)}<span class="nm">${p.me ? `${esc(Names.mine())}<small>You</small>` : esc(Names.of(p))}</span><span class="v">${p.m}</span></button>`).join('');
     $$('.lb-row', list).forEach(b => { b.onclick = () => this.pick(rows.find(p => p.key === b.dataset.k)); });
     const what = 'Which countries you have mastered, your flag, your username (or a made-up name until you pick one) and a random number that stands for this phone. A scrambled form of your network address is kept for two days to stop flooding. No account, no email.';
     foot.innerHTML = (s.board ? `<button class="btn${s.u ? '' : ' primary'}" id="bdName">${s.u ? 'Your profile' : 'Create your profile'}</button>` : `<button class="btn primary" id="bdJoin">${s.off ? 'Put me back on' : 'Pick your flag to join'}</button>`) + `<details><summary>What gets sent?</summary>${what}${s.board ? `<br>You show up as ${esc(Names.mine())}. <button class="link" id="bdLeave">Take me off</button>` : ''}</details>`;
@@ -5030,7 +5030,7 @@ const Badges = {
     const b = list[list.length - 1], e = $('#bgToast'), wait = () => { if ($('.cut') || !$('#splash').hidden || current === 'game') return setTimeout(wait, 400); $('b', e).textContent = b.n; $('span', e).textContent = first && list.length > 1 ? `${list.length} badges already yours` : list.length > 1 ? `${list.length} new badges` : 'New badge'; e.hidden = false; this.ready().then(() => this.draw($('canvas', e), b)); Sound.play('slam'); clearTimeout(this.tt); this.tt = setTimeout(() => { e.hidden = true; }, 9000); e.onclick = () => { e.hidden = true; if (current === 'duel' && Duel.d && Duel.d.st === 'play') return; this.open(b, current === 'results' || current === 'badge' ? 'progress' : current === 'progress' ? 'progress' : 'play'); }; }; setTimeout(wait, 900);
   }
 };
-Badges.on = false || /[?&]badges\b/.test(location.search);
+Badges.on = true || /[?&]badges\b/.test(location.search);
 $('#bgBack').onclick = () => showScreen(Badges.from === 'play' ? 'play' : 'progress'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
 /* ---------- USERNAMES (Dec 28) ----------
    Yours to type, checked by the database (names.sql) before anyone sees it. Until then you have the made-up one. */
