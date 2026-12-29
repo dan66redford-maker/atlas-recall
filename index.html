@@ -857,6 +857,15 @@ html, body { overflow: hidden; overscroll-behavior: none; }
 #bgNeed { text-align: center; font-weight: 600; font-size: 16px; } #bgNeed.own { color: #fab219; } #bgGo { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgGo[hidden] { display: none; }
 #bgLands { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; } #bgLands span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); } #bgLands span.in { color: var(--text); } #bgLands img { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; filter: grayscale(1) brightness(.6); } #bgLands .in img { filter: none; }
 #bgToast { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); display: grid; grid-template-columns: 52px auto; column-gap: 12px; align-items: center; padding: 8px 20px 8px 8px; border: 0; border-radius: 40px; background: var(--text); color: var(--ink); text-align: left; font: inherit; cursor: pointer; } #bgToast[hidden] { display: none; } #bgToast canvas { width: 52px; height: 52px; grid-row: 1 / 3; } #bgToast b { font: 700 17px/1.1 var(--font-display); align-self: end; white-space: nowrap; } #bgToast span { font-size: 13px; align-self: start; }
+
+/* ---- usernames ---- */
+#nmIn { width: 100%; box-sizing: border-box; font: 600 20px var(--font-body, inherit); padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ink); color: var(--text); } #nmErr { min-height: 1.4em; color: #ff8d86; font-size: 15px; } #nmForm { display: flex; flex-direction: column; gap: 10px; } #nameDlg h3 { margin: 0; } #nameDlg { z-index: 60; }
+#bdList .nm small { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
+#meBtn { overflow: hidden; margin-left: auto; padding: 0; color: var(--text); font-size: 24px; } #meBtn img { width: 100%; height: 100%; object-fit: cover; display: block; } .topbar { gap: 10px; }
+body:has(#scr-game:not([hidden])) #meBtn, body:has(#scr-duel.on:not([hidden])) #meBtn { display: none; }
+#nmFlag { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ink); color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; } #nmFlag img { width: 36px; height: 27px; object-fit: cover; border-radius: 3px; display: block; } #nmFlag i { font-style: normal; font-size: 28px; line-height: 1; } #nmFlag em { font-style: normal; font-size: 14px; color: var(--accent); }
+#nmStats { display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); } #nmStats[hidden] { display: none; } #nmStats b { display: block; font: 700 26px/1.1 var(--font-display); color: var(--text); } #flagDlg { z-index: 70; }
+#meBtn { order: 2; }
 </style>
 </head>
 <body>
@@ -869,7 +878,7 @@ html, body { overflow: hidden; overscroll-behavior: none; }
       <span>Atlas Recall</span>
     </div>
     
-    <button class="snd-btn" id="sndBtn" type="button" aria-label="Sound on"></button>
+    <button class="snd-btn" id="meBtn"></button><button class="snd-btn" id="sndBtn" type="button" aria-label="Sound on"></button>
     
     
   </header>
@@ -1036,6 +1045,7 @@ html, body { overflow: hidden; overscroll-behavior: none; }
   <div class="lb-list" id="lbList"></div>
   <div class="lb-foot"><div id="lbMe"></div><details><summary>What gets sent?</summary>Your score, your flag, a made-up sailor name and a random number that stands for this phone. To stop flooding, the board also keeps a scrambled form of your network address for two days. No account, no email, and nothing you type.</details></div>
   <button class="btn primary" id="lbDone">Done</button></div></div>
+<div class="dialog" id="nameDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="nmT"><h3 id="nmT">Your profile</h3><div id="nmStats"></div><form id="nmForm"><button type="button" id="nmFlag"></button><input id="nmIn" placeholder="Username" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-labelledby="nmT"><div id="nmErr" role="alert"></div><button class="btn primary" id="nmSave">Save</button><button class="btn ghost" type="button" id="nmNo">Cancel</button></form></div></div>
 <div class="dialog" id="flagDlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="flTitle">
   <h3 id="flTitle" style="margin:0">Which flag do you sail under?</h3>
   <input id="flagQ" type="search" placeholder="Search countries" autocomplete="off" aria-label="Search countries">
@@ -3263,7 +3273,7 @@ const Daily = {
     const I = v => (Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : 0), C = c => (this.codes().includes(c) ? c : ''), N = v => (v == null ? null : I(v));
     const out = { ok: true, min: Math.max(1, I(j.min)), players: I(j.players), ranked: I(j.ranked),
       countries: (Array.isArray(j.countries) ? j.countries : []).slice(0, 100).map(c => ({ c: C(c.c), n: I(c.n), av: Math.min(100, I(c.av)), rk: N(c.rk), need: I(c.need) })).filter(c => c.c),
-      top: (Array.isArray(j.top) ? j.top : []).slice(0, 50).map(p => ({ c: C(p.c), a: I(p.a) % 64, n: I(p.n) % 64, s: Math.min(100, I(p.s)), t: I(p.t), rk: I(p.rk) })).filter(p => p.c), me: null };
+      top: (Array.isArray(j.top) ? j.top : []).slice(0, 50).map(p => ({ c: C(p.c), a: I(p.a) % 64, n: I(p.n) % 64, s: Math.min(100, I(p.s)), t: I(p.t), rk: I(p.rk), u: Names.clean(p.u) })).filter(p => p.c), me: null };
     const m = j.me; if (m && typeof m === 'object' && C(m.c)) out.me = { c: C(m.c), a: I(m.a) % 64, n: I(m.n) % 64, s: Math.min(100, I(m.s)), t: I(m.t), rk: I(m.rk), crk: N(m.crk), cn: I(m.cn), cneed: I(m.cneed) };
     return out;
   },
@@ -3305,7 +3315,7 @@ const Daily = {
     } else if (state === 'wait') box.innerHTML = `<div class="rb-sub">Posting to the world board</div>`;
     else if (state === 'ok' && me) {
       const big = me.crk ? `${this.flag(me.c)} ${esc(this.cname(me.c))} is ${this.ord(me.crk)} of ${bd.ranked} ${bd.ranked === 1 ? 'country' : 'countries'}` : `${this.flag(me.c)} ${esc(this.cname(me.c))} needs ${Math.max(1, me.cneed)} more sailor${me.cneed === 1 ? '' : 's'} to rank`;
-      box.innerHTML = `${tag}<div class="rb-big">${big}</div><div class="rb-sub">You are ${this.ord(me.rk)} of ${bd.players} sailor${bd.players === 1 ? '' : 's'} today, as ${esc(this.sailor(me.a, me.n))}</div><div class="rb-row"><button class="btn" id="rbBoard">See the board</button></div>`;
+      box.innerHTML = `${tag}<div class="rb-big">${big}</div><div class="rb-sub">You are ${this.ord(me.rk)} of ${bd.players} sailor${bd.players === 1 ? '' : 's'} today, as ${esc(Names.mine())}</div><div class="rb-row"><button class="btn" id="rbBoard">See the board</button></div>`;
       $('#rbBoard').onclick = () => this.board();
     } else {
       box.innerHTML = `<div class="rb-big">The board is out of reach</div><div class="rb-sub">${rec.why ? 'This result could not be posted.' : 'Your result is saved on this phone and posts when you are back online.'}</div>` + (rec.why ? '' : `<div class="rb-row"><button class="btn" id="rbTry">Try again</button></div>`);
@@ -3347,16 +3357,16 @@ const Daily = {
       list.innerHTML = tag + on.map(c => `<div class="lb-row${me && me.c === c.c ? ' me' : ''}"><i class="bar" style="width:${c.av}%"></i><span class="rk">${c.rk}</span><span class="nm">${this.flag(c.c)} ${esc(this.cname(c.c))}<small>${c.n} sailor${c.n === 1 ? '' : 's'}</small></span><span class="v">${c.av}%</span></div>`).join('') +
         (wait.length ? `<div class="lb-sep">A country ranks at ${bd.min} sailors</div>` + wait.map(c => `<div class="lb-row wait${me && me.c === c.c ? ' me' : ''}"><span class="rk"></span><span class="nm">${this.flag(c.c)} ${esc(this.cname(c.c))}</span><span class="v">needs ${Math.max(1, c.need)}</span></div>`).join('') : '');
     } else {
-      const row = p => `<div class="lb-row${me && me.rk === p.rk ? ' me' : ''}"><i class="bar" style="width:${p.s}%"></i><span class="rk">${p.rk}</span><span class="nm">${this.flag(p.c)} ${esc(this.sailor(p.a, p.n))}<small>${fmtTime(p.t)}</small></span><span class="v">${p.s}%</span></div>`;
+      const row = p => `<div class="lb-row${me && me.rk === p.rk ? ' me' : ''}"><i class="bar" style="width:${p.s}%"></i><span class="rk">${p.rk}</span><span class="nm">${this.flag(p.c)} ${esc(Names.of(p))}<small>${fmtTime(p.t)}</small></span><span class="v">${p.s}%</span></div>`;
       list.innerHTML = tag + bd.top.map(row).join('') + (me && me.rk > bd.top.length ? '<div class="lb-sep">You</div>' + row({ rk: me.rk, c: me.c, a: me.a, n: me.n, s: me.s, t: me.t }) : '');
     }
     list.scrollTop = 0;
   },
   foot() {
     const s = this.load(), el = $('#lbMe'); if (!el) return;
-    el.innerHTML = s.c ? `Sailing as ${this.flag(s.c)} ${esc(this.sailor(s.a, s.n))} · <button class="link" id="lbFlag">change flag</button> · <button class="link" id="lbName">new name</button>` + (this.played(this.today()) && this.played(this.today()).sent ? '<br>Changes count from your next voyage.' : '') : `<button class="link" id="lbFlag">Pick your flag</button>`;
+    el.innerHTML = s.c ? `Sailing as ${this.flag(s.c)} ${esc(Names.mine())} · <button class="link" id="lbFlag">change flag</button> · <button class="link" id="lbName">username</button>` + (this.played(this.today()) && this.played(this.today()).sent ? '<br>Changes count from your next voyage.' : '') : `<button class="link" id="lbFlag">Pick your flag</button>`;
     $('#lbFlag').onclick = () => this.pickFlag(c => { s.c = c; this.save(); this.foot(); this.home(); });
-    const n = $('#lbName'); if (n) n.onclick = () => { s.a = (Math.random() * 64) | 0; s.n = (Math.random() * 64) | 0; this.save(); this.foot(); };
+    const n = $('#lbName'); if (n) n.onclick = () => Names.open(() => this.foot());
   },
   pickFlag(done) {
     const dlg = $('#flagDlg'), q = $('#flagQ'), list = $('#flagList'), s = this.load(), g = s.c || this.guess();
@@ -4343,7 +4353,7 @@ const HomeGlobe = (() => {
   const stars = Array.from({ length: 46 }, () => [rnd(), rnd(), 0.4 + rnd() * 0.7, 0.1 + rnd() * 0.4, rnd() * 6.28]);
   function fit() {
     W = box.clientWidth; H = box.clientHeight; if (!W || !H) return false;
-    DPR = Math.min(G3 ? 3 : 2, window.devicePixelRatio || 1);
+    DPR = Math.min(G3 && !game ? 3 : 2, window.devicePixelRatio || 1);
     if (cv.width !== Math.round(W * DPR) || cv.height !== Math.round(H * DPR)) { cv.width = cvg.width = Math.round(W * DPR); cv.height = cvg.height = Math.round(H * DPR); frameN = 0; }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const r = Math.round(clamp(Math.min(W, H) * 0.34, 40, 104));
@@ -4403,35 +4413,38 @@ const HomeGlobe = (() => {
     game = { inSet, onTap, onTerr, state: new Map(), named: [], ring: null, flash: new Map(), pop: null, ripple: null, emb: game ? game.emb : true, items: null };
     cfg = { scope: 'world', setId: 'world' }; regroup(); want = { lon, lat, zoom: 1, spin: false }; zoom = 1; tgt = { lon: Math.abs(angle(lon, 15)) < 60 ? lon : 15, lat: 12, zoom: 1 }; vel = null;
     game.items = ITEMS.world.map(it => { const g = GEO_W.info.get(it.id), c = g.main ? d3.geoCentroid(g.main) : g.geoC; return { id: it.id, cont: it.cont, c, deg: g.main ? Math.sqrt(d3.geoArea(g.main)) : 0, sh: GEO_W.shapes.filter(s => s.cid === it.id) }; });
-    still = false; kick();
+    still = false; kick(); setTimeout(() => { if (GEO_W) within([0, 0]); }, 300);      // worked out ahead of the first tap
   }
   const itemOf = id => game && game.items.find(x => x.id === id);
-  const px = o => o.deg * base() * zoom, bead = o => px(o) < 11;
+  const px = o => o.deg * base() * zoom, bead = o => px(o) < 11, CLOSE = 2.6;      // the marker on a tiny country only comes out once you have zoomed in to it (Daniel, Dec 28: they were hit by accident)
   const projNow = () => d3.geoOrthographic().translate([W / 2, H / 2]).scale(base() * zoom).clipAngle(90).rotate([-lon, -lat]);
   const front = c => d3.geoDistance(c, [lon, lat]);
+  let reach = null; const within = at => { if (!reach) reach = GEO_W.shapes.map(s => { const c = d3.geoCentroid(s.geo); let m = 0; (s.geo.type === 'Polygon' ? [s.geo.coordinates] : s.geo.coordinates).forEach(g => g[0].forEach(q => { m = Math.max(m, d3.geoDistance(q, c)); })); return [s, c, m + 0.06]; }); return reach.filter(r => d3.geoDistance(r[1], at) < r[2]).map(r => r[0]); };
   function tapAt(x, y) {
-    const pr = projNow(), r = base() * zoom; let best = null, bd = 17;
-    game.items.forEach(o => { if (!bead(o) || front(o.c) > 1.45) return; const p = pr(o.c), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = o.id; } });
+    const pr = projNow(), r = base() * zoom; let best = null, bd = 13;
+    if (zoom >= CLOSE) game.items.forEach(o => { if (!bead(o) || front(o.c) > 1.45) return; const p = pr(o.c), d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = o.id; } });
     if (best) return game.onTap(best); if (Math.hypot(x - W / 2, y - H / 2) > r) return;
-    const at = pr.invert([x, y]); let hit = null; for (const s of GEO_W.shapes) if (d3.geoContains(s.geo, at)) { hit = s; break; }
+    const at = pr.invert([x, y]); let hit = null; const near = within(at); for (const s of near) if (d3.geoContains(s.geo, at)) { hit = s; break; }
     if (hit) return hit.cid ? game.onTap(hit.cid) : game.onTerr(hit.name);
     // a finger's width of forgiveness round the coast
-    for (let k = 0; k < 12 && !hit; k++) { const q = pr.invert([x + 9 * Math.cos(k * Math.PI / 6), y + 9 * Math.sin(k * Math.PI / 6)]); if (q && !isNaN(q[0])) hit = GEO_W.shapes.find(s => s.cid && d3.geoContains(s.geo, q)); }
+    for (let k = 0; k < 12 && !hit; k++) { const q = pr.invert([x + 9 * Math.cos(k * Math.PI / 6), y + 9 * Math.sin(k * Math.PI / 6)]); if (q && !isNaN(q[0])) hit = near.find(s => s.cid && d3.geoContains(s.geo, q)); }
     if (hit) game.onTap(hit.cid);
   }
   function emblem(k) { if (EMBIM[k]) return EMBIM[k]; const s = document.getElementById('em-' + k), im = EMBIM[k] = new Image(); if (s) { im.onload = () => kick(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="${s.getAttribute('viewBox') || '0 0 16 16'}">${s.innerHTML}</svg>`); } return im; }
+  // a small picture made once, then stamped wherever it is needed: hundreds of shapes a frame is what makes a phone stutter
+  const STAMP = {}; function stamp(c, key, size, p, make) { let s = STAMP[key]; if (!s) { s = document.createElement('canvas'); s.width = s.height = size * 3; const x = s.getContext('2d'); x.scale(3, 3); if (make(x)) STAMP[key] = s; } c.drawImage(s, p[0] - size / 2, p[1] - size / 2, size, size); }
   function sheet(now, moving) {
     const w = Math.round(W * DPR), h = Math.round(H * DPR); if (cvo.width !== w || cvo.height !== h) { cvo.width = w; cvo.height = h; }
     const c = ox2; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H); if (!game) return false;
     const pr = projNow(), path = d3.geoPath(pr, c), r = base() * zoom; let busy = false; c.lineJoin = 'round';
-    const dot = (p, q, col) => { c.beginPath(); c.arc(p[0] + 0.8, p[1] + 1.4, q + 0.6, 0, 6.2832); c.fillStyle = 'rgba(2, 8, 14, .5)'; c.fill(); c.beginPath(); c.arc(p[0], p[1], q, 0, 6.2832); c.fillStyle = col; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#0b1e2e'; c.stroke(); };
+    const dot = (p, q, col) => stamp(c, 'd' + q + col, 20, p, x => { x.beginPath(); x.arc(10.8, 11.4, q + 0.6, 0, 6.2832); x.fillStyle = 'rgba(2, 8, 14, .5)'; x.fill(); x.beginPath(); x.arc(10, 10, q, 0, 6.2832); x.fillStyle = col; x.fill(); x.lineWidth = 1.2; x.strokeStyle = '#0b1e2e'; x.stroke(); return true; });
     // close in, the borders are drawn sharp once the globe rests
     if (!moving && zoom > 1.5) { const reach = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / r)) + 0.35; c.beginPath(); game.items.forEach(o => { if (front(o.c) < reach + o.deg * 0.6) o.sh.forEach(s => path(s.geo)); }); c.strokeStyle = 'rgba(11, 30, 46, .85)'; c.lineWidth = 1.1; c.stroke(); }
     const mark = (o, col, a) => { c.globalAlpha = a; c.beginPath(); o.sh.forEach(s => path(s.geo)); c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.strokeStyle = 'rgba(255, 255, 255, .85)'; c.lineWidth = 1; c.stroke(); };
     game.state.forEach((s, id) => { const o = itemOf(id); if (o && COL[s] && front(o.c) < 1.75) mark(o, COL[s], 0.86); });
     game.flash.forEach((f, id) => { const u = (now - f.t) / f.ms; if (u >= 1) { game.flash.delete(id); return; } busy = true; const o = itemOf(id); if (o && front(o.c) < 1.75) mark(o, f.peek ? '#ffffff' : '#e04848', (f.peek ? 0.55 : 0.85) * (0.55 + 0.45 * Math.cos(u * 18))); });
-    game.items.forEach(o => { if (!bead(o)) return; const d = front(o.c); if (d > 1.42) return; const s = game.state.get(o.id), f = game.flash.get(o.id); c.globalAlpha = clamp((1.42 - d) * 6, 0, 1); dot(pr(o.c), s ? 6 : zoom > 2 ? 5.5 : 4, f ? (f.peek ? '#fff' : '#e04848') : s && COL[s] ? COL[s] : KHEX[o.cont]); c.globalAlpha = 1; });
-    if (game.emb) game.items.filter(o => EMB[o.id] && px(o) >= 30 && front(o.c) < 1.2 && !game.named.includes(o.id)).forEach(o => { const p = pr(o.c), im = emblem(EMB[o.id][0][0]); c.beginPath(); c.arc(p[0] + 1, p[1] + 1.8, 9.5, 0, 6.2832); c.fillStyle = 'rgba(2, 8, 14, .35)'; c.fill(); c.beginPath(); c.arc(p[0], p[1], 9, 0, 6.2832); c.fillStyle = '#f6f1e6'; c.fill(); if (im.complete && im.naturalWidth) c.drawImage(im, p[0] - 6.5, p[1] - 6.5, 13, 13); });
+    game.items.forEach(o => { if (!bead(o)) return; const s = game.state.get(o.id), f = game.flash.get(o.id); if (zoom < CLOSE && !s && !f) return; const d = front(o.c); if (d > 1.42) return; c.globalAlpha = clamp((1.42 - d) * 6, 0, 1); dot(pr(o.c), s ? 6 : zoom > 2 ? 5.5 : 4, f ? (f.peek ? '#fff' : '#e04848') : s && COL[s] ? COL[s] : KHEX[o.cont]); c.globalAlpha = 1; });
+    if (game.emb) game.items.filter(o => EMB[o.id] && px(o) >= 30 && front(o.c) < 1.2 && !game.named.includes(o.id)).forEach(o => { const k = EMB[o.id][0][0], im = emblem(k); stamp(c, 'e' + k, 24, pr(o.c), x => { x.beginPath(); x.arc(13, 13.8, 9.5, 0, 6.2832); x.fillStyle = 'rgba(2, 8, 14, .35)'; x.fill(); x.beginPath(); x.arc(12, 12, 9, 0, 6.2832); x.fillStyle = '#f6f1e6'; x.fill(); if (!im.complete || !im.naturalWidth) return false; x.drawImage(im, 5.5, 5.5, 13, 13); return true; }); });
     if (game.ring) { const o = itemOf(game.ring); if (o && front(o.c) < 1.45 && px(o) < 30) { const p = pr(o.c); c.beginPath(); c.arc(p[0], p[1], Math.max(14, px(o) / 2 + 9), 0, 6.2832); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } }
     // the right answer lifts off, hangs, and slams back
     if (game.pop) { const P = game.pop, t = now - P.t, o = itemOf(P.id), at = o && front(o.c) < 1.5 ? pr(o.c) : null;
@@ -4654,7 +4667,7 @@ $('#pracBack').onclick = () => showScreen('play');
 
 /* ---------- THE LEADERBOARD (Dec 28) ----------
    Everyone's progress: how many of the 197 countries each player has mastered in the Map game. Tap a player and the globe wears the flags they have earned.
-   You are on it only if you tap Join. What goes out: a yes or no for each country, a flag, two numbers that pick a made-up name, a random id. */
+   Everyone who plays is on it from their first finished round (Daniel, Dec 28); one tap takes you off for good. What goes out: a yes or no for each country, a flag, two numbers that pick a made-up name, a random id. */
 const Board = {
   data: null, sel: null,
   ids() { return this._ids || (this._ids = ITEMS.world.map(i => i.id).sort()); },
@@ -4672,15 +4685,17 @@ const Board = {
   clean(j) {
     if (!j || typeof j !== 'object') return null; if (!j.ok) return { ok: false, why: String(j.why || '').replace(/[^a-z]/g, '').slice(0, 12) };
     const I = v => (Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : 0), ids = this.ids();
-    const top = (Array.isArray(j.top) ? j.top : []).slice(0, 50).filter(p => p && Daily.codes().includes(p.c) && /^[01]{200}$/.test(p.h || '')).map(p => { const has = ids.filter((_, i) => p.h[i] === '1'); return { c: p.c, a: I(p.a) % 64, n: I(p.n) % 64, has, m: has.length, rk: I(p.rk), me: p.me === true }; });
+    const top = (Array.isArray(j.top) ? j.top : []).slice(0, 50).filter(p => p && Daily.codes().includes(p.c) && /^[01]{200}$/.test(p.h || '')).map(p => { const has = ids.filter((_, i) => p.h[i] === '1'); return { c: p.c, a: I(p.a) % 64, n: I(p.n) % 64, u: Names.clean(p.u), has, m: has.length, rk: I(p.rk), me: p.me === true }; });
     return { ok: true, players: I(j.players), top, me: j.me && typeof j.me === 'object' ? { rk: I(j.me.rk), m: I(j.me.m) } : null };
   },
-  // sent when you join, and after any round that changes what you have mastered
+  // sent after the first thing you play, and after anything that changes what you have mastered
   async sync(force) {
-    const s = Daily.load(); if (!s.board || !s.c) return null; const h = this.bits(this.mine()); if (!force && s.bk === h) return null;
+    const s = Daily.load(); if (s.off && !force) return null; if (!s.board && !force && !s.pl && !Store.attempts('world').length && !Store.attempts('us').length) return null; if (!s.c) s.c = Daily.guess(); if (!s.c) return null; if (!s.board) { s.board = true; s.bk = ''; Daily.save(); } const h = this.bits(this.mine()); if (!force && s.bk === h) return null;
     const r = await this.rpc('submit_progress', { p_device: s.device, p_country: s.c, p_name_a: s.a, p_name_n: s.n, p_have: h });
     if (r && r.ok) { s.bk = h; Daily.save(); this.data = r; } return r;
   },
+  // a duel or a climb counts as playing too
+  auto() { const s = Daily.load(); if (!s.pl) { s.pl = true; Daily.save(); } this.sync(); },
   async open() {
     $('#bdGlobe').appendChild($('#playGlobe')); HomeGlobe.aim('world', 'world'); this.sel = null; this.paint();
     const s = Daily.load(), r = (await this.sync()) || (await this.rpc('progress_board', { p_device: s.board ? s.device : null }));
@@ -4696,13 +4711,13 @@ const Board = {
     const rows = d.top.map(p => Object.assign({ key: 'r' + p.rk }, p));
     if (!rows.some(p => p.me)) rows.push({ key: 'me', c: s.c, a: s.a, n: s.n, has: mine, m: mine.length, rk: d.me ? d.me.rk : 0, me: true, out: !d.me });
     const flag = c => { const u = Flags.d && Flags.d[(c || '').toLowerCase()]; return u ? `<img alt="${esc(Daily.cname(c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : `<span>${Daily.flag(c)}</span>`; };
-    list.innerHTML = rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}${p.out ? ' wait' : ''}" data-k="${p.key}"><span class="bar" style="width:${(p.m / 197 * 100).toFixed(1)}%"></span><span class="rk">${p.rk || ''}</span>${flag(p.c)}<span class="nm">${p.me ? 'You' : esc(Daily.sailor(p.a, p.n))}</span><span class="v">${p.m}</span></button>`).join('');
+    list.innerHTML = rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}${p.out ? ' wait' : ''}" data-k="${p.key}"><span class="bar" style="width:${(p.m / 197 * 100).toFixed(1)}%"></span><span class="rk">${p.rk || ''}</span>${flag(p.c)}<span class="nm">${p.me ? `You<small>${esc(Names.mine())}</small>` : esc(Names.of(p))}</span><span class="v">${p.m}</span></button>`).join('');
     $$('.lb-row', list).forEach(b => { b.onclick = () => this.pick(rows.find(p => p.key === b.dataset.k)); });
-    const what = 'Which countries you have mastered, your flag, a made-up name and a random number that stands for this phone. A scrambled form of your network address is kept for two days to stop flooding. No account, no email, nothing you type.';
-    foot.innerHTML = (s.board ? '' : '<button class="btn primary" id="bdJoin">Join the leaderboard</button>') + `<details><summary>What gets sent?</summary>${what}${s.board ? `<br>You show up as ${esc(Daily.sailor(s.a, s.n))}. <button class="link" id="bdLeave">Take me off</button>` : ''}</details>`;
-    const j = $('#bdJoin'), l = $('#bdLeave');
-    if (j) j.onclick = () => { const go = async c => { s.c = c; s.board = true; Daily.save(); j.disabled = true; const r = await this.sync(true); if (!r || !r.ok) { s.board = false; Daily.save(); j.disabled = false; j.textContent = 'No connection. Try again'; return; } this.sel = null; this.paint(); const me = $('#bdList .me'); if (me) me.scrollIntoView({ block: 'center' }); }; if (s.c) go(s.c); else Daily.pickFlag(go); };
-    if (l) l.onclick = async () => { const r = await this.rpc('leave_progress', { p_device: s.device }); if (!r || !r.ok) { l.textContent = 'No connection. Try again'; return; } s.board = false; s.bk = ''; Daily.save(); this.data = r; this.sel = null; this.paint(); };
+    const what = 'Which countries you have mastered, your flag, your username (or a made-up name until you pick one) and a random number that stands for this phone. A scrambled form of your network address is kept for two days to stop flooding. No account, no email.';
+    foot.innerHTML = (s.board ? `<button class="btn${s.u ? '' : ' primary'}" id="bdName">${s.u ? 'Your profile' : 'Create your profile'}</button>` : `<button class="btn primary" id="bdJoin">${s.off ? 'Put me back on' : 'Pick your flag to join'}</button>`) + `<details><summary>What gets sent?</summary>${what}${s.board ? `<br>You show up as ${esc(Names.mine())}. <button class="link" id="bdLeave">Take me off</button>` : ''}</details>`;
+    const j = $('#bdJoin'), l = $('#bdLeave'), nb = $('#bdName'); if (nb) nb.onclick = () => Names.open(() => this.open());
+    if (j) j.onclick = () => { const go = async c => { s.c = c; s.board = true; s.off = false; Daily.save(); j.disabled = true; const r = await this.sync(true); if (!r || !r.ok) { s.board = false; Daily.save(); j.disabled = false; j.textContent = 'No connection. Try again'; return; } this.sel = null; this.paint(); const me = $('#bdList .me'); if (me) me.scrollIntoView({ block: 'center' }); }; if (s.c) go(s.c); else Daily.pickFlag(go); };
+    if (l) l.onclick = async () => { const r = await this.rpc('leave_progress', { p_device: s.device }); if (!r || !r.ok) { l.textContent = 'No connection. Try again'; return; } s.board = false; s.off = true; s.bk = ''; Daily.save(); if (s.u) Names.set(''); this.data = r; this.sel = null; this.paint(); };
     this.pick(rows.find(p => p.key === this.sel) || rows.find(p => p.me && !p.out) || rows[0]);
   },
   // the preview has no connection, so it shows made-up players
@@ -4738,7 +4753,7 @@ const Duel = {
   },
   // nothing from the network is drawn unchecked
   clean(j) {
-    const I = (v, m = 1e15) => (Number.isFinite(+v) ? clamp(Math.round(+v), 0, m) : 0), P = p => p && typeof p === 'object' ? { c: Daily.codes().includes(p.c) ? p.c : '', a: I(p.a, 63), n: I(p.n, 63), p: I(p.p, 700), w: I(p.w, 3) } : null, S = (v, o) => (o.includes(v) ? v : null);
+    const I = (v, m = 1e15) => (Number.isFinite(+v) ? clamp(Math.round(+v), 0, m) : 0), P = p => p && typeof p === 'object' ? { c: Daily.codes().includes(p.c) ? p.c : '', a: I(p.a, 63), n: I(p.n, 63), u: Names.clean(p.u), p: I(p.p, 700), w: I(p.w, 3) } : null, S = (v, o) => (o.includes(v) ? v : null);
     if (!j || !j.ok) return { ok: false, why: String(j && j.why || '').replace(/[^a-z]/g, '').slice(0, 12) };
     return { ok: true, id: /^[0-9a-f-]{36}$/.test(j.id || '') ? j.id : null, kind: S(j.kind, ['stranger', 'friend', 'recorded', 'computer']), st: S(j.st, ['wait', 'meet', 'play', 'done', 'left', 'gone']), code: /^[A-Z2-9]{6}$/.test(j.code || '') ? j.code : null, rd: I(j.rd, 7), now: I(j.now), at: I(j.at), q: j.q == null ? null : Board.ids()[I(j.q, 196)], left: S(j.left, ['me', 'op']), next: j.next === true, me: P(j.me), op: P(j.op),
       log: (Array.isArray(j.log) ? j.log : []).slice(0, 7).map(l => ({ id: Board.ids()[I(l.q, 196)], w: S(l.w, ['me', 'op']), ms: I(l.ms, 20000), p: I(l.p, 100) })) };
@@ -4786,14 +4801,14 @@ const Duel = {
   mark(l) { const c = l.w === 'me' ? 'ok' : l.w === 'op' ? 'retry' : 'miss', M = this.flat(); if (M) { M.setState(l.id, c); M.addName(l.id); return; } const g = this.g(); if (!g) return; g.state.set(l.id, c); g.named = g.named.filter(x => x !== l.id).concat(l.id); HomeGlobe.kick(); },
   over(l) {
     const g = this.g(), name = item('world', l.id).name, sec = (l.ms / 1000).toFixed(1) + 's'; this.mark(l); this.busy = false; const M = this.flat(); if (M) { M.reveal(l.id); M.ring(l.id); }
-    if (g) { g.ring = l.id; HomeGlobe.goTo(l.id); if (l.w === 'me' && !REDUCED) g.pop = { id: l.id, col: '#2fb84a', t: performance.now() }; }
-    if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); Sound.play('pop'); } else { this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
+    if (g) { g.ring = l.id; HomeGlobe.goTo(l.id); if (l.w === 'me' && !REDUCED && this.quick !== this.d.id + (this.seen - 1)) g.pop = { id: l.id, col: '#2fb84a', t: performance.now() }; }
+    if (l.w === 'me') { this.say(`Yours in ${sec}, +${l.p}`, 'ok'); if (this.quick !== this.d.id + (this.seen - 1)) Sound.play('pop'); } else { this.say(l.w === 'op' ? `Theirs in ${sec}, +${l.p}` : `Nobody. ${name} is here`, 'bad'); Sound.play('wrong'); }
   },
   live() { const d = this.d; return !!d && d.st === 'play' && this.now() >= d.at && this.now() < d.at + this.MS && d.me.w < 3; },
-  async tap(id) {
-    const d = this.d; if (!this.live() || this.busy) return; const g = this.g(), right = id === d.q; this.busy = true;
-    if (!right) { if (this.flat()) this.map.flash(id); else { g.flash.set(id, { t: performance.now(), ms: 900 }); HomeGlobe.kick(); } buzz(40); Sound.play('wrong'); this.say(`That's ${item('world', id).name}` + (d.me.w === 2 ? '. Out this round' : ''), 'bad'); } else { buzz(18); this.say('Got it?'); }
-    const rd = d.rd, r = await this.rpc('duel_tap', { p_id: d.id, p_device: this.dev(), p_rd: rd, p_pick: Board.ids().indexOf(id) }); this.busy = false;
+  async tap(id) {      // your finger is answered at once; the referee hears about it in the background, in order
+    const d = this.d; if (!this.live() || this.busy) return; if (this.wRd !== d.id + d.rd) { this.wRd = d.id + d.rd; this.w = d.me.w; } if (this.w >= 3) return; const g = this.g(), right = id === d.q; if (right) this.busy = true; else this.w++;
+    if (!right) { if (this.flat()) this.map.flash(id); else { g.flash.set(id, { t: performance.now(), ms: 900 }); HomeGlobe.kick(); } buzz(40); Sound.play('wrong'); this.say(`That's ${item('world', id).name}` + (this.w === 3 ? '. Out this round' : ''), 'bad'); this.paint(); } else { buzz(18); Sound.play('pop'); this.say('Yes', 'ok'); this.quick = d.id + d.rd; if (this.flat()) this.map.setState(id, 'ok'); else if (g) { g.state.set(id, 'ok'); if (!REDUCED) g.pop = { id, col: '#2fb84a', t: performance.now() }; HomeGlobe.kick(); } }
+    const rd = d.rd, send = () => this.rpc('duel_tap', { p_id: d.id, p_device: this.dev(), p_rd: rd, p_pick: Board.ids().indexOf(id) }), r = await (this.line = (this.line || Promise.resolve()).then(send, send)); if (right) this.busy = false;
     if (r && r.ok) this.take(r); else if (this.d === d) this.say('No connection. Tap again', 'bad');
   },
   say(t, cls) { const e = $('#duFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
@@ -4809,12 +4824,12 @@ const Duel = {
   face(p, kind, me) {
     if (!p) return '<span class="pic q">?</span><b>Someone</b>';
     if (kind === 'computer' && !me) return '<span class="pic q"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16h6" stroke="currentColor" stroke-width="2"/></svg></span><b>Bot</b>';
-    const u = Flags.d && Flags.d[(p.c || '').toLowerCase()]; return `<span class="pic">${u ? `<img alt="${esc(Daily.cname(p.c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : Daily.flag(p.c)}</span><b>${me ? 'You' : esc(Daily.sailor(p.a, p.n))}</b>`;
+    const u = Flags.d && Flags.d[(p.c || '').toLowerCase()]; return `<span class="pic">${u ? `<img alt="${esc(Daily.cname(p.c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : Daily.flag(p.c)}</span><b>${me ? 'You' : esc(Names.of(p))}</b>`;
   },
   paint() {
     const d = this.d, s = Daily.load(), on = !!d && ['play', 'done', 'left'].includes(d.st), end = on && d.st !== 'play' && this.ended === d.id, me = d && d.me || { c: this.who(), a: s.a, n: s.n, p: 0, w: 0 }, op = d && d.op;
     $('#scr-duel').className = 'screen ' + (end ? 'end' : on ? 'on' : 'lobby');
-    const dots = p => `<span class="tries" aria-label="${3 - p.w} tries left">${[0, 1, 2].map(i => `<i class="${i < p.w ? 'x' : ''}"></i>`).join('')}</span>`;
+    if (d && this.wRd === d.id + d.rd && me.w < this.w) me.w = Math.min(3, this.w); const dots = p => `<span class="tries" aria-label="${3 - p.w} tries left">${[0, 1, 2].map(i => `<i class="${i < p.w ? 'x' : ''}"></i>`).join('')}</span>`;
     const put = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
     put($('#duMe'), this.face(me, '', true).replace('</b>', () => (on ? Streak.chip(Streak.me) : '') + '</b>') + (on ? `<em>${me.p}</em>${end ? '' : dots(me)}` : '')); put($('#duOp'), this.face(op, d && d.kind, false).replace('</b>', () => (on && op ? Streak.chip(Streak.op) : '') + '</b>') + (on ? `<em>${op ? op.p : 0}</em>${end || !op ? '' : dots(op)}` : ''));
     $('#duOp').classList.toggle('blank', !op); put($('#duTag'), on && !end ? (d.kind === 'recorded' ? 'Recorded earlier' : d.kind === 'computer' ? '' : '<i></i>Real player') : '');
@@ -4824,16 +4839,16 @@ const Duel = {
     const mine = d && d.kind === 'friend', ready = d && d.st === 'meet';
     const look = d && d.st === 'wait' && d.kind === 'stranger', secs = look ? Math.floor((Date.now() - this.since) / 1000) : 0, long = secs >= this.LOOK;
     main.textContent = this.msg || (ready ? (this.again ? 'Waiting for their yes' : mine ? 'Waiting for them to look' : 'Found a real player') : mine ? 'Waiting for your friend' : long ? 'Nobody else is on yet' : 'Looking for a real player'); this.say(look ? (long ? 'Still looking' : `${this.LOOK - secs}`) : '');
-    const what = '<details><summary>What gets sent?</summary>Your flag, a made-up name, a random number that stands for this phone, and the countries you tap. Your duel can come back later as a recorded opponent for someone else. A scrambled form of your network address is kept for two days to stop flooding. Nothing you type.</details>';
-    put(foot, (this.dead ? '<button class="btn primary" id="duNew">Find someone</button>' : mine && d.code && !ready ? '<button class="btn primary" id="duSend"><span>Send the link</span></button>' : ready ? '' : (long ? '<button class="btn primary" id="duBot">Play a bot</button>' : '') + '<button class="btn" id="duFriend">Challenge a friend</button>') + what);
+    const what = '<details><summary>What gets sent?</summary>Your flag, your username or a made-up name, a random number that stands for this phone, and the countries you tap. A scrambled form of your network address is kept for two days to stop flooding.</details>';
+    put(foot, (this.dead ? '<button class="btn primary" id="duNew">Find someone</button>' : mine && d.code && !ready ? '<button class="btn primary" id="duSend"><span>Send the link</span></button>' : ready ? '' : (long ? '<button class="btn primary" id="duBot">Play a bot</button>' : '') + '<button class="btn" id="duFriend">Challenge a friend</button>') + (s.u || ready ? '' : '<button class="btn ghost" id="duName">Create your profile</button>') + what);
     this.wire();
   },
-  wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); on('#duBot', () => this.bot()); },
+  wire() { const on = (id, f) => { const e = $(id); if (e) e.onclick = f; }; on('#duNew', () => { this.again = false; this.quit(); this.open(); }); on('#duFriend', () => { this.quit(); this.open('new'); }); on('#duSend', () => this.send()); on('#duAgain', () => this.rematch()); on('#duBot', () => this.bot()); on('#duName', () => Names.open(() => { if (current === 'duel') this.paint(); })); },
   finish() {
     const d = this.d, g = this.g(), won = d.left === 'op' || d.me.p > d.op.p, tie = !d.left && d.me.p === d.op.p, real = d.kind === 'stranger' || d.kind === 'friend'; this.paint();
     $('#duMain').textContent = d.left === 'op' ? 'They left. You win' : tie ? 'A draw' : won ? 'You win' : 'You lose'; if (Streak.told === d.id) Streak.tell(); else this.say('');
     const h = (real && d.left !== 'op' ? `<button class="btn${d.next ? ' primary' : ''}" id="duAgain">${d.next ? 'Accept rematch' : 'Rematch'}</button>` : '') + `<button class="btn${d.next ? '' : ' primary'}" id="duNew">Next opponent</button>` + (d.kind === 'friend' ? '' : '<button class="btn" id="duFriend">Challenge a friend</button>');
-    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Sound.play(won || tie ? 'slam' : 'wrong'); } }
+    const f = $('#duFoot'); if (f._h !== h) { f._h = h; f.innerHTML = h; this.wire(); if (this.rang !== d.id) { this.rang = d.id; if (won && !tie) Badges.check('amundsen'); Streak.ask(d.id, true); Board.auto(); Sound.play(won || tie ? 'slam' : 'wrong'); } }
     if (g && !g.wide) { g.wide = true; g.ring = null; HomeGlobe.ease(); }
   },
   // only when asked for. The place in line is kept until then, so a real player can still turn up
@@ -4859,14 +4874,18 @@ $('#duelBtn').hidden = !Duel.on; $('#duelBtn').onclick = () => Duel.open(); $('#
 const Ladder = {
   MS: 20000, KEY: 'atlas-ladder-v1', n: 0, run: 0, live: false, ids: [], got: [],
   // how well known, easiest first; whatever is not named here comes after, and the countries that are only a dot come last. Claude's pick.
-  STEPS: ['USA CAN MEX BRA ARG GBR FRA DEU ITA ESP RUS CHN IND JPN AUS EGY ZAF SAU TUR GRC', 'PRT IRL NOR SWE FIN POL UKR NLD CHE AUT ISL COL PER CHL VEN CUB KOR PRK THA VNM IDN PHL PAK IRN IRQ ISR AFG NZL NGA KEN MAR DZA LBY ETH MDG', 'DNK BEL CZE HUN ROU BGR SRB HRV BLR KAZ MNG NPL BGD LKA MYS KHM MMR SYR JOR YEM OMN ARE BOL ECU PRY URY PAN CRI GTM HND NIC DOM HTI JAM TUN SDN GHA CIV SEN MLI AGO COD TZA UGA MOZ ZWE ZMB SOM'],
+  STEPS: ['USA CAN MEX BRA ARG GBR FRA DEU ITA ESP RUS CHN IND JPN AUS EGY ZAF SAU TUR GRC PRT IRL NOR SWE UKR POL KOR THA IDN NZL CUB PER COL CHL IRN', 'FIN NLD CHE AUT ISL VEN PRK VNM PHL PAK IRQ ISR AFG NGA KEN MAR DZA LBY ETH MDG', 'DNK BEL CZE HUN ROU BGR SRB HRV BLR KAZ MNG NPL BGD LKA MYS KHM MMR SYR JOR YEM OMN ARE BOL ECU PRY URY PAN CRI GTM HND NIC DOM HTI JAM TUN SDN GHA CIV SEN MLI AGO COD TZA UGA MOZ ZWE ZMB SOM'],
   load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   best() { const b = +this.load().best; return b > 0 && b < 198 ? Math.round(b) : 0; },
-  keep(n) { if (n > this.best()) try { localStorage.setItem(this.KEY, JSON.stringify({ best: n })); } catch (e) { } },
+  keep(n) { if (n > this.best()) this.put({ best: n }); }, put(o) { try { localStorage.setItem(this.KEY, JSON.stringify(Object.assign(this.load(), o))); } catch (e) { } },
+  // what you met last goes to the back of its group, and no two in a row come from one continent if that can be helped
+  met(id) { const l = this.load().met; this.put({ met: [id].concat((Array.isArray(l) ? l : []).filter(x => x !== id)).slice(0, 120) }); },
+  fresh(list) { const l = this.load().met, m = Array.isArray(l) ? l : []; return list.map(id => { const i = m.indexOf(id); return [id, (i < 0 ? 0 : 130 - i) + Math.random() * 6]; }).sort((x, y) => x[1] - y[1]).map(x => x[0]); },
+  spread(list) { const o = [], q = list.slice(), c = id => item('world', id).cont; while (q.length) { const i = o.length ? q.findIndex(id => c(id) !== c(o[o.length - 1])) : 0; o.push(q.splice(i < 0 ? 0 : i, 1)[0]); } return o; },
   order() {
     const all = ITEMS.world.map(i => i.id), named = this.STEPS.map(s => s.split(' ').filter(id => all.includes(id))), known = new Set(named.flat()), dot = id => Daily.DOTS.includes(id);
-    const a = shuffle(named[0]), b = shuffle(named[1]), c = shuffle(named[2]);      // eight easy, twelve middling, then it opens up; what was left over is not lost, it comes back at the end
-    return [...a.slice(0, 8), ...b.slice(0, 12), ...c.slice(0, 15), ...shuffle(all.filter(id => !known.has(id) && !dot(id))), ...c.slice(15), ...b.slice(12), ...a.slice(8), ...shuffle(all.filter(id => !known.has(id) && dot(id)))];
+    const a = this.fresh(named[0]), b = this.fresh(named[1]), c = this.fresh(named[2]);      // eight easy, twelve middling, then it opens up; what was left over is not lost, it comes back at the end
+    return [...this.spread(a.slice(0, 8)), ...this.spread(b.slice(0, 12)), ...this.spread(c.slice(0, 15)), ...this.spread(this.fresh(all.filter(id => !known.has(id) && !dot(id)))), ...c.slice(15), ...b.slice(12), ...a.slice(8), ...shuffle(all.filter(id => !known.has(id) && dot(id)))];
   },
   open(beat) {
     this.beat = beat || 0; this.run++; this.n = 0; this.got = []; this.ids = this.order(); this.live = false; this.top = this.best(); if (current !== 'ladder') showScreen('ladder');
@@ -4882,7 +4901,7 @@ const Ladder = {
   mark(id, c) { const M = this.flat(), g = this.g(); if (M) { M.setState(id, c); M.addName(id); } else if (g) { g.state.set(id, c); g.named = g.named.filter(x => x !== id).concat(id); HomeGlobe.kick(); } },
   say(t, cls) { const e = $('#ldFb'); e.textContent = t; e.className = 'p-fb' + (cls ? ' ' + cls : ''); },
   ask() {
-    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
+    const m = $('#ldMain'); this.cur = this.ids[this.n]; this.met(this.cur); this.live = true; this.t0 = Date.now(); m.textContent = item('world', this.cur).name; again(m, 'swap'); if (this.n) this.say('');
     const g = this.g(), M = this.flat(); if (M) { M.clearRing(); M.fit(); } else if (g) { g.ring = null; HomeGlobe.ease(); } this.tick(this.run);
   },
   tick(run) {
@@ -4900,7 +4919,7 @@ const Ladder = {
     Sound.play('wrong'); buzz(60); $('#ldRungs').classList.add('snap'); this.say(id ? `That was ${item('world', id).name}` : 'Out of time', 'bad'); $('#ldMain').textContent = right; const run = this.run; setTimeout(() => { if (run === this.run) this.end(); }, 1900);
   },
   end(all) {
-    const n = this.n; $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
+    const n = this.n; Board.auto(); $('#scr-ladder').className = 'screen end'; Badges.check(); $('#ldMain').textContent = all || `${n} in a row`; this.say(n > this.top ? 'Your best yet' : `Best ${this.top}`);
     $('#ldFoot').innerHTML = '<button class="btn primary" id="ldAgain">Climb again</button>' + (n ? '<button class="btn" id="ldShare"><span>Dare a friend</span></button>' : ''); $('#ldAgain').onclick = () => this.open(this.beat); const s = $('#ldShare'); if (s) s.onclick = () => Share.send(`I got ${n} countr${n === 1 ? 'y' : 'ies'} in a row on the map. Beat me:`, `${Share.home}#ladder=${n}`, s);
   },
   close() { this.run++; this.live = false; $('#ldGlobe').classList.remove('flat'); },
@@ -5013,6 +5032,36 @@ const Badges = {
 };
 Badges.on = false || /[?&]badges\b/.test(location.search);
 $('#bgBack').onclick = () => showScreen(Badges.from === 'play' ? 'play' : 'progress'); $('#bgGlobe').onclick = () => Badges.play(Badges.b);
+/* ---------- USERNAMES (Dec 28) ----------
+   Yours to type, checked by the database (names.sql) before anyone sees it. Until then you have the made-up one. */
+const Names = {
+  clean(u) { return typeof u === 'string' && /^[A-Za-z0-9][A-Za-z0-9 _.-]{1,12}[A-Za-z0-9]$/.test(u) ? u : ''; },
+  of(p) { return p.u || Daily.sailor(p.a, p.n); }, mine() { const s = Daily.load(); return this.clean(s.u) || Daily.sailor(s.a, s.n); },
+  WHY: { short: 'At least 3 letters', long: '14 letters at most', chars: 'Letters, numbers, spaces, dots and dashes', blocked: 'Not that one. Pick another', taken: 'Someone has that one', busy: 'Too many changes today. Try tomorrow', closed: 'Closed for now' },
+  async set(name) {
+    const s = Daily.load(); try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), r = await fetch(`${Daily.url}/rest/v1/rpc/set_name`, { method: 'POST', headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_device: s.device, p_name: name }), signal: c.signal }); clearTimeout(t);
+      const j = await r.json(); if (!r.ok || !j) return 'No connection. Try again'; if (!j.ok) return this.WHY[j.why] || 'That did not work'; s.u = this.clean(j.name); Daily.save(); return '';
+    } catch (e) { return 'No connection. Try again'; }
+  },
+  // ---- the profile, behind the button in the top corner
+  face() { const s = Daily.load(), c = s.c || s.dc || Daily.guess(), u = Flags.d && Flags.d[(c || '').toLowerCase()]; return u ? `<img alt="${esc(Daily.cname(c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : c ? Daily.flag(c) : ''; },
+  button() { const b = $('#meBtn'), on = !!this.clean(Daily.load().u); b.innerHTML = on && this.face() || '<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><circle cx="12" cy="8.2" r="3.9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c.9-4 3.8-5.8 7.5-5.8s6.6 1.8 7.5 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; b.setAttribute('aria-label', on ? 'Your profile, ' + this.mine() : 'Create your profile'); },
+  open(done) {
+    const d = $('#nameDlg'), i = $('#nmIn'), e = $('#nmErr'), b = $('#nmSave'), f = $('#nmFlag'), s = Daily.load(), had = !!this.clean(s.u); let c = s.c || s.dc || Daily.guess();
+    $('#nmT').textContent = had ? 'Your profile' : 'Create your profile'; i.value = this.clean(s.u); e.textContent = ''; b.disabled = false; d.hidden = false;
+    const flag = () => { const u = Flags.d && Flags.d[(c || '').toLowerCase()]; f.innerHTML = (u ? `<img alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : `<i>${Daily.flag(c)}</i>`) + `<span>${esc(c ? Daily.cname(c) : 'Pick your flag')}</span><em>Change</em>`; }; flag(); Flags.load().then(flag, () => { });
+    f.onclick = () => Daily.pickFlag(x => { c = x; flag(); });
+    const st = [[Board.mine().length, 'mastered'], [Ladder.best(), 'best climb'], [Streak.top || 0, 'duels in a row'], [Badges.on ? Badges.list.filter(x => Badges.has(x)).length : 0, 'badges']].filter(x => x[0]); $('#nmStats').innerHTML = st.map(x => `<div><b>${x[0]}</b>${x[1]}</div>`).join(''); $('#nmStats').hidden = !st.length;
+    const shut = () => { i.blur(); d.hidden = true; }; $('#nmNo').onclick = shut; d.onclick = v => { if (v.target === d) shut(); };
+    $('#nmForm').onsubmit = async v => {
+      v.preventDefault(); b.disabled = true; e.textContent = ''; const t = i.value.trim(), w = t === this.clean(s.u) && t ? '' : t || had ? await this.set(t) : this.WHY.short; b.disabled = false; if (w) { e.textContent = w; return; }
+      if (c && c !== s.c) { s.c = c; Daily.save(); } this.button(); shut(); if (!s.off) { s.pl = true; await Board.sync(true); } if (done) done(); else if (current === 'board') Board.open();
+    };
+  }
+};
+setTimeout(() => Board.sync(), 4000);      // anyone who has played before this came along
+$('#meBtn').onclick = () => { if (current === 'duel' && Duel.d && Duel.d.st === 'play' || current === 'game') return; Names.open(); }; Names.button(); Flags.load().then(() => Names.button(), () => { });
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -5026,7 +5075,7 @@ showScreen('play');
 loadScope('world').catch(() => { });
 runSplash();
 Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush();
-window.__atlas = { Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+window.__atlas = { Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
