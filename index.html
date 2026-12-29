@@ -4623,13 +4623,13 @@ const HomeGlobe = (() => {
   box.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { e.preventDefault(); zoom = want.zoom = clamp(pinch.z * span(e.touches) / pinch.d, ZMIN, zmax()); if (game) hold(pinch.g, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); still = false; kick(); } }, { passive: false });
   const unpinch = e => { if (pinch && e.touches.length < 2) pinch = null; }; box.addEventListener('touchend', unpinch); box.addEventListener('touchcancel', unpinch);
   box.addEventListener('wheel', e => { e.preventDefault(); const g = game && spot(e.clientX, e.clientY); if (game) { tgt = vel = null; setTimeout(() => { hold(g, e.clientX, e.clientY); kick(); }, 0); } zoom = want.zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), ZMIN, zmax()); still = false; kick(); }, { passive: false });
-  box.addEventListener('pointerdown', e => { if (pinch) return; drag = { x: e.clientX, y: e.clientY, lon0: lon, lat0: lat, t: performance.now(), far: 0, px: e.clientX, py: e.clientY, pt: performance.now(), v: null }; if (game) { tgt = vel = null; } box.setPointerCapture && box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointerdown', e => { if (pinch) return; drag = { x: e.clientX, y: e.clientY, lon0: lon, lat0: lat, t: e.timeStamp, far: 0, px: e.clientX, py: e.clientY, pt: performance.now(), v: null }; if (game) { tgt = vel = null; } box.setPointerCapture && box.setPointerCapture(e.pointerId); });
   box.addEventListener('pointermove', e => { if (game && drag && !pinch) {
       const k = 57.3 / (base() * zoom), n = performance.now(); drag.far = Math.max(drag.far, Math.hypot(e.clientX - drag.x, e.clientY - drag.y)); if (drag.far < 7) return;
       lon = drag.lon0 - (e.clientX - drag.x) * k / Math.max(0.35, Math.cos(lat / 57.3)); lat = clamp(drag.lat0 + (e.clientY - drag.y) * k, -85, 85);
       if (n - drag.pt > 24) { const s = 1000 / (n - drag.pt); drag.v = [-(e.clientX - drag.px) * k * s, (e.clientY - drag.py) * k * s, n]; drag.px = e.clientX; drag.py = e.clientY; drag.pt = n; } kick(); return; }
     if (drag && !pinch) { lon = drag.lon0 - (e.clientX - drag.x) / (Math.min(W * 0.465, H * 0.44) * zoom) * 57.3; if (REDUCED) { still = false; kick(); } } });
-  const up = e => { if (game) { const d = drag; drag = null; if (!d || pinch) return; if (d.far < 7 && e.type === 'pointerup' && performance.now() - d.t < 700) { const r = box.getBoundingClientRect(); tapAt(e.clientX - r.left, e.clientY - r.top); } else if (d.v && performance.now() - d.v[2] < 80 && !REDUCED) vel = [clamp(d.v[0], -300, 300), clamp(d.v[1], -200, 200)]; kick(); return; }
+  const up = e => { if (game) { const d = drag; drag = null; if (!d || pinch) return; if (d.far < 7 && e.type === 'pointerup' && e.timeStamp - d.t < 700) { const r = box.getBoundingClientRect(); tapAt(e.clientX - r.left, e.clientY - r.top); } else if (d.v && performance.now() - d.v[2] < 80 && !REDUCED) vel = [clamp(d.v[0], -300, 300), clamp(d.v[1], -200, 200)]; kick(); return; }
     if (drag && want.spin) want.lon = lon; drag = null; };
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   Promise.all([loadScope('world'), TERRAIN.load()]).then(([G, ok]) => { if (!ok) return; GEO_W = G; try { G3 = GlobeGL(cvg); } catch (e) { G3 = null; } if (G3) G3.setSea(); else cvg.style.display = 'none'; build(G); regroup(); ready = true; document.body.classList.add('has-globe'); kick(); }).catch(() => { });
@@ -5457,7 +5457,7 @@ const Atlas = {
   at() { return HomeGlobe.at(); }, leave() { this.up = false; this.tok = null; $('#scr-explore').classList.remove('globe'); }, flag(id) { const u = Flags.d && Flags.d[FLAGS[id]]; return u ? `<img class="ex-flag" alt="" src="data:image/svg+xml,${encodeURIComponent(u)}">` : ''; }
 };
 const Next = {
-  on: false || /[?&]next\b/.test(location.search),
+  on: true || /[?&]next\b/.test(location.search),
   // who is first, on Home: read once when the game opens
   bar() { const t = Board.data && Board.data.ok !== false && Board.data.top && Board.data.top[0], e = $('#leadBar .lb-1'); e.innerHTML = t ? `${t.me ? 'You are first' : esc(Names.of(t))}<b>${t.m}</b>` : ''; },
   start(hash) {
