@@ -939,11 +939,13 @@ body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-
 .ch-n { position: absolute; z-index: 3; right: 18px; top: calc(env(safe-area-inset-top) + 10px); min-height: 44px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .7); } .ch-n b { font: 700 34px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ch-n.pop b { animation: thump .3s ease-out; }
 #scr-run.chase #rnMain { order: 1; margin: 0; padding: 12px 16px 0; font-size: clamp(27px, 8vw, 36px); } #scr-run.chase #rnFb { order: 2; padding: 2px 16px 8px; min-height: 22px; font-size: 16px; line-height: 22px; font-weight: 600; }
 #scr-run.chase #rnField { order: 3; margin: 0; } #scr-run.chase #rnField::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(180deg, var(--ink), transparent); pointer-events: none; } #scr-run.chase #rnFoot { order: 4; position: absolute; left: 16px; right: 16px; width: auto; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 4; } #scr-run.chase #rnFoot .btn { min-height: 54px; font-size: 18px; } #scr-run.chase #rnFoot .btn:not(.primary) { background: #16215c; }
-.ch-k { margin: 0 10px; color: var(--muted); font-weight: 500; } .ch-k b { font: 700 20px var(--font-display); margin-left: 4px; } .ch-k.good b { color: #53d86e; } .ch-k.bad b { color: #ff8a80; }
+.ch-k { margin: 0 12px; color: var(--muted); font: 500 18px var(--font-body, inherit); } .ch-k b { font: 700 1em/1 var(--font-display); font-size: clamp(27px, 8vw, 36px); margin-left: 5px; } .ch-k.good b { color: #53d86e; } .ch-k.bad b { color: #ff8a80; }
 #scr-run.chase.nosea #chSea { display: none; } #scr-run.chase.nosea #rnBars::after { content: ''; position: absolute; left: 0; bottom: 0; height: 10px; width: calc(var(--g, 1) * 100%); background: #ffd23e; }
 @media (prefers-reduced-motion: reduce) { .thump, .ch-n.pop b { animation: none; } }
 @media (max-height: 640px) { #scr-run.chase .rn-t { font-size: 50px; } #scr-run.chase #rnMain { padding-top: 8px; font-size: 26px; } }
 @media (min-aspect-ratio: 1/1) { #scr-run.chase #rnBars { height: 36%; } }
+#scr-run.chase.go #rnFoot { pointer-events: none; display: flex; justify-content: flex-end; } #scr-run.chase.go.end #rnFoot { pointer-events: auto; }
+.ch-skip { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: #16215c; color: #fff; font: 600 16px var(--font-body, inherit); cursor: pointer; box-shadow: 0 4px 14px rgba(3, 6, 24, .5); touch-action: manipulation; } .ch-skip b { font: 700 18px var(--font-display); color: #ffd23e; } .ch-skip span { display: flex; gap: 4px; } .ch-skip i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); } .ch-skip i.on { background: #7fd4f6; box-shadow: none; } .ch-skip:disabled { opacity: .45; }
 .ln { position: fixed; inset: 0; z-index: 400; background: #2a1d4a; opacity: 0; transition: opacity .35s; } .ln.in { opacity: 1; } .ln canvas { width: 100%; height: 100%; display: block; }
 .ln-t { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); text-align: center; color: #fff; font-size: 20px; font-weight: 600; text-shadow: 0 2px 12px rgba(16, 8, 40, .8); opacity: 0; transform: translateY(14px); transition: opacity .5s .5s, transform .5s .5s; } .ln-t b { display: block; font: 700 clamp(34px, 11vw, 52px)/1.05 var(--font-display); } .ln.named .ln-t { opacity: 1; transform: none; }
 @media (display-mode: standalone), (display-mode: fullscreen) { .ln { height: 100vh; bottom: auto; } }
@@ -5709,7 +5711,7 @@ const ChaseScene = (() => {
       gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.DYNAMIC_DRAW); gl.uniform1f(g.u.dots, 1); if (N) gl.drawArrays(gl.POINTS, 0, N); gl.uniform1f(g.u.dots, 0); if (S.st.length) gl.drawArrays(gl.TRIANGLES, N, S.st.length * 3); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   function size() { const r = cv.parentNode.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (S && S.lo ? .7 : 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
-  return { load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
+  return { tack() { S.slow = Math.max(S.slow, .45); S.vy += 2.6; S.vr -= 2.4; spray(S.x + .6, S.y - .3, .05, 14, 2.6, 1); }, load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
 })();
 /* ---------- a finished ship is launched: the same model that stood on the stand, down the ways and into the sea ---------- */
 const Launch3 = {
@@ -5728,11 +5730,15 @@ const Launch3 = {
 /* ---------- the time trial (Dec 29): a minute's start on the kraken ----------
    60 seconds. A country found is +3, a wrong tap is -5. The seconds left are the water between you and it. */
 const Chase = {
-  on: true || /[?&]chase\b/.test(location.search), START: 60000, GAIN: 3000, LOSS: 5000,
+  on: true || /[?&]chase\b/.test(location.search), START: 60000, GAIN: 3000, LOSS: 5000, SKIP: 2000, SKIPS: 3, KEY: 'atlas-chase-seen',
+  // a true draw from all 197, any country as likely as any other. The only thumb on the scale: ones asked in the last few runs go to the back
+  pick(n) { try { const a = new Uint32Array(1), top = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(a); while (a[0] >= top); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } },
+  seen() { try { const l = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
+  draw() { const l = ITEMS.world.map(i => i.id); for (let i = l.length - 1; i > 0; i--) { const j = this.pick(i + 1); [l[i], l[j]] = [l[j], l[i]]; } const old = new Set(this.seen()); return [...l.filter(x => !old.has(x)), ...l.filter(x => old.has(x))]; },
   open() {
-    this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = Ladder.order(); this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; const best = Times.load().clock || 0;
+    this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = this.draw(); this.skips = this.SKIPS; this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; const best = Times.load().clock || 0;
     Stage.open(this, 'chase').then(run => { Stage.look(15, 15, 1); this.lead(run); $('#rnFoot').innerHTML = '<button class="btn primary" id="chGo">Go</button>'; $('#chGo').onclick = () => this.go(run); });
-    $('#rnTop').innerHTML = ''; $('#rnBars').innerHTML = `<canvas id="chSea" aria-hidden="true"></canvas><div class="ch-n" id="chN"></div>`; Stage.main('Outrun the kraken'); $('#rnFb').innerHTML = '<span class="ch-k good">Right <b>+3</b></span><span class="ch-k bad">Wrong <b>-5</b></span>'; this.best(best); this.scene();
+    $('#rnTop').innerHTML = ''; $('#rnBars').innerHTML = `<canvas id="chSea" aria-hidden="true"></canvas><div class="ch-n" id="chN"></div>`; Stage.main(''); $('#rnMain').innerHTML = '<span class="ch-k good">Right <b>+3</b></span><span class="ch-k bad">Wrong <b>-5</b></span>'; Stage.say(''); this.best(best); this.scene();
   },
   best(b) { const L = Times.d && Times.d.clock.lead; $('#chN').innerHTML = L && !L.me ? `<span>${esc(L.u)}</span><b>${L.v}</b>` : b ? `<span>Your best</span><b>${b}</b>` : ''; },
   lead(run) { Times.look().then(() => { if (run === Stage.run && this.phase === 'wait') this.best(Times.load().clock || 0); }); },
@@ -5745,9 +5751,13 @@ const Chase = {
     }).catch(() => { if (run === Stage.run) $('#scr-run').classList.add('nosea'); this.flat = true; });      // no 3D: a plain bar of the seconds left
   },
   go(run) {
-    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = ''; $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); this.ask(); this.tick(run);
+    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); this.ask(); this.tick(run);
   },
-  ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
+  ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); try { localStorage.setItem(this.KEY, JSON.stringify([this.cur, ...this.seen().filter(x => x !== this.cur)].slice(0, 90))); } catch (e) { } Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
+  dots() { const b = $('#chSkip'); if (!b) return; b.innerHTML = `Skip <b>-2</b><span>${[0, 1, 2].map(i => `<i class="${i < this.skips ? 'on' : ''}"></i>`).join('')}</span>`; b.disabled = !this.skips; b.setAttribute('aria-label', `Skip, costs 2 seconds, ${this.skips} left`); },
+  skip() {      // she tacks away: two seconds gone, and that country goes to the back of the line
+    if (this.over || !this.skips) return; this.skips--; this.left -= this.SKIP; this.dots(); Stage.fly('-2', false); Sound.play('splash', .35); buzz(12); if (!REDUCED && ChaseScene.s) ChaseScene.tack(); Stage.say(''); this.ids.push(this.cur); this.i++; this.ask();
+  },
   tick(run) {
     if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); this.clock(); requestAnimationFrame(() => this.tick(run));
   },
@@ -5761,7 +5771,7 @@ const Chase = {
     const clean = this.tries < 3; Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
   },
   end(away) {
-    if (this.over) return; this.over = true; this.phase = 'done'; Stage.live = false; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
+    if (this.over) return; this.over = true; this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
     if (!away) { if (ChaseScene.s && !REDUCED) ChaseScene.end(); Sound.play('roar', 1); Sound.play('boom', .9, .35); Sound.play('crack', 1, .45); Sound.play('bubbles', 1, 1.1); buzz([60, 40, 90]); } else Sound.play('win');
     Stage.main(away ? 'You got away' : 'It got you'); Stage.say('');
     setTimeout(() => { if (run !== Stage.run) return; $('#scr-run').classList.add('end'); $('#rnTop').innerHTML = ''; $('#chN').innerHTML = ''; HomeGlobe.ease(); Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : best ? `Your best is ${best}` : ''); $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Home</button>'; $('#rnAgain').onclick = () => this.open(); $('#rnOther').onclick = () => showScreen('play'); if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu)); }, away ? 600 : 1900);
