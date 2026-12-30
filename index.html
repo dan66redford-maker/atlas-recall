@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build 1f89095fba -->
+<!DOCTYPE html><!-- build 1ef6bf2ade -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -4159,7 +4159,7 @@ const Sound = (() => {
   const STEPS = [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24]; let run = 0, lastRun = 0;
   function right(k) {
     const now = performance.now(); run = k || (now - lastRun > 30000 ? 1 : run + 1); lastRun = now; const c = ac(); if (!c || c.state !== 'running' || document.visibilityState === 'hidden') return run;
-    const i = Math.min(run, STEPS.length) - 1, f = 391.1 * Math.pow(2, STEPS[i] / 12), t = c.currentTime + 0.01, v = 1 - i * 0.035;
+    const i = Math.min(run, STEPS.length) - 1, f = 391.1 * Math.pow(2, (STEPS[i] + Music.shift) / 12), t = c.currentTime + 0.01, v = 1 - i * 0.035;
     try { S.pop(t, 0.75); tone(t + 0.015, 0.42, { type: 'triangle', f0: f, peak: 0.26 * v, lp: 4200, a: 0.004 }); tone(t + 0.015, 0.2, { f0: f * 3, peak: 0.05 * v, a: 0.003 }); if (run % 10 === 0) S.bell(t + 0.1, 0.7); } catch (e) { } return run;
   }
   const fell = () => { run = 0; };
@@ -4180,28 +4180,43 @@ const Sound = (() => {
      Fetched once, after the first touch. The next pass is laid over the tail of the last one on the beat, so there is no gap or click.
      If the file cannot be fetched there is simply no music; the game never waits for it. */
   const Music = (() => {
-    const FILE = 'music/shanty.mp3', LEVEL = 0.32, LOW = 0.1, A = 5.797, B = 26.139, LAP = 0.06;      // plays from the top once, then goes round between A and B (measured: the band is at the same place in the tune at both); LAP: seconds the passes overlap
-    let buf = null, asked = null, timer = null, next = 0, low = false, hushed = false, live = []; const at = () => hushed ? 0.0001 : low ? LOW : LEVEL;
-    // Fetched and unpacked as the page opens (neither needs a touch), so the first tap only has to press play.
+    /* A song for each mode (Daniel, Dec 30). All public domain (CC0), no credit needed: see notes/atlas-recall-songs. The shanty is the only one fetched as the page opens; each other song is fetched the first time its mode is opened and kept for offline.
+       Each plays from the top once, then goes round between a and b (measured: the same music at both). Until a song has arrived, or if it cannot be fetched, whatever was playing carries on. */
+    const ON = false || /[?&]songs\b/.test(location.search), LEVEL = 0.32, LOW = 0.1, LAP = 0.06;
+    const SONGS = { home: { f: 'music/shanty.mp3', a: 5.797, b: 26.139, k: 0 }, trial: { f: 'music/trial.mp3', a: 6.9507, b: 35.9292, k: 0 }, grab: { f: 'music/grab.mp3', a: 0.4, b: 12.00998, k: 0 }, duel: { f: 'music/duel.mp3', a: 6.4, b: 113.05889, k: 0 }, ladder: { f: 'music/ladder.mp3', a: 0.4, b: 68.48512, k: 3 }, voyage: { f: 'music/voyage.mp3', a: 13.045, b: 61.04457, k: 1 }, daily: { f: 'music/daily.mp3', a: 0.4, b: 56.70771, k: -4 } };      // k: how far the right-answer notes move to sit in this song's key
+    let timer = null, low = false, hushed = false, song = 'home', pick = () => 'home'; const bufs = {}, asked = {}, sour = {}, voices = {}, at = () => hushed ? 0.0001 : low ? LOW : LEVEL;
+    // Unpacking needs no touch, so the first tap only has to press play.
     const unpack = () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; return O ? new O(1, 1, 48000) : ctx; };
-    const load = () => asked || (asked = fetch(FILE, { priority: 'high' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => unpack().decodeAudioData(a, y, n))).then(b => { buf = b; }).catch(() => { asked = null; throw 0; }));
+    const load = n => bufs[n] ? Promise.resolve() : asked[n] || (asked[n] = fetch(SONGS[n].f, { priority: n === 'home' ? 'high' : 'auto' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, x) => unpack().decodeAudioData(a, y, x))).then(b => { bufs[n] = b; asked[n] = null; }).catch(() => { asked[n] = null; sour[n] = performance.now(); throw 0; }));
+    const want = n => { if (!bufs[n] && !asked[n] && !(performance.now() - sour[n] < 15000)) load(n).catch(() => { }); };
     const may = () => on && tune && ctx && ctx.state === 'running' && document.visibilityState !== 'hidden';
-    function pass(t, first) {
-      const s = ctx.createBufferSource(), g = ctx.createGain(), from = first ? 0 : A, d = Math.min(B + LAP, buf.duration) - from; s.buffer = buf; s.connect(g); g.connect(bus);
+    function pass(v, t, first) {
+      const o = SONGS[v.n], buf = bufs[v.n], s = ctx.createBufferSource(), g = ctx.createGain(), from = first ? 0 : o.a, d = Math.min(o.b + LAP, buf.duration) - from; s.buffer = buf; s.connect(g); g.connect(v.g);
       g.gain.setValueAtTime(first ? 1 : 0.0001, t); if (!first) g.gain.linearRampToValueAtTime(1, t + LAP); g.gain.setValueAtTime(1, t + d - LAP); g.gain.linearRampToValueAtTime(0.0001, t + d);
-      s.start(t, from); s.stop(t + d + 0.02); live.push(s); s.onended = () => { live = live.filter(x => x !== s); }; next = t + d - LAP;
+      s.start(t, from); s.stop(t + d + 0.02); v.live.push(s); s.onended = () => { v.live = v.live.filter(x => x !== s); }; v.next = t + d - LAP;
     }
+    const fade = (v, to, tau) => { v.g.gain.cancelScheduledValues(ctx.currentTime); v.g.gain.setTargetAtTime(to, ctx.currentTime, tau); };
+    function start(n, tau) { const v = voices[n] = { n, g: ctx.createGain(), live: [], next: 0 }; v.g.gain.value = tau ? 0.0001 : 1; v.g.connect(bus); if (tau) fade(v, 1, tau); pass(v, ctx.currentTime + 0.02, true); }
+    function end(n, tau) { const v = voices[n]; if (!v) return; delete voices[n]; fade(v, 0.0001, tau); v.live.forEach(x => { try { x.stop(ctx.currentTime + tau * 6); } catch (e) { } }); }
+    // The grab's drums cut in over the time trial, whose song runs on unheard and comes back where it would have been. Every other change is a cross-fade.
+    function turn(n) {
+      const was = song; song = n; const quick = n === 'grab' || was === 'grab';
+      Object.keys(voices).forEach(k => { if (k === n) return; if (n === 'grab' && k === 'trial') fade(voices[k], 0.0001, 0.05); else end(k, quick ? 0.08 : 0.3); });
+      if (voices[n]) fade(voices[n], 1, 0.25); else start(n, quick ? 0.02 : 0.25);
+      Object.keys(bufs).forEach(k => { if (k !== 'home' && k !== n && !(quick && (k === 'trial' || k === 'grab')) && !(n === 'trial' && k === 'grab')) delete bufs[k]; });      // unpacked songs are big: only what is in use stays in memory
+    }
+    function look() { if (!ON) return; const n = pick(); if (n === 'trial') want('grab'); if (n === song) return; if (bufs[n]) turn(n); else want(n); }
     function go() {
       if (timer || !may()) return;
-      if (!buf) { load().then(go, () => { }); return; }
-      const now = ctx.currentTime; live.forEach(x => { try { x.stop(); } catch (e) { } }); live = [];
+      if (!bufs[song]) { load(song).then(go, () => { if (song !== 'home') { song = 'home'; go(); } }); return; }
+      const now = ctx.currentTime; Object.keys(voices).forEach(k => end(k, 0.01));
       bus.gain.cancelScheduledValues(now); bus.gain.setValueAtTime(0.0001, now); bus.gain.setTargetAtTime(at(), now, 0.08);
-      pass(now + 0.02, true); timer = setInterval(() => { if (next < ctx.currentTime + 1.5) pass(next, false); }, 400);
+      start(song); timer = setInterval(() => { look(); Object.values(voices).forEach(v => { if (v.next < ctx.currentTime + 1.5) pass(v, v.next, false); }); }, 200);
     }
-    function stop() { if (!timer) return; clearInterval(timer); timer = null; const now = ctx.currentTime; try { bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(0.0001, now, 0.12); live.forEach(x => x.stop(now + 0.7)); } catch (e) { } }
+    function stop() { if (!timer) return; clearInterval(timer); timer = null; const now = ctx.currentTime; try { bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(0.0001, now, 0.12); Object.keys(voices).forEach(k => { voices[k].live.forEach(x => x.stop(now + 0.7)); delete voices[k]; }); } catch (e) { } }
     function duck(yes) { low = yes; if (timer) try { bus.gain.setTargetAtTime(at(), ctx.currentTime, 0.5); } catch (e) { } }
     function hush(yes) { hushed = yes; if (timer) try { bus.gain.cancelScheduledValues(ctx.currentTime); bus.gain.setTargetAtTime(at(), ctx.currentTime, yes ? 0.12 : 0.7); } catch (e) { } }
-    return { go, stop, duck, hush, ready: () => { load().catch(() => { }); }, get info() { return { playing: !!timer, loaded: !!buf, passes: live.length, level: bus ? bus.gain.value : 0, low }; } };
+    return { ON, go, stop, duck, hush, ready: () => { load('home').catch(() => { }); }, by(f) { pick = f; }, get shift() { return SONGS[song].k; }, get info() { return { playing: !!timer, loaded: !!bufs[song], passes: Object.values(voices).reduce((n, v) => n + v.live.length, 0), level: bus ? bus.gain.value : 0, low, song, voices: Object.fromEntries(Object.values(voices).map(v => [v.n, +v.g.gain.value.toFixed(3)])), kept: Object.keys(bufs) }; } };
   })();
   if (on && tune) Music.ready();
   function set(v) { on = v !== '0'; tune = v === '1'; try { localStorage.setItem(KEY, v); } catch (e) { } if (!on) water(false); if (!on || !tune) Music.stop(); if (on) wake(); paint(); }
@@ -7370,6 +7385,8 @@ const TryEnd = {
     Painted.open(20000, { isConnected: true, dataset: { run: 'try' } }, 'try', done, k, { alone: true }, () => { e.innerHTML = '<b>No 3D on this phone</b>'; });
   }
 };
+// which song belongs to what is on the screen now
+Sound.music.by(() => current === 'run' ? (Grab.g ? 'grab' : [Chase, Clock, Race].includes(Stage.who) ? 'trial' : 'home') : current === 'duel' ? 'duel' : current === 'ladder' ? 'ladder' : current === 'trek' ? 'voyage' : (current === 'game' || current === 'results') && R && R.daily ? 'daily' : 'home');
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -7718,7 +7735,7 @@ window.__atlas = { Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clo
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: '1f89095fba', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: '1ef6bf2ade', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
