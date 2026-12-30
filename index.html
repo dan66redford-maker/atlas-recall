@@ -6374,7 +6374,7 @@ const Grow = {
    Best climb of the day, then best climb ever. Each player is a ladder, one rung per country, all to one scale. Climb as often as you like: the day's best counts.
    What goes out: the day, how many, how long it took, a flag, a name, a random id (climbs.sql). A climb made with no signal goes out later the same day or the next. */
 const Rungs = {
-  on: false || /[?&]climbs\b/.test(location.search), KEY: 'atlas-climbs-v1', OLD: '2000-01-01', when: 'day', sel: null, data: null, down: false,
+  on: true || /[?&]climbs\b/.test(location.search), KEY: 'atlas-climbs-v1', OLD: '2000-01-01', when: 'day', sel: null, data: null, down: false,
   load() { if (this.d) return this.d; try { this.d = JSON.parse(localStorage.getItem(this.KEY)); } catch (e) { } if (!this.d || typeof this.d !== 'object') this.d = {}; if (!this.d.days || typeof this.d.days !== 'object') this.d.days = {}; return this.d; },
   save() { const D = this.load().days, ks = Object.keys(D).sort(); while (ks.length > 8) delete D[ks.shift()]; try { localStorage.setItem(this.KEY, JSON.stringify(this.d)); } catch (e) { } },
   today() { const r = this.load().days[Daily.today()]; return r ? r.n : 0; },
