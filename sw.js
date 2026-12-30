@@ -1,6 +1,6 @@
 // Atlas Recall offline cache. Bump VERSION whenever index.html changes so phones pick up the update.
 // Bump FILMS only when a file in films/ is replaced (the films are big; a page update should not make phones fetch them again).
-const VERSION = 'atlas-v66', FILMS = 'atlas-films-v1';
+const VERSION = 'atlas-v67', FILMS = 'atlas-films-v1';
 // Kept from the start: the page, the icons, and the three films every player meets (the opening, the harbour, the grounding).
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 const FIRST_FILMS = ['./films/sail.json', './films/land.json', './films/reef.json', './flags.json', './music/shanty.mp3'];      // plus the flags and the song: also big, also rarely replaced
