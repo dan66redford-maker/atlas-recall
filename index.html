@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build bce6bd3f5b -->
+<!DOCTYPE html><!-- build c6d22e20a6 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7858,7 +7858,7 @@ Rise.init();
    The standings are the screen: one row for each player, best first, their ship on a straight lane from the harbor to all 197 countries, their number large.
    It sits on the ladder board's own sea, so the two boards are one place. The globe is a small one in the corner and wears the flags of whoever you tap. */
 const Lap = {
-  on: false || /[?&]lap\b/.test(location.search), sig: '', bg: null, key: '',
+  on: true || /[?&]lap\b/.test(location.search), sig: '', bg: null, key: '',
   // the ladder board's painting, with the water line just above the first row
   back() {
     const s = $('#scr-board'), c = $('#lpBack'), l = $('#bdList'); if (current !== 'board' || !c || !s.clientWidth) return; const W = s.clientWidth, H = s.clientHeight, base = Math.round(l.getBoundingClientRect().top - s.getBoundingClientRect().top + 9), k = [W, H, base].join(); if (k === this.key) return;
@@ -7944,7 +7944,7 @@ window.__atlas = { Lap, Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: 'bce6bd3f5b', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: 'c6d22e20a6', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
