@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build c6d22e20a6 -->
+<!DOCTYPE html><!-- build ddc2cfafe3 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1102,6 +1102,12 @@ body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6;
 #scr-board.lap #bdFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #scr-board.lap #bdFoot > .btn { margin: 0; width: 100%; } #scr-board.lap #bdFoot > .btn:not(.primary) { background: rgba(14, 26, 70, .85); } #scr-board.lap #bdJoin, #scr-board.lap #bdFoot details { grid-column: 1 / -1; }
 @media (max-height: 700px) { #scr-board.lap { gap: 6px; } #lpHead { min-height: 70px; } #scr-board.lap #bdGlobe, #scr-board.lap .globebox { width: 70px; height: 70px; } #scr-board.lap .globebox canvas { -webkit-mask-image: radial-gradient(circle 30px at 50% 50%, #000 calc(100% - 1px), transparent 100%); mask-image: radial-gradient(circle 30px at 50% 50%, #000 calc(100% - 1px), transparent 100%); } #lpHead b { font-size: 21px; } #scr-board.lap #bdList .lb-row { min-height: 46px; } }
 @media (max-width: 350px) { #scr-board.lap #bdList .lb-row { grid-template-columns: 20px 24px minmax(0, 1fr) 28% 42px; gap: 7px; } #scr-board.lap #bdList .lb-row .v { font-size: 22px; } }
+/* ---- the same board for every mode ---- */
+.md-seg button { padding: 6px 2px !important; flex: 1 1 auto !important; min-width: 0; font-size: 14px !important; white-space: nowrap; } #mdDay { flex: none; } #mdDay[hidden] { display: none !important; }
+#mdPic { display: none; flex: none; width: 82px; height: 82px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 6px 18px rgba(4, 8, 30, .5); } #scr-board.md-on #mdPic { display: block; } #scr-board.lap.md-on #bdGlobe { position: absolute; left: -999px; visibility: hidden; }
+#mdCap { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 -8px; padding: 0 65px 0 6px; font-size: 14px; color: #dbe6ff; text-shadow: 0 1px 3px rgba(6, 10, 34, .9); } #mdCap i { font: 700 14px/1 var(--font-display); font-style: normal; transform: translateX(50%); } #scr-board.lap.md-all #bdList { padding-top: 6px; } #scr-board.lap.md-all #bdList .lb-row.me { top: -6px; }
+#scr-board.lap #bdList .lb-row .nm em { display: block; margin-top: 1px; font: 500 13px/1.2 var(--font-body, inherit); color: #c3d2f5; } #scr-board.lap #bdList .lb-row .v sup { font-size: 14px; vertical-align: 6px; margin-left: 1px; } #scr-board.lap #bdList .lb-empty { color: #dbe6ff; }
+@media (max-height: 700px) { #mdPic { width: 62px; height: 62px; } } @media (max-width: 350px) { .md-seg button { font-size: 12.5px !important; } #mdCap { padding-right: 59px; } }
 </style>
 <style>
 #upPill { position: absolute; z-index: 5; left: 50%; top: 6px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 6px 5px 16px; border: 0; border-radius: 22px; background: #fff; color: #0b1430; font: 600 15px/1 var(--font-body, inherit); white-space: nowrap; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); cursor: pointer; animation: upIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } #upPill b { background: #fab219; border-radius: 17px; padding: 10px 14px; font-weight: 700; } #upPill[disabled] b { opacity: .6; }
@@ -5204,7 +5210,7 @@ const Board = {
     const flag = c => { const u = Flags.d && Flags.d[(c || '').toLowerCase()]; return u ? `<img alt="${esc(Daily.cname(c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : `<span>${Daily.flag(c)}</span>`; };
     list.innerHTML = rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}${p.out ? ' wait' : ''}" data-k="${p.key}"><span class="bar" style="width:${(p.m / 197 * 100).toFixed(1)}%"></span><span class="rk">${p.rk || ''}</span>${flag(p.c)}<span class="nm">${p.me ? `${esc(Names.mine())}<small>You</small>` : esc(Names.of(p))}</span><span class="v">${p.m}</span></button>`).join('');
     $$('.lb-row', list).forEach(b => { b.onclick = () => this.pick(rows.find(p => p.key === b.dataset.k)); });
-    const what = 'Which countries you have mastered, ' + (Rungs.on ? 'your best ladder climb each day, ' : '') + 'your flag, your username (or a made-up name until you pick one) and a random number that stands for this phone. A scrambled form of your network address is kept for two days to stop flooding. No account, no email.';
+    const what = 'Which countries you have mastered, ' + (Rungs.on ? 'your best ladder climb each day, ' : '') + (Modes.on ? 'your best time trial, your Daily scores, your duel wins, ' : '') + 'your flag, your username (or a made-up name until you pick one) and a random number that stands for this phone. A scrambled form of your network address is kept for two days to stop flooding. No account, no email.';
     foot.innerHTML = (s.board ? `<button class="btn${s.u ? '' : ' primary'}" id="bdName">${s.u ? 'Your profile' : 'Create your profile'}</button>` : `<button class="btn primary" id="bdJoin">${s.off ? 'Put me back on' : 'Pick your flag to join'}</button>`) + `<details><summary>What gets sent?</summary>${what}${s.board ? `<br>You show up as ${esc(Names.mine())}. <button class="link" id="bdLeave">Take me off</button>` : ''}</details>`;
     const j = $('#bdJoin'), l = $('#bdLeave'), nb = $('#bdName'); if (nb) nb.onclick = () => Names.open(() => this.open());
     if (j) j.onclick = () => { const go = async c => { s.c = c; s.board = true; s.off = false; Daily.save(); j.disabled = true; const r = await this.sync(true); if (!r || !r.ok) { s.board = false; Daily.save(); j.disabled = false; j.textContent = 'No connection. Try again'; return; } this.sel = null; this.paint(); const me = $('#bdList .me'); if (me) me.scrollIntoView({ block: 'center' }); }; if (s.c) go(s.c); else Daily.pickFlag(go); };
@@ -7861,7 +7867,7 @@ const Lap = {
   on: true || /[?&]lap\b/.test(location.search), sig: '', bg: null, key: '',
   // the ladder board's painting, with the water line just above the first row
   back() {
-    const s = $('#scr-board'), c = $('#lpBack'), l = $('#bdList'); if (current !== 'board' || !c || !s.clientWidth) return; const W = s.clientWidth, H = s.clientHeight, base = Math.round(l.getBoundingClientRect().top - s.getBoundingClientRect().top + 9), k = [W, H, base].join(); if (k === this.key) return;
+    const s = $('#scr-board'), c = $('#lpBack'), l = $('#mdCap') || $('#bdList'); if (current !== 'board' || !c || !s.clientWidth) return; const W = s.clientWidth, H = s.clientHeight, base = Math.round(l.getBoundingClientRect().top - s.getBoundingClientRect().top + 9), k = [W, H, base].join(); if (k === this.key) return;
     const was = [Scene.key, Scene.bg]; Scene.key = ''; const b = Scene.back(W, H, base, 15, 0); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); [Scene.key, Scene.bg] = was; this.key = k;
   },
   only(q, me) { const had = new Set(me.has); return q.has.filter(i => !had.has(i)).sort((a, b) => item('world', a).name.localeCompare(item('world', b).name)); },
@@ -7896,6 +7902,58 @@ const Lap = {
   }
 };
 Lap.init();
+/* ---------- THE SAME BOARD FOR EVERY MODE (Dec 30) ----------
+   Time trial, Daily and Duel on the Countries board's screen: a row a player, a ship on a straight lane, a big number. What changes is what is counted, where the lane ends, and the picture in the corner. */
+const Modes = {
+  on: false || /[?&]modes\b/.test(location.search), mode: 'board', d: {}, back: 0, sel: null, run: 0,
+  M: {
+    trial: { name: 'Time trial', what: 'Countries found in one run', btn: '#trialBtn', go: 'Start a run', none: ['No run yet', 'Find one country to get on'], unit: '' },
+    daily: { name: 'Daily', what: 'Score, then speed', btn: '#dailyBtn', go: "Sail today's 10", none: ['Not sailed', 'Ten countries, the same for everyone'], unit: '%' },
+    duel: { name: 'Duel', what: 'Wins against people', btn: '#duelBtn', go: 'Find a duel', none: ['No wins yet', 'Beat one person to get on'], unit: '' }
+  },
+  // nothing from the network is drawn unchecked
+  clean(j) { if (!j || !j.ok) return null; const I = v => (Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : 0), o = {}; ['trial', 'duel'].forEach(k => { const x = j[k] || {}; o[k] = { players: I(x.players), rows: (Array.isArray(x.rows) ? x.rows : []).slice(0, 51).filter(p => p && Daily.codes().includes(p.c)).map((p, i) => ({ key: k + i, c: p.c, a: I(p.a) % 64, n: I(p.n) % 64, u: Names.clean(p.u), v: I(p.v), rk: I(p.rk), me: p.me === true })) }; }); return o; },
+  async load(k) {
+    const s = Daily.load(), dev = s.off ? null : s.device;
+    if (k === 'daily') { const day = Daily.today(this.back), r = await Daily.rpc('daily_board', { p_day: day, p_device: dev }); if (r && r.ok) { const m = r.me, rows = r.top.map((p, i) => ({ key: 'daily' + i, c: p.c, a: p.a, n: p.n, u: p.u, v: p.s, t: p.t, rk: p.rk, me: !!m && m.rk === p.rk })); if (m && !rows.some(p => p.me)) rows.push({ key: 'dailyme', c: m.c, a: m.a, n: m.n, v: m.s, t: m.t, rk: m.rk, me: true }); this.d['daily' + day] = { players: r.players, rows }; return true; } return false; }
+    try { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), r = await fetch(`${Daily.url}/rest/v1/rpc/mode_board`, { method: 'POST', headers: { apikey: Daily.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_device: dev }), signal: c.signal }); clearTimeout(t); const o = r.ok ? this.clean(await r.json()) : null; if (o) Object.assign(this.d, o); return !!o; } catch (e) { return false; }
+  },
+  data() { return this.d[this.mode === 'daily' ? 'daily' + Daily.today(this.back) : this.mode]; },
+  // today's Daily stays shut until you have sailed it
+  shut() { return this.mode === 'daily' && !this.back && !Daily.played(Daily.today()); },
+  tabs() { [['#rgWhich', 'ladder'], ['#scr-board .rg-seg', this.mode]].forEach(([q, v]) => $$('button', $(q)).forEach(b => b.classList.toggle('on', b.dataset.v === v))); },
+  go(k) {
+    this.mode = k; this.sel = null; const s = $('#scr-board'); s.classList.toggle('md-on', k !== 'board'); this.tabs(); $('#mdDay').hidden = k !== 'daily'; Lap.sig = '';
+    if (k === 'board') { Board.paint(); return; } if (k === 'daily') { this.back = Daily.played(Daily.today()) || Daily.no(Daily.today(1)) < 1 ? 0 : 1; $('#mdDay').hidden = Daily.no(Daily.today(1)) < 1; segInit($('#mdDay'), String(this.back), v => { this.back = +v; this.sel = null; this.fetch(); }); }
+    $('#mdPic').style.background = `${getComputedStyle($(this.M[k].btn)).getPropertyValue('--art')} center / cover`; this.fetch();
+  },
+  fetch() { const run = ++this.run, k = this.mode; this.bad = false; this.paint(true); if (this.shut()) return; Promise.all([this.load(k), Flags.load().catch(() => { })]).then(([ok]) => { if (run !== this.run || current !== 'board' || this.mode !== k) return; this.bad = !ok && !this.data(); this.paint(true); }); },
+  top(rows) { const m = Math.max(0, ...rows.map(p => p.v)); return this.mode === 'daily' ? 100 : Math.max(10, Math.ceil((m + 1) / 10) * 10); },      // the lane ends at the next ten past the leader
+  paint(go) {
+    const k = this.mode, M = this.M[k], D = this.shut() ? null : this.data(), list = $('#bdList'), foot = $('#bdFoot'), rows = D ? D.rows : [], end = this.top(rows), U = M.unit, flag = c => { const u = Flags.d && Flags.d[(c || '').toLowerCase()]; return u ? `<img alt="${esc(Daily.cname(c))}" src="data:image/svg+xml,${encodeURIComponent(u)}">` : `<span>${Daily.flag(c)}</span>`; };
+    $('#bdCount').textContent = D && D.players ? `${D.players} player${D.players === 1 ? '' : 's'}` : ''; $('#lpSay').innerHTML = ''; $('#lpSay').hidden = true; Scene.boat('US'); this.cap(M.what, D && rows.length ? end + U : '');
+    list.innerHTML = !D ? `<div class="lb-empty">${this.shut() ? "Sail today's 10 and the board opens" : this.bad ? 'No connection. The leaderboard needs one.' : 'Loading'}</div>` : !rows.length ? `<div class="lb-empty">${k === 'daily' && this.back ? 'Nobody sailed yesterday' : 'Nobody yet. Be the first'}</div>` : rows.map(p => `<button class="lb-row${p.me ? ' me' : ''}" data-k="${p.key}"><span class="rk">${p.rk}</span>${flag(p.c)}<span class="nm">${p.me ? esc(Names.mine()) : esc(Names.of(p))}${p.t ? `<em>${fmtTime(p.t)}</em>` : ''}</span><span class="lp-ln" style="--m:${(p.v / end * 100).toFixed(2)}"><u></u><img alt="" src="${Scene.boat(p.c)}"></span><span class="v">${p.v}<sup>${U}</sup></span></button>`).join('');
+    list.classList.toggle('long', rows.length > 7); $$('.lb-row', list).forEach(b => { b.onclick = () => { this.sel = b.dataset.k; this.say(rows); }; });
+    foot.innerHTML = `<button class="btn" id="mdName">Your profile</button><button class="btn primary" id="mdGo">${k === 'daily' && Daily.played(Daily.today()) ? 'Share today' : M.go}</button>`; $('#mdName').onclick = () => Names.open(() => this.fetch()); $('#mdGo').onclick = e => { if (k === 'daily' && Daily.played(Daily.today())) return Share.send(Daily.text(Daily.today()), Share.home + '#daily', e.currentTarget); showScreen('play'); $(M.btn).click(); };
+    this.say(rows); Lap.back(); if (go && rows.length && !REDUCED) { list.classList.add('dock'); void list.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('dock'))); const m = $('.me', list); if (m && rows.length > 7) list.scrollTop = $$('.lb-row', list).indexOf(m) * m.offsetHeight - (list.clientHeight - m.offsetHeight) / 2; }
+  },
+  say(rows) {
+    const M = this.M[this.mode], h = $('#lpHead .t'), p = rows.find(x => x.key === this.sel) || rows.find(x => x.me), nm = q => (q.me ? 'you' : esc(Names.of(q))); $$('#bdList .lb-row').forEach(b => { const on = !!p && b.dataset.k === p.key; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    if (!p) { h.innerHTML = `<b>${this.mode === 'daily' ? (this.back ? 'You sat out yesterday' : 'Not sailed today') : M.none[0]}</b><span>${M.none[1]}</span>`; return; }
+    const i = rows.indexOf(p), up = rows[i - 1], dn = rows[i + 1], gap = (a, b, w) => (a.v !== b.v ? `${Math.abs(a.v - b.v)}${M.unit} ${w} ${nm(b)}` : a.t && a.t !== b.t ? `${fmtTime(Math.abs(a.t - b.t))} ${w} ${nm(b)}` : `Level with ${nm(b)}`), was = this.mode === 'daily' && this.back;
+    h.innerHTML = `<b>${p.me ? (p.rk === 1 ? (was ? 'You won' : 'You lead') : `You ${was ? 'were' : 'are'} ${Daily.ord(p.rk)}`) : esc(Names.of(p))}</b><span>${up && p.rk > 1 ? gap(p, up, 'behind') : dn ? gap(p, dn, 'ahead of') : this.mode === 'duel' ? `${p.v} win${p.v === 1 ? '' : 's'}` : 'The only one so far'}</span>`;
+  },
+  // what the number is, and where the lane ends
+  cap(what, end) { $('#mdCap').innerHTML = `<span>${what}</span><i>${end}</i>`; },
+  init() {
+    if (!this.on || !Lap.on) return; const add = '<button data-v="trial">Trial</button><button data-v="daily">Daily</button><button data-v="duel">Duel</button>', a = $('#rgWhich'), b = $('#scr-board .rg-seg'); [a, b].forEach(s => { s.classList.add('md-seg'); s.insertAdjacentHTML('beforeend', add); }); $('#scr-board').classList.add('md-all');
+    const d = document.createElement('div'); d.className = 'seg sm'; d.id = 'mdDay'; d.hidden = true; d.innerHTML = '<button data-v="0">Today</button><button data-v="1">Yesterday</button>'; b.after(d); const pic = document.createElement('div'); pic.id = 'mdPic'; pic.setAttribute('aria-hidden', 'true'); $('#lpHead').appendChild(pic); const c = document.createElement('div'); c.id = 'mdCap'; $('#bdList').before(c);
+    a.addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v || v === 'ladder') return; e.stopImmediatePropagation(); this.want = v; showScreen('board'); }, true); b.addEventListener('click', e => { const v = e.target.dataset && e.target.dataset.v; if (!v || v === 'ladder') return; e.stopImmediatePropagation(); this.go(v); }, true);
+    const p = Board.paint, o = Board.open; Board.paint = function (...x) { if (Modes.mode !== 'board') return; const r = p.apply(this, x); Modes.cap('Countries mastered', this.data ? '197' : ''); Lap.back(); return r; };
+    Board.open = function (...x) { const w = Modes.want || 'board'; Modes.want = null; Modes.mode = 'x'; const r = o.apply(this, x); Modes.go(w); return r; };
+  }
+};
+Modes.init();
 const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
@@ -7938,13 +7996,13 @@ if (true || /[?&]hill\b/.test(location.search)) document.documentElement.classLi
 Doors.init();
 { const h = Daily.home; Daily.home = function () { h.call(this); Doors.paint(); }; }
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED || Grab.NOW || TryEnd.NOW); Grab.direct(); TryEnd.start();
-window.__atlas = { Lap, Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+window.__atlas = { Lap, Modes, Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 /* ---------- UPDATE READY (Dec 30) ----------
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: 'c6d22e20a6', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: 'ddc2cfafe3', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
