@@ -2889,6 +2889,7 @@ function renderPicker(el, scope, setId, mode, onPick) {
 /* ---------- screens ---------- */
 let current = 'play';
 function showScreen(name) {
+  Sound.fell();
   if (current === 'duel' && name !== 'duel') Duel.close();
   if (current === 'ladder' && name !== 'ladder') Ladder.close();
   if (current === 'trek' && name !== 'trek') Trek.close();
@@ -3014,7 +3015,7 @@ function showFact(id, before) {
   const hide = R.mode === 'name' || R.mode === 'capfind' || R.mode === 'flag';
   e.innerHTML = hide ? '<b>Clue:</b> ' + esc(blankName(R.scope, id, f)) : '<b>' + esc(item(R.scope, id).name) + ':</b> ' + esc(f);
 }
-function fb(text, cls) { const e = $('#pFb'); e.textContent = text; e.className = 'p-fb' + (cls ? ' ' + cls : ''); if (cls === 'ok') Sound.play('pop'); else if (cls === 'bad') Sound.play('wrong'); }
+function fb(text, cls) { const e = $('#pFb'); e.textContent = text; e.className = 'p-fb' + (cls ? ' ' + cls : ''); if (cls === 'ok') Sound.right(); else if (cls === 'bad') Sound.play('wrong'); }
 function nextQ() {
   if (!R || R.done) return;
   if (!GEO[R.scope]) return;
@@ -4047,9 +4048,18 @@ const Sound = (() => {
     win(t, v) { [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.09, 0.5, { type: 'triangle', f0: f, peak: 0.14 * v, lp: 3000 })); }
   };
   function play(name, v = 1, delay = 0) {
+    if (name === 'wrong') fell();
     const c = ac(); if (!c || c.state !== 'running' || !S[name] || document.visibilityState === 'hidden') return;      // never queue sound up for later: late sound is worse than none
     try { S[name](c.currentTime + 0.01 + delay, v); } catch (e) { }
   }
+  // right answers in a row, each a step up. `k` is the streak where a game keeps one; otherwise it is counted here
+  const STEPS = [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24]; let run = 0, lastRun = 0;
+  function right(k) {
+    const now = performance.now(); run = k || (now - lastRun > 30000 ? 1 : run + 1); lastRun = now; const c = ac(); if (!c || c.state !== 'running' || document.visibilityState === 'hidden') return run;
+    const i = Math.min(run, STEPS.length) - 1, f = 391.1 * Math.pow(2, STEPS[i] / 12), t = c.currentTime + 0.01, v = 1 - i * 0.035;
+    try { S.pop(t, 0.75); tone(t + 0.015, 0.42, { type: 'triangle', f0: f, peak: 0.26 * v, lp: 4200, a: 0.004 }); tone(t + 0.015, 0.2, { f0: f * 3, peak: 0.05 * v, a: 0.003 }); if (run % 10 === 0) S.bell(t + 0.1, 0.7); } catch (e) { } return run;
+  }
+  const fell = () => { run = 0; };
   // the sea under a film: low hiss that swells and falls like waves, for as long as the film is up
   function water(yes) {
     if (sea) { const s = sea; sea = null; try { s.g.gain.cancelScheduledValues(ctx.currentTime); s.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15); s.src.stop(ctx.currentTime + 0.8); s.lfo.stop(ctx.currentTime + 0.8); } catch (e) { } }
@@ -4105,7 +4115,7 @@ const Sound = (() => {
     try { list.forEach(c => S[c[1]](0.01 + c[0], c[2] === undefined ? 1 : c[2])); } finally { [ctx, out, hiss] = keep; }
     return (await off.startRendering()).getChannelData(0);
   }
-  return { play, water, set, button, render, music: Music, names: Object.keys(S), get on() { return on; }, get mode() { return mode(); } };
+  return { right, fell, get run() { return run; }, play, water, set, button, render, music: Music, names: Object.keys(S), get on() { return on; }, get mode() { return mode(); } };
 })();
 // what is heard in each film, and when (the same marks the pictures were drawn from)
 const FILM_SND = {
@@ -5252,7 +5262,7 @@ const Ladder = {
   tap(id) {
     if (!this.live) return; if (id !== this.cur) return this.fall(id);
     this.live = false; this.n++; this.got.push(id); this.keep(this.n); this.mark(id, 'ok'); const g = this.g(); if (g && !this.flat() && !REDUCED) g.pop = { id, col: '#2fb84a', t: performance.now() };
-    Sound.play('pop'); buzz(18); this.draw(true); const past = this.n === this.top + 1 && this.top > 0, beat = this.beat && this.n === this.beat + 1; this.say(beat ? 'You beat them' : past ? 'New best' : 'Yes', 'ok');
+    Sound.right(this.n); buzz(18); this.draw(true); const past = this.n === this.top + 1 && this.top > 0, beat = this.beat && this.n === this.beat + 1; this.say(beat ? 'You beat them' : past ? 'New best' : 'Yes', 'ok');
     const run = this.run; setTimeout(() => { if (run !== this.run) return; if (this.n === this.ids.length) this.end('All 197'); else this.ask(); }, REDUCED ? 500 : 950);
   },
   fall(id) {
@@ -5554,12 +5564,12 @@ const Trek = {
   tap(id) {
     if (!this.live) return; const g = this.g(), M = this.flat(), nm = item('world', this.cur).name;
     if (id !== this.cur) {
-      const past = this.ids.indexOf(id), later = past > this.i; this.miss++; buzz(22); if (M) M.flash(id); else if (g) { g.flash.set(id, { t: performance.now(), ms: 500 }); HomeGlobe.kick(); }
+      const past = this.ids.indexOf(id), later = past > this.i; this.miss++; Sound.fell(); buzz(22); if (M) M.flash(id); else if (g) { g.flash.set(id, { t: performance.now(), ms: 500 }); HomeGlobe.kick(); }
       if (this.miss < 2) return this.say(this.MEM && later ? `${item('world', id).name} comes later` : this.MEM && past >= 0 && past < this.i ? `You've been to ${item('world', id).name}` : `That's ${item('world', id).name}`, 'bad');
       this.say(this.MEM ? 'Tap the blue one' : `That's ${item('world', id).name}. Tap the blue one`, 'bad'); if (this.MEM) $('#tkMain').textContent = nm; if (M) { M.setState(this.cur, 'target'); M.ring(this.cur); } else if (g) { g.ring = this.cur; g.state.set(this.cur, 'target'); HomeGlobe.goTo(this.cur, true); } return;
     }
     this.live = false; const clean = !this.miss, was = Badges.got(id); if (clean) this.ok++; if (!this.MEM) { Store.record('world', 'find', id, clean); Store._saveLocal(); if (!was && Badges.got(id)) this.won.push(id); }
-    this.mark(id, clean ? 'ok' : 'retry'); $$('#tkStops i')[this.i].className = clean ? 'ok' : 'late'; if (this.MEM) $('#tkMain').textContent = nm; this.say(clean ? 'Yes' : '', 'ok'); Sound.play('pop'); buzz(16);
+    this.mark(id, clean ? 'ok' : 'retry'); $$('#tkStops i')[this.i].className = clean ? 'ok' : 'late'; if (this.MEM) $('#tkMain').textContent = nm; this.say(clean ? 'Yes' : '', 'ok'); if (clean) Sound.right(); else Sound.play('pop'); buzz(16);
     const to = Routes.stops(this.b)[this.i], from = this.anim ? this.anim.to : this.at, ms = REDUCED ? 1 : clamp((to - from) * 26, 500, 1500); this.anim = { from, to, t: performance.now(), ms }; if (g && !M) { g.ring = null; HomeGlobe.goTo(id); }
     this.i++; const run = this.run; setTimeout(() => { if (run !== this.run) return; this.i < this.ids.length ? this.ask() : this.end(); }, ms + 350);
   },
@@ -5947,7 +5957,7 @@ const Chase = {
   tap(id) {
     if (this.over) return;
     if (id !== this.cur) { this.tries++; Hint.wrong(id); this.streak = 0; this.left -= this.LOSS; Ghost.jump(); Stage.fly('-5', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (!REDUCED && ChaseScene.s) ChaseScene.miss(); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
-    const clean = this.tries < 3; Hint.next(); Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); if (clean) Ghost.found(); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
+    const clean = this.tries < 3; Hint.next(); Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } if (clean) Sound.right(this.streak); else Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); if (clean) Ghost.found(); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
   },
   end(away) {
     if (this.over) return; this.over = true; Hint.gone(); Ghost.end(); this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
