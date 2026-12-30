@@ -6033,9 +6033,13 @@ const CLUES = [
    The clock stops and time runs slow. One clue, several right answers: find two before it pulls you under. Found: it lets go and you gain 5. Not found: the run is over, the score stands. */
 const Grab = {
   on: false || /[?&]grab\b/.test(location.search), EARLY: !false, NEED: 2, TIME: 10000, LEAST: 8000, READ: 900, GAIN: 5000, LOSS: 2000, KEY: 'atlas-grab-seen', g: null, due: 0, times: 0,
-  get practice() { return this.on && this.EARLY; },
+  // ?grab=now: straight into the time trial, grabbed a moment after Go, and again after every right answer. Only for trying it
+  NOW: /[?&]grab=now\b/.test(location.search),
+  direct() { if (!this.NOW) return; const t = setInterval(() => { if (!$('#splash').hidden || $('.cut') || current !== 'play') return; clearInterval(t); Chase.open(); }, 200); },
+  soon(run) { if (this.NOW) setTimeout(() => { if (run === Stage.run && !this.g && !Chase.over && Chase.phase === 'play') this.start(); }, 1600); },
+  get practice() { return this.on && (this.EARLY || this.NOW); },
   // the first comes after 5 to 8 found, then every 5 to 8 more. (While it is only a preview, the first comes after 2.)
-  ready() { this.g = null; this.times = 0; this.due = this.EARLY ? 2 : 5 + Chase.pick(4); this.off(); },
+  ready() { this.g = null; this.times = 0; this.due = this.NOW ? 1 : this.EARLY ? 2 : 5 + Chase.pick(4); this.off(); },
   seen() { try { const l = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
   clue() {      // the first one of a run is an easy one; nothing you had lately
     const old = new Set(this.seen()), all = CLUES.filter(c => this.times || c.easy), l = all.filter(c => !old.has(c.q)), c = (l.length ? l : all)[Chase.pick((l.length ? l : all).length)];
@@ -6061,7 +6065,7 @@ const Grab = {
   },
   off() { $('#scr-run').classList.remove('grab'); ['#gbVeil', '#gbBar'].forEach(q => { const e = $(q); if (e) e.remove(); }); },
   win() {
-    const g = this.g, C = Chase; this.g = null; Stage.live = false; this.due = C.n + 5 + C.pick(4); C.left += this.GAIN; Ghost.jump(); C.beat = 11; this.off(); const t = $('#rnTop .rn-t'); if (t) t.textContent = Math.ceil(C.left / 1000);
+    const g = this.g, C = Chase; this.g = null; Stage.live = false; this.due = this.NOW ? C.n + 1 : C.n + 5 + C.pick(4); C.left += this.GAIN; Ghost.jump(); C.beat = 11; this.off(); const t = $('#rnTop .rn-t'); if (t) t.textContent = Math.ceil(C.left / 1000);
     Stage.fly('+5', true); Stage.main(''); Stage.say('It let go', 'ok'); Sound.play('burst', 1); Sound.play('splash', 1, .1); buzz([20, 20, 60]); if (ChaseScene.s) ChaseScene.grab(false);
     setTimeout(() => { if (g.run !== Stage.run || C.over) return; g.fresh.forEach(id => Stage.mark(id, null)); Stage.say(''); C.ask(); }, 700); C.rest = 700;      // a breath, and the clock waits for it
   },
@@ -6093,7 +6097,7 @@ const Chase = {
     }).catch(() => { if (run === Stage.run) $('#scr-run').classList.add('nosea'); this.flat = true; });      // no 3D: a plain bar of the seconds left
   },
   go(run) {
-    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); Hint.arm(this); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; if (ChaseScene.s) ChaseScene.surface(); Sound.play('burst', .7); Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); Stage.say(''); this.ask(); this.tick(run);
+    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); Hint.arm(this); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; if (ChaseScene.s) ChaseScene.surface(); Sound.play('burst', .7); Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); Stage.say(''); this.ask(); this.tick(run); Grab.soon(run);
   },
   ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); try { localStorage.setItem(this.KEY, JSON.stringify([this.cur, ...this.seen().filter(x => x !== this.cur)].slice(0, 90))); } catch (e) { } Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
   dots() { const b = $('#chSkip'); if (!b) return; b.innerHTML = `Skip <b>-2</b><span>${[0, 1, 2].map(i => `<i class="${i < this.skips ? 'on' : ''}"></i>`).join('')}</span>`; b.disabled = !this.skips; b.setAttribute('aria-label', `Skip, costs 2 seconds, ${this.skips} left`); },
@@ -6391,7 +6395,7 @@ const Doors = {
 };
 Doors.init();
 { const h = Daily.home; Daily.home = function () { h.call(this); Doors.paint(); }; }
-const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED);
+const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED || Grab.NOW); Grab.direct();
 window.__atlas = { Rungs, Grow, Air, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
