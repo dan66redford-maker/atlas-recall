@@ -64,7 +64,7 @@ button, input, select { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-#app { height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; }
+#app { height: 100%; padding: var(--sat) env(safe-area-inset-right) 0 env(safe-area-inset-left); display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex: none; }
 .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
 .logo { width: 24px; height: 24px; }
@@ -873,7 +873,7 @@ body:has(#scr-game:not([hidden])) #bdgBtn, body:has(#scr-duel.on:not([hidden])) 
 #bgNeed { text-align: center; font-weight: 600; font-size: 16px; } #bgNeed.own { color: #fab219; } #bgGo { width: 100%; max-width: 460px; margin: 0 auto; min-height: 52px; } #bgGo[hidden] { display: none; }
 #bgLands { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; } #bgLands span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); } #bgLands span.in { color: var(--text); } #bgLands img { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; filter: grayscale(1) brightness(.6); } #bgLands .in img { filter: none; }
 /* a badge is won */
-.md { position: fixed; inset: 0; z-index: 420; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2vh, 20px); padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); background: #0a1030; opacity: 0; transition: opacity .35s; overflow: hidden; text-align: center; } .md.in { opacity: 1; }
+.md { position: fixed; inset: 0; z-index: 420; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.2vh, 20px); padding: calc(var(--sat) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); background: #0a1030; opacity: 0; transition: opacity .35s; overflow: hidden; text-align: center; } .md.in { opacity: 1; }
 @media (display-mode: standalone), (display-mode: fullscreen) { .md { height: 100vh; bottom: auto; } }
 .md-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .md-mid { --s: min(76vw, 44vh, 400px); position: relative; width: var(--s); height: var(--s); perspective: 1100px; flex: none; margin-top: 4vh; } .md-star { position: absolute; inset: -17%; width: 134%; height: 134%; transform: rotate(-80deg) scale(.2); opacity: 0; } .md.won .md-star { transform: none; opacity: 1; transition: transform .9s cubic-bezier(.16, 1.3, .4, 1), opacity .2s; }
@@ -889,7 +889,7 @@ body:has(#scr-game:not([hidden])) #bdgBtn, body:has(#scr-duel.on:not([hidden])) 
 @media (max-height: 640px) { .md-mid { --s: min(62vw, 36vh); margin-top: 2vh; } .md-x p { font-size: 15px; } .md-x b { font-size: 26px; } }
 @media (orientation: landscape) and (max-height: 500px) { .md { display: grid; grid-template-columns: auto minmax(0, 360px); column-gap: 60px; justify-content: center; align-content: center; } .md-mid { --s: 62vh; grid-row: 1 / 4; margin: 0; } .md-flags { margin-top: 0; } }
 @media (prefers-reduced-motion: reduce) { .md *, .md *::after, .md-hit { animation: none !important; transition: none !important; } }
-#bgToast { position: fixed; z-index: 45; left: 50%; top: calc(env(safe-area-inset-top) + 8px); transform: translateX(-50%); display: grid; grid-template-columns: 52px auto; column-gap: 12px; align-items: center; padding: 8px 20px 8px 8px; border: 0; border-radius: 40px; background: var(--text); color: var(--ink); text-align: left; font: inherit; cursor: pointer; } #bgToast[hidden] { display: none; } #bgToast canvas { width: 52px; height: 52px; grid-row: 1 / 3; } #bgToast b { font: 700 17px/1.1 var(--font-display); align-self: end; white-space: nowrap; } #bgToast span { font-size: 13px; align-self: start; }
+#bgToast { position: fixed; z-index: 45; left: 50%; top: calc(var(--sat) + 8px); transform: translateX(-50%); display: grid; grid-template-columns: 52px auto; column-gap: 12px; align-items: center; padding: 8px 20px 8px 8px; border: 0; border-radius: 40px; background: var(--text); color: var(--ink); text-align: left; font: inherit; cursor: pointer; } #bgToast[hidden] { display: none; } #bgToast canvas { width: 52px; height: 52px; grid-row: 1 / 3; } #bgToast b { font: 700 17px/1.1 var(--font-display); align-self: end; white-space: nowrap; } #bgToast span { font-size: 13px; align-self: start; }
 
 /* ---- usernames ---- */
 #nmIn { width: 100%; box-sizing: border-box; font: 600 20px var(--font-body, inherit); padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ink); color: var(--text); } #nmErr { min-height: 1.4em; color: #ff8d86; font-size: 15px; } #nmForm { display: flex; flex-direction: column; gap: 10px; } #nameDlg h3 { margin: 0; } #nameDlg { z-index: 60; }
@@ -949,11 +949,11 @@ body:has(#scr-trek.end:not([hidden])) #rtPiece { bottom: calc(env(safe-area-inse
 body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-run.chase:not([hidden])) #app { padding-top: 0; }
 #scr-run.chase { padding: 0; gap: 0; position: relative; } #scr-run.chase #rnSky { display: none; }
 #scr-run.chase #rnBars { order: 0; position: relative; display: block; height: 40%; min-height: 190px; background: linear-gradient(180deg, #38406e, #a0567e 55%, #f3a673 78%, #1d4c70 79%); overflow: hidden; } #chSea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#scr-run.chase .rn-head { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 10px); }
+#scr-run.chase .rn-head { position: absolute; z-index: 3; left: 12px; right: 12px; top: calc(var(--sat) + 10px); }
 #scr-run.chase #rnBack { width: 44px; height: 44px; background: rgba(14, 18, 48, .42); border-color: transparent; box-shadow: none; }
 #scr-run.chase .rn-t { display: inline-block; font-size: 64px; color: #fff; text-shadow: 0 2px 10px rgba(20, 8, 36, .55); } #scr-run.chase .rn-t.low { color: #ffd23e; } .thump { animation: thump .32s ease-out; } @keyframes thump { 0% { transform: scale(1.28); } }
 #scr-run.chase .rn-fly { left: calc(50% + 46px); top: 12px; font-size: 34px; text-shadow: 0 2px 8px rgba(20, 8, 36, .6); } #scr-run.chase .rn-fly.good { color: #8dffa1; } #scr-run.chase .rn-fly.bad { color: #ffd23e; }
-.ch-n { position: absolute; z-index: 3; right: 18px; top: calc(env(safe-area-inset-top) + 10px); min-height: 44px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .7); } .ch-n b { font: 700 34px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ch-n.pop b { animation: thump .3s ease-out; }
+.ch-n { position: absolute; z-index: 3; right: 18px; top: calc(var(--sat) + 10px); min-height: 44px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .7); } .ch-n b { font: 700 34px/1 var(--font-display); font-variant-numeric: tabular-nums; } .ch-n.pop b { animation: thump .3s ease-out; }
 #scr-run.chase #rnMain { order: 1; margin: 0; padding: 12px 16px 0; font-size: clamp(27px, 8vw, 36px); } #scr-run.chase #rnFb { order: 2; padding: 2px 16px 8px; min-height: 22px; font-size: 16px; line-height: 22px; font-weight: 600; }
 #scr-run.chase #rnField { order: 3; margin: 0; } #scr-run.chase #rnField::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 22px; background: linear-gradient(180deg, var(--ink), transparent); pointer-events: none; } #scr-run.chase #rnFoot { order: 4; position: absolute; left: 16px; right: 16px; width: auto; bottom: calc(env(safe-area-inset-bottom) + 16px); z-index: 4; } #scr-run.chase #rnFoot .btn { min-height: 54px; font-size: 18px; } #scr-run.chase #rnFoot .btn:not(.primary) { background: #16215c; }
 .ch-k { margin: 0 12px; color: var(--muted); font: 500 18px var(--font-body, inherit); } .ch-k b { font: 700 1em/1 var(--font-display); font-size: clamp(27px, 8vw, 36px); margin-left: 5px; } .ch-k.good b { color: #53d86e; } .ch-k.bad b { color: #ff8a80; }
@@ -982,12 +982,13 @@ body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-
 @media (prefers-reduced-motion: reduce) { #scr-ladder.fell:not(.end) #ldRungs, #scr-ladder.fell:not(.end) #ldRungs i { animation: none !important; } }
 /* ---- a hint is bought with seconds (Dec 29) ---- */
 #hintBuy { margin-right: auto; } #hintBuy[disabled] { visibility: hidden; }      /* out of the way: that corner is map again */
-#chG { position: absolute; z-index: 3; right: 18px; top: calc(env(safe-area-inset-top) + 52px); display: flex; align-items: center; gap: 8px; color: #cfeaff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .8); } #chG:empty, #scr-run.end #chG { display: none; } #chG b { font: 700 22px/1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 14px; text-align: right; }
+#chG { position: absolute; z-index: 3; right: 18px; top: calc(var(--sat) + 52px); display: flex; align-items: center; gap: 8px; color: #cfeaff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .8); } #chG:empty, #scr-run.end #chG { display: none; } #chG b { font: 700 22px/1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 14px; text-align: right; }
 /* the end buttons fill the row again (Skip had pushed them to the right) */
 #scr-run.chase.go.end #rnFoot { display: grid; }
 #scr-trial { gap: 0 !important; } #scr-explore.globe .ex-tools { flex-wrap: nowrap; }
 @media (max-height: 640px) { #scr-explore.globe .zoomctl #eZin, #scr-explore.globe .zoomctl #eZout { display: none; } #scr-explore.globe #exInfo { max-height: 32%; } }
 body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6; background: none; box-shadow: none; border-color: transparent; backdrop-filter: none; } body:has(#scr-run.clock:not([hidden])) .topbar::before { opacity: 0; }
+:root { --sat: env(safe-area-inset-top); } html.under { --sat: calc(env(safe-area-inset-top) + 24px); }
 </style>
 </head>
 <body>
@@ -2888,6 +2889,7 @@ function renderPicker(el, scope, setId, mode, onPick) {
 
 /* ---------- screens ---------- */
 let current = 'play';
+if (navigator.standalone === true && /iP(hone|ad|od)/.test(navigator.userAgent)) { const p = document.createElement('i'); p.style.cssText = 'position:fixed;height:env(safe-area-inset-top)'; document.body.appendChild(p); const f = () => document.documentElement.classList.toggle('under', p.offsetHeight > 30); f(); window.addEventListener('resize', f); }
 function showScreen(name) {
   Sound.fell();
   if (current === 'duel' && name !== 'duel') Duel.close();
@@ -5792,10 +5794,12 @@ const ChaseScene = (() => {
   const KIND = ['rock', 'shark', 'whale', 'arm'];
   function good(streak) { S.push = 1; S.slow = 0; S.vp += 1.5; S.streak = streak; streaks(16); spray(.95, S.y, .05, 26, 3.4, 1.1); }
   function miss(kind) { const k = kind || KIND[S.turn++ % 4], side = Math.random() < .5 ? 1 : -1; S.streak = 0; S.ev.push({ k, t: 0, x: 7.4, y: k === 'rock' ? S.y - .95 : k === 'shark' ? S.y - 1.7 : k === 'whale' ? S.y + 1.55 : S.y - 1.25, side, hit: false, m: 'rock' + Math.floor(Math.random() * 2) }); if (S.ev.length > 4) S.ev.shift(); S.rage = 1; return k; }
+  // the sea is empty until the clock starts; then it comes up
+  function surface() { if (!S || !S.calm) return; S.calm = 0; S.rage = 1; jolt(.2); for (let i = 0; i < 3; i++) spray(-S.gap + rnd(-1.5, 2), S.yh[15] * .6 + rnd(-2, 2), 0, 36, 7.5, 2.4); }
   function jolt(p) { S.shake = Math.max(S.shake, p); }
   function step(dt) {
     S.t += dt; const E = S.end >= 0; if (E) S.end += dt; const want = E ? 1.9 - .5 * sm(0, .5, S.end) + 5.2 * sm(1.7, 3.2, S.end) : 2.7 + .42 * Math.min(S.left, 90); S.gap += (want - S.gap) * (1 - Math.exp(-dt * (E ? 7 : S.rage > .3 ? 4.2 : 3)));
-    S.push *= Math.exp(-dt * 2.1); S.slow *= Math.exp(-dt * 2.6); S.rage *= Math.exp(-dt * 1.5); S.shake *= Math.exp(-dt * 5.5); S.storm += (1 - sm(6, 42, E ? 0 : S.left) - S.storm) * (1 - Math.exp(-dt * 1.6)); S.rise = Math.min(1, S.rise + dt * .9);
+    S.push *= Math.exp(-dt * 2.1); S.slow *= Math.exp(-dt * 2.6); S.rage *= Math.exp(-dt * 1.5); S.shake *= Math.exp(-dt * 5.5); S.storm += (1 - sm(6, 42, E ? 0 : S.left) - S.storm) * (1 - Math.exp(-dt * 1.6)); if (!S.calm) S.rise = Math.min(1, S.rise + dt * .8);
     const v = (E ? 1.2 * Math.exp(-S.end * 4) : (5.4 + .16 * Math.min(S.streak, 12) + 9 * S.push) * (1 - .85 * S.slow)); S.sp = v; S.scroll += v * dt; if (S.scroll > 4000) S.scroll -= 4000;
     S.x += (1.05 * S.push - .75 * S.slow - S.x) * (1 - Math.exp(-dt * 6)); const aim = .55 * Math.sin(S.t * .9) * (1 - S.push); S.vy += ((aim - S.y) * 7 - S.vy * 3.6) * dt; S.y += S.vy * dt; S.vz += (-S.z * 60 - S.vz * 7) * dt; S.z += S.vz * dt;
     S.vr += ((-.16 - S.vy * .16 + .07 * Math.sin(S.t * 2.1) - S.roll) * 38 - S.vr * 5) * dt; S.roll += S.vr * dt; S.vp += ((.05 * Math.sin(S.t * 3.3) + .13 * S.push - S.pitch) * 46 - S.vp * 5.5) * dt; S.pitch += S.vp * dt;
@@ -5875,7 +5879,7 @@ const ChaseScene = (() => {
       gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.DYNAMIC_DRAW); gl.uniform1f(g.u.dots, 1); if (N) gl.drawArrays(gl.POINTS, 0, N); gl.uniform1f(g.u.dots, 0); if (S.st.length) gl.drawArrays(gl.TRIANGLES, N, S.st.length * 3); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   function size() { const r = cv.parentNode.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (S && S.lo ? .7 : 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
-  return { ghost(d, gone) { S.gw = Math.max(-34, Math.min(1, .42 * d)); S.gb = .68 - .16 * cl(S.gw); if (gone && !S.gd) { S.gd = true; spray(S.gx, -2.1, .05, 26, 3, 1.2, [.72, .9, 1]); } if (REDUCED) { S.gx = S.gw; S.ga = gone ? 0 : S.gb; } }, tack() { S.slow = Math.max(S.slow, .45); S.vy += 2.6; S.vr -= 2.4; spray(S.x + .6, S.y - .3, .05, 14, 2.6, 1); }, load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
+  return { ghost(d, gone) { S.gw = Math.max(-34, Math.min(1, .42 * d)); S.gb = .68 - .16 * cl(S.gw); if (gone && !S.gd) { S.gd = true; spray(S.gx, -2.1, .05, 26, 3, 1.2, [.72, .9, 1]); } if (REDUCED) { S.gx = S.gw; S.ga = gone ? 0 : S.gb; } }, tack() { S.slow = Math.max(S.slow, .45); S.vy += 2.6; S.vr -= 2.4; spray(S.x + .6, S.y - .3, .05, 14, 2.6, 1); }, surface, load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
 })();
 /* ---------- a finished ship is launched: the same model that stood on the stand, down the ways and into the sea ---------- */
 const Launch3 = {
@@ -5932,15 +5936,15 @@ const Chase = {
   best(b) { const L = Times.d && Times.d.clock.lead; $('#chN').innerHTML = L && !L.me ? `<span>${esc(L.u)}</span><b>${L.v}</b>` : b ? `<span>Your best</span><b>${b}</b>` : ''; },
   lead(run) { Times.look().then(() => { if (run === Stage.run && this.phase === 'wait') this.best(Times.load().clock || 0); }); },
   scene() {
-    const run = Stage.run, C = ChaseScene; C.reset(); C.s.left = 60;
+    const run = Stage.run, C = ChaseScene; C.reset(); C.s.left = 60; C.s.calm = 1;
     C.load().then(() => {
       if (run !== Stage.run) return; const cv = $('#chSea'); C.init(cv); C.size(); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { if (run === Stage.run) { C.init(cv); if (REDUCED) C.draw(); } });
-      if (REDUCED) { C.s.rise = 1; C.step(.016); C.draw(); this.still = setInterval(() => { if (run !== Stage.run) return clearInterval(this.still); C.size(); C.s.gap = 2.7 + .42 * Math.min(this.left / 1000, 90); C.s.storm = 1 - clamp((this.left / 1000 - 6) / 36, 0, 1); C.draw(); }, 500); return; }
+      if (REDUCED) { C.step(.016); C.draw(); this.still = setInterval(() => { if (run !== Stage.run) return clearInterval(this.still); C.size(); if (!C.s.calm) C.s.rise = 1; C.s.gap = 2.7 + .42 * Math.min(this.left / 1000, 90); C.s.storm = 1 - clamp((this.left / 1000 - 6) / 36, 0, 1); C.draw(); }, 500); return; }
       let last = performance.now(), slow = 0; const f = now => { if (run !== Stage.run || !cv.isConnected) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; slow += ((dt > .028 ? 1 : 0) - slow) * .02; if (slow > .6 && !C.s.lo) { C.s.lo = 1; slow = 0; } C.left = this.left / 1000; C.step(dt); C.size(); C.draw(); requestAnimationFrame(f); }; requestAnimationFrame(f);
     }).catch(() => { if (run === Stage.run) $('#scr-run').classList.add('nosea'); this.flat = true; });      // no 3D: a plain bar of the seconds left
   },
   go(run) {
-    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); Hint.arm(this); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); Stage.say(''); this.ask(); this.tick(run);
+    if (run !== Stage.run || this.phase !== 'wait') return; this.phase = 'play'; this.over = false; $('#rnFoot').innerHTML = '<button class="ch-skip" id="chSkip"></button>'; $('#chSkip').onclick = () => this.skip(); this.dots(); Hint.arm(this); $('#scr-run').classList.add('go'); $('#rnTop').innerHTML = `<span class="rn-t">60</span>`; $('#chN').innerHTML = '<span>Found</span><b>0</b>'; if (ChaseScene.s) ChaseScene.surface(); Sound.play('burst', .7); Sound.play('roar', .9); buzz([20, 30, 20]); this.last = performance.now(); Stage.say(''); this.ask(); this.tick(run);
   },
   ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); try { localStorage.setItem(this.KEY, JSON.stringify([this.cur, ...this.seen().filter(x => x !== this.cur)].slice(0, 90))); } catch (e) { } Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
   dots() { const b = $('#chSkip'); if (!b) return; b.innerHTML = `Skip <b>-2</b><span>${[0, 1, 2].map(i => `<i class="${i < this.skips ? 'on' : ''}"></i>`).join('')}</span>`; b.disabled = !this.skips; b.setAttribute('aria-label', `Skip, costs 2 seconds, ${this.skips} left`); },
