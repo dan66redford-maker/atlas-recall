@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build ca5e274a13 -->
+<!DOCTYPE html><!-- build 1f248e4114 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1083,6 +1083,17 @@ body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6;
 #scr-ladder.rise #ldField { opacity: 0; pointer-events: none; transition: opacity .4s; } #scr-ladder.rise #ldRungs { visibility: hidden; }
 #scr-ladder.grows.rise #ldFoot { background: none; } #scr-ladder.rise #ldFoot .gap { text-shadow: 0 1px 6px rgba(4, 14, 20, .9); }
 #ldFoot:not(:has(#ldShare)) #ldAgain { grid-column: 1 / -1; }
+</style>
+<style>/* ---- the Countries board as one painting ---- */
+#scr-board.lap { position: relative; gap: 8px; } #scr-board.lap > * { position: relative; z-index: 3; } #scr-board.lap #lpScene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; } #lpBack, #scr-board.lap #lpFront { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } #scr-board.lap #lpFront { z-index: 2; pointer-events: none; }
+#scr-board.lap #bdGlobe { flex: 1; min-height: 0; z-index: 1; } #scr-board.lap .globebox { position: absolute; left: 0; right: 0; top: 50.5%; transform: translateY(-50%); height: var(--gh, 240px); overflow: visible; margin: 0; } #scr-board.lap .globebox canvas { -webkit-mask: radial-gradient(circle var(--gr, 105px) at 50% 50%, #000 calc(100% - 1px), transparent 100%); mask: radial-gradient(circle var(--gr, 105px) at 50% 50%, #000 calc(100% - 1px), transparent 100%); }
+#scr-board.lap #lpHits { position: absolute; left: 0; top: 0; width: 0; height: 0; } #lpHits button { position: absolute; width: 48px; height: 48px; border: 0; background: none; padding: 0; cursor: pointer; }
+#lpSay { flex: none; text-align: center; min-height: 112px; } #lpSay b { display: block; font: 700 21px/1.15 var(--font-display); color: #fff; } #lpSay span { display: block; margin-top: 3px; font-size: 15px; color: #dbe6ff; } #lpSay b, #lpSay span, #scr-board.lap h2, #scr-board.lap #bdCount { text-shadow: 0 1px 6px rgba(6, 10, 34, .9); } #scr-board.lap #bdCount { color: #fff; }
+.lp-f { display: flex; gap: 6px; margin: 8px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; } .lp-f::-webkit-scrollbar, #scr-board.lap #bdList::-webkit-scrollbar { display: none; } .lp-f::before, .lp-f::after { content: ''; margin: auto; }
+.lp-f button { flex: none; width: 74px; border: 0; background: none; padding: 3px 0 0; color: #dbe6ff; cursor: pointer; } .lp-f img { width: 38px; height: 27px; object-fit: cover; border-radius: 4px; display: block; margin: 0 auto; box-shadow: 0 0 0 1.5px #1b1230; } .lp-f i { display: block; margin-top: 4px; font: 500 12px/1.2 var(--font-body, inherit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-f button.on img { box-shadow: 0 0 0 2.5px #ffd65c; } .lp-f button.on i { color: #ffd65c; }
+#scr-board.lap #bdList { flex: none; display: flex; gap: 8px; max-width: none; width: auto; margin: 0 -16px; padding: 3px 16px; overflow: auto hidden; scrollbar-width: none; } #scr-board.lap #bdList .lb-row { flex: none; width: auto; min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: 23px; background: rgba(8, 13, 42, .78); border: 1px solid rgba(255, 255, 255, .16); } #scr-board.lap #bdList .lb-row .bar { display: none; } #scr-board.lap #bdList .lb-row .rk { color: #b9c6ea; } #scr-board.lap #bdList .lb-row .nm { max-width: 120px; } #scr-board.lap #bdList .lb-row .nm small { display: none; } #scr-board.lap #bdList .lb-row.me .v { color: #ffd65c; } #scr-board.lap #bdList .lb-row.on { background: #f2f5ff; color: #0b1430; outline: 0; } #scr-board.lap #bdList .lb-row.on .rk { color: #4a587e; } #scr-board.lap #bdList .lb-row.on.me .v { color: #9a5c00; } #scr-board.lap #bdList .lb-empty { margin: auto; }
+#scr-board.lap .seg { background: rgba(7, 12, 38, .55); } #scr-board.lap #bdFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #scr-board.lap #bdFoot > .btn { margin: 0; width: 100%; } #scr-board.lap #bdFoot > .btn:not(.primary) { background: rgba(14, 26, 70, .85); } #scr-board.lap #bdJoin, #scr-board.lap #bdFoot details { grid-column: 1 / -1; }
+@media (max-height: 700px) { #scr-board.lap { gap: 5px; } #lpSay { min-height: 88px; } #lpSay b { font-size: 18px; } #lpSay span { font-size: 14px; margin-top: 0; } .lp-f { margin-top: 3px; } .lp-f i { font-size: 12px; margin-top: 2px; } #scr-board.lap #bdList .lb-row { min-height: 44px; padding: 3px 11px; } }
 </style>
 <style>
 #upPill { position: absolute; z-index: 5; left: 50%; top: 6px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 6px 5px 16px; border: 0; border-radius: 22px; background: #fff; color: #0b1430; font: 600 15px/1 var(--font-body, inherit); white-space: nowrap; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); cursor: pointer; animation: upIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } #upPill b { background: #fab219; border-radius: 17px; padding: 10px 14px; font-weight: 700; } #upPill[disabled] b { opacity: .6; }
@@ -7835,6 +7846,93 @@ const Rise = {
   }
 };
 Rise.init();
+/* ---------- THE COUNTRIES BOARD, PAINTED: ONCE AROUND THE WORLD (Dec 30) ----------
+   The globe is a little planet and every player sails along its edge. The edge is 197 marks, one for each country; they start at the lighthouse and a full lap is the whole world.
+   A ship sits at its own number. Tap a ship or a name: the globe puts on that player's flags, and below are the ones they have and you don't. */
+const Lap = {
+  on: false || /[?&]lap\b/.test(location.search), raf: 0, u: 1, key: '', bg: null, spots: [], sig: '',
+  FS: `precision highp float; uniform vec2 R, C; uniform float r0, d;
+float h(vec2 q){ q = fract(q * vec2(123.34, 345.45)); q += dot(q, q + 34.345); return fract(q.x * q.y); }
+float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fb(vec2 q){ return n(q) * .5 + n(q * 2.1 + 3.) * .27 + n(q * 4.3 + 7.) * .15 + n(q * 8.7 + 11.) * .08; }
+vec3 sky(float t, float w){ vec3 a = mix(vec3(.30, .62, .88), vec3(1., .80, .56), w), b = mix(vec3(.13, .33, .72), vec3(.93, .50, .46), w), c = mix(vec3(.17, .17, .52), vec3(.48, .24, .54), w), e = vec3(.085, .085, .29), f = vec3(.03, .045, .15);
+ vec3 o = mix(a, b, smoothstep(.10, .24, t)); o = mix(o, c, smoothstep(.30, .46, t)); o = mix(o, e, smoothstep(.52, .78, t)); return mix(o, f, smoothstep(.9, 1.35, t)); }
+void main(){ vec2 q = gl_FragCoord.xy / d, p = q - C; float l = length(p), t = (l - r0) / r0; vec2 dir = p / max(l, 1.); float H = R.y / d, W = R.x / d;
+ float grain = fb(q / vec2(9., 5.)) - .5, wob = fb(q / 34.) - .5, w = smoothstep(-.1, .95, dot(dir, normalize(vec2(.92, -.30))) + wob * .25);
+ float tt = t + wob * .22; vec3 c = sky(tt, w); float pt = fb(q / vec2(80., 44.) + 9.); c = mix(c, sky(tt - .14, w), smoothstep(.53, .55, pt) * .55); c = mix(c, sky(tt + .22, w), smoothstep(.41, .39, pt) * .55); c += grain * .035;
+ vec2 sp = p - vec2(.92, -.30) * r0 * 1.13; float sd = length(sp + grain * 5.); c = mix(c, vec3(1., .82, .55), exp(-sd / 60.) * .7); c = mix(c, vec3(1., .95, .70), smoothstep(37., 35.5, sd));
+ float cb = smoothstep(.05, .13, t) * smoothstep(.52, .34, t); vec2 cq = vec2(atan(p.y, abs(p.x)) * r0 / 30., t * r0 / 15.) + vec2(wob * 2.6, wob * 1.2); float cn = fb(cq + 2.), cl = fb(cq + vec2(-.10, .30) + 2.); vec3 cc = mix(mix(vec3(.50, .54, .82), vec3(.80, .58, .72), w), vec3(1., .95, .90), smoothstep(-.02, .015, cn - cl)); c = mix(c, vec3(.30, .27, .52), smoothstep(.555, .570, cn) * cb * .4); c = mix(c, cc, smoothstep(.572, .590, cn) * cb);
+ float left = smoothstep(.25, -.5, dir.x); for (int k = 0; k < 2; k++) { float fk = float(k), a = atan(p.y, -p.x), cy = .60 + fk * .22 + sin(a * 5. + fk * 2.) * .07 + sin(a * 13.) * .02, up = t - cy; if (up > 0.) { float ray = .4 + .6 * n(vec2(a * 34. + fk * 40., 1.)), g = exp(-up / (.09 + ray * .17)) * smoothstep(0., .03, up) * ray * left; c += mix(vec3(.18, .95, .62), vec3(.62, .24, .88), smoothstep(.03, .42, up)) * g * .75; } }
+ for (int k = 0; k < 2; k++) { float g = k == 0 ? 15. : 31.; vec2 i = floor(q / g), o = vec2(h(i + float(k)), h(i + 9.)) * .7 + .15; float s = h(i + 3.7), m = length(q - (i + o) * g); c += vec3(1., .96, .86) * smoothstep(k == 0 ? .9 : 1.7, .1, m) * step(k == 0 ? .52 : .60, s) * smoothstep(.40, .95, t) * (.5 + s * .5); }
+ c = mix(c, vec3(.035, .055, .14), smoothstep(40., 0., H - q.y)); c = mix(c, vec3(.035, .055, .15), smoothstep(-r0 * 1.42, -r0 * 1.95, p.y)); gl_FragColor = vec4(c, 1.); }`,
+  // the painting, once for each size
+  back(W, H, cx, cy, r) {
+    const d = Math.min(2, devicePixelRatio || 1), key = [W, H, cx, cy, r, d].join(); if (key === this.key) return this.bg; const out = document.createElement('canvas'); out.width = W * d; out.height = H * d; const o = out.getContext('2d'); let ok = false;
+    try { const c = document.createElement('canvas'); c.width = W * d; c.height = H * d; const g = c.getContext('webgl', { antialias: false, preserveDrawingBuffer: true }); if (g) {
+      const P = g.createProgram(), sh = (t, s) => { const x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); g.attachShader(P, x); }; sh(g.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'); sh(g.FRAGMENT_SHADER, this.FS); g.linkProgram(P);
+      if (g.getProgramParameter(P, g.LINK_STATUS)) { g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const at = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(at); g.vertexAttribPointer(at, 2, g.FLOAT, false, 0, 0); g.viewport(0, 0, c.width, c.height); const u = (k, ...v) => g['uniform' + v.length + 'f'](g.getUniformLocation(P, k), ...v); u('R', c.width, c.height); u('C', cx, H - cy); u('r0', r); u('d', d); g.drawArrays(g.TRIANGLES, 0, 3); o.drawImage(c, 0, 0); ok = true; } else window.__lapErr = g.getProgramInfoLog(P) || 'link';
+      const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) { window.__lapErr = String(e); }
+    if (!ok) { o.scale(d, d); const L = o.createRadialGradient(cx, cy, r, cx, cy, r * 2.4); [['#7fb9e6', 0], ['#2f62b8', .16], ['#3b2c80', .34], ['#171a4c', .6], ['#090e26', 1]].forEach(([c, v]) => L.addColorStop(v, c)); o.fillStyle = L; o.fillRect(0, 0, W, H); }
+    this.key = key; return (this.bg = out);
+  },
+  // a picture still on its way: draw again once it is here
+  img(src, key) { const i = Scene.img(src, key); if (!i) { clearTimeout(this.late); this.late = setTimeout(() => { if (current === 'board' && !this.raf) this.draw(1); }, 150); } return i; },
+  // everyone on the lap: you, the one you tapped, the first three and your neighbours get a ship; the rest a bead at their own mark
+  crew() {
+    const R = Board.rows || [], me = R.find(p => p.me), i = R.indexOf(me), sel = R.find(p => p.key === Board.sel), pri = (this.r < 75 ? [me, sel, R[0]] : [me, sel, R[0], R[1], R[2], R[i - 1], R[i + 1]]).filter((p, k, a) => p && (p.m || p === me) && a.indexOf(p) === k), put = [], A = m => m / 197 * 360;
+    pri.forEach(p => { const t = A(p.m); let best = null; for (let s = 0; s <= 15 && best === null; s += .5) for (const a of [t - s, t + s]) if (a >= 15 && a <= 345 && put.every(o => Math.abs(o.a - a) >= 18 && (o.p.m === p.m || (o.p.m > p.m) === (o.a > a)))) { best = a; break; } if (best !== null) put.push({ p, a: best, t }); });
+    return { put, dots: R.filter(p => p.m && !put.some(o => o.p === p)), port: R.filter(p => !p.m && !p.me).length };
+  },
+  size() { const s = $('#scr-board'), b = $('#bdGlobe').getBoundingClientRect(), o = s.getBoundingClientRect(), W = s.clientWidth, r = Math.round(Math.min(W * .285, b.height / 3.42)); return { W, H: s.clientHeight, cx: Math.round(b.left + b.width / 2 - o.left), cy: Math.round(b.top - o.top + b.height * .505), r, bh: b.height }; },
+  draw(u) {
+    if (current !== 'board') return; const s = $('#lpScene'), Z = this.size(); if (!s || Z.bh < 60) return; this.u = u; const { W, H, cx, cy, r } = Z; this.r = r; const d = Math.min(2, devicePixelRatio || 1), cb = $('#lpBack'), cf = $('#lpFront'), box = $('#playGlobe'), hh = Math.round(r / .44);
+    if (box.style.getPropertyValue('--gh') !== hh + 'px') { box.style.setProperty('--gh', hh + 'px'); box.style.setProperty('--gr', r + 'px'); }
+    const bg = this.back(W, H, cx, cy, r); if (cb.width !== bg.width || cb.height !== bg.height || this.shown !== this.key) { cb.width = bg.width; cb.height = bg.height; cb.getContext('2d').drawImage(bg, 0, 0); this.shown = this.key; }
+    if (cf.width !== W * d || cf.height !== H * d) { cf.width = W * d; cf.height = H * d; } const g = cf.getContext('2d'), I = Scene.INK, rad = a => (a - 90) * Math.PI / 180, on = (a, q) => [cx + Math.cos(rad(a)) * q, cy + Math.sin(rad(a)) * q], font = getComputedStyle($('#scr-board h2')).fontFamily; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round';
+    const ring = (q, w, c, a = 0, b = 360) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, q, rad(a), rad(b)); g.stroke(); };
+    // the sea it all sails on
+    g.lineCap = 'butt'; ring(r + 4, 15, I); ring(r + 4, 12, '#1d5f9c'); ring(r + 7.5, 4.5, '#3f97c9'); ring(r + 1, 3, '#154a80');
+    const R = this.crew(), me = R.put.find(o => o.p.me), k = o => Math.min(1, u * 1.0) * o;
+    // 197 marks, one for each country; yours are gold
+    const mine = me ? me.p.m : 0, sel = R.put.find(o => o.p.key === Board.sel), sm = sel ? sel.p.m : 0; for (let i = 1; i <= 197; i++) { const a = i / 197 * 360, z = sel && !sel.p.me && i <= k(sm), q = !z && i <= k(mine), [x1, y1] = on(a, r + 1.2), [x2, y2] = on(a, r + 7.2); g.strokeStyle = q ? '#ffd65c' : z ? '#fff' : 'rgba(255,255,255,.30)'; g.lineWidth = q ? 2.5 : z ? 2.2 : 1.1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+    g.lineCap = 'round';
+    const at = (a, q, z, f) => { const [x, y] = on(a, q); g.save(); g.translate(x, y); g.rotate(a * Math.PI / 180); g.scale(z, z); f(); g.restore(); }, sh = (D, c) => { const q = new Path2D(D); if (c) { g.fillStyle = c; g.fill(q); } g.stroke(q); }, B = r / 108;
+    // the lighthouse: every lap starts and ends here
+    at(0, r + 7, B, () => { g.strokeStyle = I; g.lineWidth = 1.7; const L = g.createLinearGradient(0, -37, 46, -37); L.addColorStop(0, 'rgba(255,232,140,.75)'); L.addColorStop(1, 'rgba(255,232,140,0)'); g.fillStyle = L; g.beginPath(); g.moveTo(2, -38); g.lineTo(48, -47); g.lineTo(48, -27); g.fill(); sh('M-17 3q4-9 11-8q6-5 12 0q8-1 11 8z', '#7a8f6a'); sh('M-7-4l2-27h10l2 27z', '#fff6ea'); g.fillStyle = '#e2574a'; g.fill(new Path2D('M-6.300-13l.7-8h11.200l.7 8z')); sh('M-7-4l2-27h10l2 27z'); sh('M-4.500-31v-8h9v8z', '#ffe27a'); sh('M-7-39q7-9 14 0z', '#e2574a'); });
+    if (R.port) for (let i = 0; i < Math.min(5, R.port); i++) at(-9 - i * 6.5, r + 9, B, () => { g.strokeStyle = I; g.lineWidth = 1.4; sh('M-6 0h12l-3 5h-6z', '#a8703c'); sh('M0-1v-11l6 9z', '#fff6ea'); });
+    R.dots.forEach(p => { if (p.m > k(p.m) + .01) return; const [x, y] = on(p.m / 197 * 360, r + 13); g.fillStyle = '#fff'; g.strokeStyle = I; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); g.stroke(); });
+    // the ships
+    this.spots = []; const order = [...R.put].sort((a, b) => (a.p.me ? 1 : 0) - (b.p.me ? 1 : 0) || a.p.m - b.p.m); order.forEach(o => { const p = o.p, a = o.a * u, big = p.me || p.key === Board.sel ? 1 : .86, im = this.img(Scene.boat(p.c), 'b' + (Scene.CONT[p.c] || '')), f = Flags.d && Flags.d[(p.c || '').toLowerCase()], fi = f && this.img('data:image/svg+xml,' + encodeURIComponent(f), 'f' + p.c), bw = 50;
+      at(a, r + 6, B * big, () => { if (p.me) { const G = g.createRadialGradient(0, -22, 4, 0, -22, 42); G.addColorStop(0, 'rgba(255,214,92,.75)'); G.addColorStop(1, 'rgba(255,214,92,0)'); g.fillStyle = G; g.fillRect(-44, -66, 88, 88); } if (im) { const bh = bw * im.naturalHeight / im.naturalWidth; if (u < 1) { g.rotate(Math.sin(u * 26) * .06); } g.drawImage(im, -bw / 2, -bh * .885 - 1, bw, bh); } 
+        g.strokeStyle = I; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -40); g.lineTo(0, -66); g.stroke(); g.strokeStyle = '#d8a562'; g.lineWidth = 1.3; g.stroke(); if (fi) { const fw = 25, fh = 17; for (let i = 0; i < 12; i++) g.drawImage(fi, i / 12 * fi.naturalWidth, 0, fi.naturalWidth / 12, fi.naturalHeight, i * fw / 12, -67 + Math.sin(i * .55 + u * 9) * 1.4 * (i / 11), fw / 12 + .4, fh); g.beginPath(); for (let i = 0; i <= 12; i++) g[i ? 'lineTo' : 'moveTo'](i * fw / 12, -67 + Math.sin(i * .55 + u * 9) * 1.4 * (i / 11)); for (let i = 12; i >= 0; i--) g.lineTo(i * fw / 12, -50 + Math.sin(i * .55 + u * 9) * 1.4 * (i / 11)); g.closePath(); g.strokeStyle = I; g.lineWidth = 1.4; g.stroke(); } 
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-26, 2); g.quadraticCurveTo(-8, 6, 0, 3); g.quadraticCurveTo(9, 0, 24, 3); g.stroke(); });
+      const t = String(Math.round(p.m * u)), px = Math.round((p.me ? 25 : 20) * clamp(B, .76, 1)); g.font = `700 ${px}px ${font}`; const q = r + 6 + 57 * B * big, off = (g.measureText(t).width / 2 + 7) / q * 180 / Math.PI, [x, y] = on(a - off, q), [hx, hy] = on(a, r + 34 * B); this.spots.push({ k: p.key, x: hx, y: hy }); g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(t).width / 2 + 5, X = clamp(x, tw, W - tw); g.lineWidth = 5; g.strokeStyle = 'rgba(12,10,38,.85)'; g.strokeText(t, X, y); g.fillStyle = p.me ? '#ffd65c' : '#fff'; g.fillText(t, X, y); g.textBaseline = 'alphabetic'; });
+    if (u >= 1) this.hits();
+  },
+  hits() { const h = $('#lpHits'); h.innerHTML = this.spots.map(o => `<button data-k="${o.k}" tabindex="-1" aria-hidden="true" style="left:${(o.x - 24).toFixed(0)}px;top:${(o.y - 24).toFixed(0)}px"></button>`).join(''); $$('button', h).forEach(b => { b.onclick = () => this.tap(b.dataset.k); }); },
+  tap(k) { const p = (Board.rows || []).find(p => p.key === k); if (p) { Board.pick(p); const b = $(`#bdList .lb-row[data-k="${k}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); } },
+  sail() { cancelAnimationFrame(this.raf); this.raf = 0; if (REDUCED) return this.draw(1); const t0 = performance.now(), go = t => { if (current !== 'board') { this.raf = 0; return; } const v = clamp((t - t0 - 250) / 1700, 0, 1), u = v < .5 ? 4 * v * v * v : 1 - Math.pow(2 - 2 * v, 3) / 2; this.draw(u); if (v < 1) this.raf = requestAnimationFrame(go); else this.raf = 0; }; this.draw(0); this.raf = requestAnimationFrame(go); },
+  // under the picture: who this is, and what they have that you don't
+  say() {
+    const R = Board.rows || [], p = R.find(x => x.key === Board.sel), me = R.find(x => x.me), e = $('#lpSay'); if (!p || !me) { e.innerHTML = ''; return; } const had = new Set(me.has), nm = q => esc(Names.of(q)), only = q => q.has.filter(i => !had.has(i)).sort((a, b) => item('world', a).name.localeCompare(item('world', b).name)); let head, sub, list = [];
+    if (p.me) { const up = R[R.indexOf(me) - 1], down = R[R.indexOf(me) + 1], rival = R.filter(q => !q.me).map(q => [q, only(q).length]).sort((a, b) => b[1] - a[1])[0]; head = me.rk === 1 && me.m ? 'You lead the world' : me.m ? `${me.m} of 197` : 'Still in the harbor'; sub = rival && rival[1] ? `${nm(rival[0])} knows ${rival[1]} you don't` : up ? (up.m > me.m ? `${up.m - me.m} behind ${nm(up)}` : `Level with ${nm(up)}`) : down ? `${me.m - down.m} clear of ${nm(down)}` : `${197 - me.m} left to go once around`; if (rival && rival[1]) list = only(rival[0]); }
+    else { list = only(p); head = nm(p); sub = !p.m ? 'Still in the harbor' : list.length ? `Knows ${list.length} you don't` : 'You know every one of theirs'; }
+    e.innerHTML = `<b>${head}</b><span>${sub}</span><div class="lp-f">${list.map(i => `<button data-i="${i}" aria-label="${esc(item('world', i).name)}"><img alt="" src="${Flags.d ? Flags.src(i) : ''}"><i>${esc(item('world', i).name)}</i></button>`).join('')}</div>`; e.classList.toggle('bare', !list.length);
+    $$('button', e).forEach(b => { b.onclick = () => { $$('button', e).forEach(x => x.classList.toggle('on', x === b)); HomeGlobe.turn((FLAGS[b.dataset.i] || '').toUpperCase()); }; });
+  },
+  init() {
+    if (!this.on) return; const s = $('#scr-board'), B = Board, o = { paint: B.paint, pick: B.pick, open: B.open }; s.classList.add('lap'); const sc = document.createElement('div'); sc.id = 'lpScene'; sc.innerHTML = '<canvas id="lpBack" aria-hidden="true"></canvas>'; s.prepend(sc); const fr = document.createElement('canvas'); fr.id = 'lpFront'; fr.setAttribute('aria-hidden', 'true'); $('#bdGlobe').after(fr); const h = document.createElement('div'); h.id = 'lpHits'; fr.after(h); const sy = document.createElement('div'); sy.id = 'lpSay'; h.after(sy);
+    B.open = function (...a) { Lap.sig = ''; return o.open.apply(this, a); };
+    B.pick = function (p) { o.pick.call(this, p); Lap.say(); if (!Lap.raf && Lap.sig) Lap.draw(1); };
+    B.paint = function () {
+      const d = this.data, S = Daily.load(); if (d) { const rows = d.top.map(p => Object.assign({ key: 'r' + p.rk }, p)), mine = this.mine(); if (!rows.some(p => p.me)) rows.push({ key: 'me', c: S.c, has: mine, m: mine.length, rk: d.me ? d.me.rk : 0, me: true, out: !d.me }); this.rows = rows; } else this.rows = [];
+      Lap.hold = true; o.paint.call(this); Lap.hold = false; const j = $('#bdName'), f = $('#bdFoot'); if (j) { j.classList.remove('primary'); const b = document.createElement('button'); b.className = 'btn primary'; b.id = 'lpPlay'; b.textContent = 'Learn more'; b.onclick = () => { showScreen('play'); $('#goBtn').click(); }; j.after(b); } $$('#bdList .lb-row').forEach(b => { const x = b.onclick; b.onclick = () => { x(); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' }); }; });
+      Lap.say(); const sig = this.rows.map(p => p.key + p.m).join(); if (sig && sig !== Lap.sig) { Lap.sig = sig; Lap.sail(); const m = $('#bdList .on'); if (m) m.scrollIntoView({ inline: 'center', block: 'nearest' }); } else if (!Lap.raf) Lap.draw(1);
+    };
+    window.addEventListener('resize', () => { if (current === 'board' && !Lap.raf) Lap.draw(1); });
+  }
+};
+Lap.init();
 const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
@@ -7877,13 +7975,13 @@ if (true || /[?&]hill\b/.test(location.search)) document.documentElement.classLi
 Doors.init();
 { const h = Daily.home; Daily.home = function () { h.call(this); Doors.paint(); }; }
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED || Grab.NOW || TryEnd.NOW); Grab.direct(); TryEnd.start();
-window.__atlas = { Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
+window.__atlas = { Lap, Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
 /* ---------- UPDATE READY (Dec 30) ----------
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: 'ca5e274a13', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: '1f248e4114', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
