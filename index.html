@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build 1ef6bf2ade -->
+<!DOCTYPE html><!-- build 7aced01f06 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1019,7 +1019,7 @@ body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6;
 #scr-play.art .hd-best { position: absolute; right: 9px; top: 8px; font: 700 12px/1 var(--font-body, inherit); color: #fff; background: rgba(8, 10, 34, .62); border-radius: 9px; padding: 4px 7px; }
 #bgStrip button { background: var(--panel); border: 0; border-radius: 16px; color: var(--text); min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 7px; text-align: left; font: inherit; min-width: 0; cursor: pointer; } #bgStrip button[hidden] { display: none; } #bgStrip canvas { width: 48px; height: 48px; flex: none; } #bgNext { flex: 1; } #bgNext span { min-width: 0; } #bgNext b { display: block; font: 700 16px/1.15 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #bgNext i { font-style: normal; font-size: 13px; color: #fab219; }
 #bgAll { flex: none; gap: 0 !important; } #bgAll canvas { width: 34px; height: 34px; margin-right: -9px; } #bgAll span { margin-left: 17px; font-size: 13px; color: var(--muted); white-space: nowrap; } #bgAll span b { color: #fab219; font: 700 18px/1 var(--font-display); } #bgAll > span:first-child { margin-left: 5px; }
-.dz { position: fixed; inset: 0; z-index: 300; background-size: cover; background-position: center; pointer-events: none; will-change: transform, opacity; }
+.en { position: fixed; inset: 0; z-index: 300; overflow: hidden; transform-origin: 0 0; background: var(--ink); will-change: transform, opacity; } .en i { position: absolute; left: 0; top: 0; transform-origin: 0 0; background-size: cover; background-position: center; will-change: transform, opacity; } .dz { position: fixed; inset: 0; z-index: 300; background-size: cover; background-position: center; pointer-events: none; will-change: transform, opacity; }
 @media (max-height: 720px) { #scr-play.art #goBtn { min-height: 48px !important; } #scr-play.art #trialBtn, #scr-play.art #duelBtn { min-height: 92px !important; } #scr-play.art #ladderBtn, #scr-play.art #dailyBtn, #scr-play.art #pracBtn { min-height: 78px !important; } #bgStrip button { min-height: 52px; } #bgStrip canvas { width: 40px; height: 40px; } }
 @media (max-height: 620px) { #scr-play.art { gap: 6px; } #scr-play.art .front { gap: 6px; } #scr-play.art #goBtn { min-height: 44px !important; } #scr-play.art #trialBtn, #scr-play.art #duelBtn { min-height: 78px !important; } #scr-play.art #ladderBtn, #scr-play.art #dailyBtn, #scr-play.art #pracBtn { min-height: 64px !important; font-size: 15px; } #bgStrip button { min-height: 46px; } #bgAll canvas { display: none; } #bgAll span { margin-left: 5px; } }
 /* no bottom bar: its two doors sit beside the globe */
@@ -4150,6 +4150,29 @@ const Sound = (() => {
     burp(t, v) { tone(t, 0.42, { type: 'sawtooth', f0: 104, f1: 62, peak: 0.34 * v, lp: 520, a: 0.03 }); tone(t + 0.05, 0.34, { type: 'square', f0: 78, f1: 49, peak: 0.12 * v, lp: 380, a: 0.03 }); },
     win(t, v) { [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.09, 0.5, { type: 'triangle', f0: f, peak: 0.14 * v, lp: 3000 })); }
   };
+  /* ---------- real recordings for the painted endings ----------
+     One small file (music/endings.mp3, every recording CC0; see notes/atlas-recall-paint/sound). Fetched after the first touch.
+     Until it is here an ending has the sea picture and the music, never the old beeps. */
+  const Real = (() => {
+    const FILE = 'music/endings.mp3', AT = {"creak": [[0.12, 1.2245], [1.4645, 1.8945], [3.479, 1.5405]], "splash": [[5.1395, 1.7], [6.9595, 1.5], [8.5795, 1.2]], "crack": [[9.8995, 0.879], [10.8985, 0.9573], [11.9758, 0.4864]], "boom": [[12.5823, 1.4036]], "slam": [[14.1059, 0.4433], [14.6692, 0.4066]], "rumble": [[15.1958, 2.3]], "burst": [[17.6158, 2.4]], "roar": [[20.1358, 2.2]], "bubbles": [[22.4558, 1.7], [24.2758, 1.5]], "pop": [[25.8958, 0.2555], [26.2713, 0.7241]], "fall": [[27.1154, 1.9]], "bell": [[29.1354, 1.145]], "fire": [[30.4004, 0.6901], [31.2105, 0.5962]], "sea": [[31.9268, 8.9069]]}, GROUP = { crack: 'wood', slam: 'wood', boom: 'low', rumble: 'low', roar: 'voice', creak: 'creak', splash: 'water', burst: 'water', bubbles: 'under', pop: 'pop', fire: 'fire' }, REST = { wood: .16, low: .5, voice: 2, creak: 1.1, water: .32, under: .9, pop: .22, fire: .2 };
+    let buf = null, asked = null, end = null, loop = null, turn = {}, last = {};
+    const load = () => asked || (asked = fetch(FILE).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; (O ? new O(1, 1, 48000) : ctx).decodeAudioData(a, y, n); })).then(b => { buf = b; }).catch(() => { asked = null; }));
+    const ready = () => on && buf && ctx && ctx.state === 'running' && document.visibilityState !== 'hidden';
+    function one(c, to, name, v, t, loops) {
+      const L = AT[name], i = turn[name] = ((turn[name] === undefined ? -1 : turn[name]) + 1) % L.length, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = v; s.connect(g); g.connect(to);
+      if (loops) { s.loop = true; s.loopStart = L[i][0] + .03; s.loopEnd = L[i][0] + L[i][1] + .0; s.start(t, s.loopStart); } else { s.playbackRate.value = name === 'fall' ? 1 : .96 + Math.random() * .08; s.start(t, L[i][0], L[i][1] + .06); } return { s, g };
+    }
+    // the same kind of sound never lands on top of itself: two hits together are one hit
+    const busy = (name, t) => { const k = GROUP[name]; if (!k) return false; if (t - (last[k] === undefined ? -9 : last[k]) < REST[k]) return true; last[k] = t; return false; };
+    // turned down, evened out a little, then a hard stop so a big hit can never distort (measured: peaks under .9 on every ending)
+    function open(c, to) { const m = c.createGain(), k = c.createDynamicsCompressor(), g = c.createGain(), w = c.createWaveShaper(), N = 1025, q = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 2, y = Math.abs(x); q[i] = Math.sign(x) * (y < .5 ? y : .5 + .4 * Math.tanh((y - .5) / .4)); }
+      m.gain.value = .6; k.threshold.value = -12; k.knee.value = 8; k.ratio.value = 2.2; k.attack.value = .006; k.release.value = .22; g.gain.value = .6; w.curve = q; m.connect(k); k.connect(g); g.connect(w); w.connect(to); return m; }
+    function start() { stop(); last = {}; if (!ready()) { load(); return; } try { end = open(ctx, ctx.destination); loop = one(ctx, end, 'sea', .0001, ctx.currentTime, true); loop.g.gain.setTargetAtTime(1, ctx.currentTime, .35); } catch (e) { } }
+    function stop() { if (!end) return; const m = end, s = loop; end = loop = null; try { m.gain.setTargetAtTime(.0001, ctx.currentTime, .16); if (s) s.s.stop(ctx.currentTime + 1); setTimeout(() => m.disconnect(), 1200); } catch (e) { } }
+    function play(name, v = 1) { if (name === 'win') { Music.duck(false); return; } if (!end || !ready() || !AT[name] || only || busy(name, ctx.currentTime)) return; try { one(ctx, end, name, Math.min(1.25, v), ctx.currentTime + .005); } catch (e) { } }
+    let only = false;
+    return { load, start, stop, play, one, open, busy, AT, reset() { last = {}; turn = {}; }, get buf() { return buf; }, get sea() { return only; }, set sea(v) { only = !!v; } };
+  })();
   function play(name, v = 1, delay = 0) {
     if (name === 'wrong') fell();
     const c = ac(); if (!c || c.state !== 'running' || !S[name] || document.visibilityState === 'hidden') return;      // never queue sound up for later: late sound is worse than none
@@ -4180,10 +4203,10 @@ const Sound = (() => {
      Fetched once, after the first touch. The next pass is laid over the tail of the last one on the beat, so there is no gap or click.
      If the file cannot be fetched there is simply no music; the game never waits for it. */
   const Music = (() => {
-    /* A song for each mode (Daniel, Dec 30). All public domain (CC0), no credit needed: see notes/atlas-recall-songs. The shanty is the only one fetched as the page opens; each other song is fetched the first time its mode is opened and kept for offline.
+    /* A song for each mode (Daniel, Dec 30). All public domain (CC0), no credit needed: see notes/atlas-recall-songs. Only the opening song is fetched as the page opens; each other song is fetched the first time its mode is opened and kept for offline.
        Each plays from the top once, then goes round between a and b (measured: the same music at both). Until a song has arrived, or if it cannot be fetched, whatever was playing carries on. */
     const ON = false || /[?&]songs\b/.test(location.search), LEVEL = 0.32, LOW = 0.1, LAP = 0.06;
-    const SONGS = { home: { f: 'music/shanty.mp3', a: 5.797, b: 26.139, k: 0 }, trial: { f: 'music/trial.mp3', a: 6.9507, b: 35.9292, k: 0 }, grab: { f: 'music/grab.mp3', a: 0.4, b: 12.00998, k: 0 }, duel: { f: 'music/duel.mp3', a: 6.4, b: 113.05889, k: 0 }, ladder: { f: 'music/ladder.mp3', a: 0.4, b: 68.48512, k: 3 }, voyage: { f: 'music/voyage.mp3', a: 13.045, b: 61.04457, k: 1 }, daily: { f: 'music/daily.mp3', a: 0.4, b: 56.70771, k: -4 } };      // k: how far the right-answer notes move to sit in this song's key
+    const SONGS = { home: ON ? { f: 'music/opening.mp3', a: 0.4, b: 56.70771, k: -4 } : { f: 'music/shanty.mp3', a: 5.797, b: 26.139, k: 0 }, trial: { f: 'music/trial.mp3', a: 6.9507, b: 35.9292, k: 0 }, grab: { f: 'music/grab.mp3', a: 0.4, b: 12.00998, k: 0 }, duel: { f: 'music/duel.mp3', a: 6.4, b: 113.05889, k: 0 }, ladder: { f: 'music/ladder.mp3', a: 0.4, b: 68.48512, k: 3 }, voyage: { f: 'music/voyage.mp3', a: 13.045, b: 61.04457, k: 1 }, daily: { f: 'music/shanty.mp3', a: 5.797, b: 26.139, k: 0 } };      // k: how far the right-answer notes move to sit in this song's key
     let timer = null, low = false, hushed = false, song = 'home', pick = () => 'home'; const bufs = {}, asked = {}, sour = {}, voices = {}, at = () => hushed ? 0.0001 : low ? LOW : LEVEL;
     // Unpacking needs no touch, so the first tap only has to press play.
     const unpack = () => { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; return O ? new O(1, 1, 48000) : ctx; };
@@ -4216,7 +4239,7 @@ const Sound = (() => {
     function stop() { if (!timer) return; clearInterval(timer); timer = null; const now = ctx.currentTime; try { bus.gain.cancelScheduledValues(now); bus.gain.setTargetAtTime(0.0001, now, 0.12); Object.keys(voices).forEach(k => { voices[k].live.forEach(x => x.stop(now + 0.7)); delete voices[k]; }); } catch (e) { } }
     function duck(yes) { low = yes; if (timer) try { bus.gain.setTargetAtTime(at(), ctx.currentTime, 0.5); } catch (e) { } }
     function hush(yes) { hushed = yes; if (timer) try { bus.gain.cancelScheduledValues(ctx.currentTime); bus.gain.setTargetAtTime(at(), ctx.currentTime, yes ? 0.12 : 0.7); } catch (e) { } }
-    return { ON, go, stop, duck, hush, ready: () => { load('home').catch(() => { }); }, by(f) { pick = f; }, get shift() { return SONGS[song].k; }, get info() { return { playing: !!timer, loaded: !!bufs[song], passes: Object.values(voices).reduce((n, v) => n + v.live.length, 0), level: bus ? bus.gain.value : 0, low, song, voices: Object.fromEntries(Object.values(voices).map(v => [v.n, +v.g.gain.value.toFixed(3)])), kept: Object.keys(bufs) }; } };
+    return { ON, want: n => { if (ON) want(n); }, go, stop, duck, hush, ready: () => { load('home').catch(() => { }); }, by(f) { pick = f; }, get shift() { return SONGS[song].k; }, get info() { return { playing: !!timer, loaded: !!bufs[song], passes: Object.values(voices).reduce((n, v) => n + v.live.length, 0), level: bus ? bus.gain.value : 0, low, song, voices: Object.fromEntries(Object.values(voices).map(v => [v.n, +v.g.gain.value.toFixed(3)])), kept: Object.keys(bufs) }; } };
   })();
   if (on && tune) Music.ready();
   function set(v) { on = v !== '0'; tune = v === '1'; try { localStorage.setItem(KEY, v); } catch (e) { } if (!on) water(false); if (!on || !tune) Music.stop(); if (on) wake(); paint(); }
@@ -4233,7 +4256,7 @@ const Sound = (() => {
     try { list.forEach(c => S[c[1]](0.01 + c[0], c[2] === undefined ? 1 : c[2])); } finally { [ctx, out, hiss] = keep; }
     return (await off.startRendering()).getChannelData(0);
   }
-  return { right, fell, get run() { return run; }, play, water, set, button, render, music: Music, names: Object.keys(S), get on() { return on; }, get mode() { return mode(); } };
+  return { real: Real, right, fell, get run() { return run; }, play, water, set, button, render, music: Music, names: Object.keys(S), get on() { return on; }, get mode() { return mode(); } };
 })();
 // what is heard in each film, and when (the same marks the pictures were drawn from)
 const FILM_SND = {
@@ -4783,7 +4806,7 @@ void main(){
 const HomeGlobe = (() => {
   const box = $('#playGlobe'), none = { aim() { }, flags() { }, wear() { }, turn() { }, can() { return false; }, g() { return null; }, start() { }, goTo() { }, look() { }, z() { return 1; }, kick() { }, ease() { }, zoomBy() { }, poke() { }, rest() { }, face() { } }; if (!box) return none;
   const cv = box.querySelector('canvas.g2'), ctx = cv.getContext('2d'), grat = d3.geoGraticule10(), cvg = box.querySelector('canvas.g3');
-  let turnT = 0, fl = false, flagKey = '', flagCv = null, flagFor = null, G3 = null, GEO_W = null, landCv = null, landT = 0, frameN = 0;
+  let turnT = 0, fl = false, flagKey = '', flagCv = null, flagFor = null, G3 = null, GEO_W = null, landCv = null, landT = 0, frameN = 0, landKey = '', worn3 = '';      // landKey: which picture is painted; worn3: what the globe has on, plain or flags
   let W = 0, H = 0, DPR = 1, RR = 0, seaIm = null, shIm = null, c1 = null, c2 = null, shapes = null, groups = [];
   let want = { lon: 15, lat: 16, zoom: 1, spin: true }, lon = -60, lat = 16, zoom = 1, cfg = null;
   let raf = 0, seen = false, last = 0, drag = null, still = false, ready = false, held = false;      // held: the opening is playing over it, so it waits
@@ -4813,15 +4836,15 @@ const HomeGlobe = (() => {
     shapes.forEach(s => { const col = s.cid ? (lit.has(s.cid) ? KHEX[s.cont] : '#56616b') : '#3a4148'; let a = by.get(col); if (!a) by.set(col, a = []); a.push(...s.polys); });
     groups = [...by].map(([col, polys]) => ({ col, geo: { type: 'MultiPolygon', coordinates: polys } }));
     // for the sharp globe: one flat picture of the world, each country in its colour, full outlines, thin borders
-    if (G3 && GEO_W) { clearTimeout(landT); landT = setTimeout(() => {
+    if (G3 && GEO_W) { clearTimeout(landT); const key = cfg.scope + '|' + cfg.setId; if (key === landKey && worn3 === 'plain' && !fl) { kick(); return; } landT = setTimeout(() => {
       const [w, h] = G3.landSize; if (!landCv) { landCv = document.createElement('canvas'); landCv.width = w; landCv.height = h; }
       const c = landCv.getContext('2d'), proj = d3.geoEquirectangular().scale(w / (2 * Math.PI)).translate([w / 2, h / 2]), path = d3.geoPath(proj, c), cols = new Map();
-      GEO_W.shapes.forEach(s => { const col = s.cid ? (lit.has(s.cid) ? KHEX[item('world', s.cid).cont] : '#56616b') : '#3a4148'; let a = cols.get(col); if (!a) cols.set(col, a = []); a.push(s.geo); });
+      if (landKey !== key) { GEO_W.shapes.forEach(s => { const col = s.cid ? (lit.has(s.cid) ? KHEX[item('world', s.cid).cont] : '#56616b') : '#3a4148'; let a = cols.get(col); if (!a) cols.set(col, a = []); a.push(s.geo); });
       c.clearRect(0, 0, w, h); c.lineJoin = 'round';
       cols.forEach((geos, col) => { c.beginPath(); geos.forEach(g => path(g)); c.fillStyle = col; c.fill(); });
-      c.beginPath(); GEO_W.shapes.forEach(s => path(s.geo)); c.strokeStyle = 'rgba(11, 30, 46, 0.5)'; c.lineWidth = w / 2048 * 0.7; c.stroke();
-      G3.setLand(landCv); kick();
-      if (fl) wearAll(w, h).then(cv => { if (cv && fl) { G3.setLand(cv); kick(); } }).catch(() => { });
+      c.beginPath(); GEO_W.shapes.forEach(s => path(s.geo)); c.strokeStyle = 'rgba(11, 30, 46, 0.5)'; c.lineWidth = w / 2048 * 0.7; c.stroke(); }
+      if (landKey !== key || worn3 !== 'plain') { G3.setLand(landCv); landKey = key; worn3 = 'plain'; } kick();
+      if (fl) wearAll(w, h).then(cv => { if (cv && fl) { G3.setLand(cv); worn3 = 'flags'; kick(); } }).catch(() => { });
     }, 30); }
   }
   // a country wears its flag once you have mastered it in the Map game (right first try, no hint, the last two times it came up)
@@ -4850,9 +4873,11 @@ const HomeGlobe = (() => {
     el.appendChild(box); worn = null; fl = false; flagKey = '';
     game = { inSet, onTap, onTerr, state: new Map(), named: [], ring: null, flash: new Map(), pop: null, ripple: null, emb: game ? game.emb : true, items: null };
     cfg = { scope: 'world', setId: 'world' }; regroup(); want = { lon, lat, zoom: 1, spin: false }; zoom = 1; tgt = { lon: Math.abs(angle(lon, 15)) < 60 ? lon : 15, lat: 12, zoom: 1 }; vel = null;
-    game.items = ITEMS.world.map(it => { const g = GEO_W.info.get(it.id), c = g.main ? d3.geoCentroid(g.main) : g.geoC; return { id: it.id, cont: it.cont, c, deg: g.main ? Math.sqrt(d3.geoArea(g.main)) : 0, sh: GEO_W.shapes.filter(s => s.cid === it.id) }; });
+    game.items = middles();
     still = false; kick(); setTimeout(() => { if (GEO_W) within([0, 0]); }, 300);      // worked out ahead of the first tap
   }
+  let mids = null; const middles = () => mids || (mids = ITEMS.world.map(it => { const g = GEO_W.info.get(it.id), c = g.main ? d3.geoCentroid(g.main) : g.geoC; return { id: it.id, cont: it.cont, c, deg: g.main ? Math.sqrt(d3.geoArea(g.main)) : 0, sh: GEO_W.shapes.filter(s => s.cid === it.id) }; }));
+  const warm = () => { if (GEO_W && ITEMS.world) { middles(); setTimeout(() => within([0, 0]), 120); } };
   const itemOf = id => game && game.items.find(x => x.id === id);
   const px = o => o.deg * base() * zoom, bead = o => px(o) < 11, CLOSE = 2.6;      // the marker on a tiny country only comes out once you have zoomed in to it (Daniel, Dec 28: they were hit by accident)
   const projNow = () => d3.geoOrthographic().translate([W / 2, H / 2]).scale(base() * zoom).clipAngle(90).rotate([-lon, -lat]);
@@ -4978,7 +5003,7 @@ const HomeGlobe = (() => {
   box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
   Promise.all([loadScope('world'), TERRAIN.load()]).then(([G, ok]) => { if (!ok) return; GEO_W = G; try { G3 = GlobeGL(cvg); } catch (e) { G3 = null; } if (G3) G3.setSea(); else cvg.style.display = 'none'; build(G); regroup(); ready = true; document.body.classList.add('has-globe'); kick(); }).catch(() => { });
   // face: the opening hands over to this globe, so it starts from the side of the world the opening ended on, at full size, and carries on from there
-  return { aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, z: () => zoom, start, goTo, kick, look(lo, la, z) { if (!game) return; vel = null; tgt = { lon: lo, lat: clamp(la, -70, 70), zoom: z }; if (REDUCED) { lon = lo; lat = tgt.lat; zoom = z; tgt = null; } kick(); },
+  return { warm,  aim, at: () => [lon, lat, base() * zoom, W, H], can: () => ready && !!G3 && !G3.lost(), g: () => game, z: () => zoom, start, goTo, kick, look(lo, la, z) { if (!game) return; vel = null; tgt = { lon: lo, lat: clamp(la, -70, 70), zoom: z }; if (REDUCED) { lon = lo; lat = tgt.lat; zoom = z; tgt = null; } kick(); },
     ease() { if (game && (tgt ? tgt.zoom : zoom) > 1.1) { vel = null; tgt = { lon, lat, zoom: 1 }; kick(); } },
     zoomBy(f) { if (!game) return; vel = null; const z = f ? clamp((tgt ? tgt.zoom : zoom) * f, 0.9, 9) : 1; tgt = { lon, lat, zoom: z }; kick(); },
     wear(list) { worn = list; this.flags(true); },
@@ -6932,10 +6957,10 @@ const Paint = (() => {
    Off by default: only at ?paint until Daniel's yes. If anything goes wrong (no 3D on this phone, a file missing, the picture lost), the old film plays instead. */
 const O_ = o => !!(o && o.alone);
 const Painted = {
-  ON: true || /[?&]paint\b/.test(location.search), SHARK: true || /[?&]shark\b/.test(location.search), WHALE: true || /[?&]whale\b/.test(location.search), RIVAL: true || /[?&]rival\b/.test(location.search), WIN: true || /[?&]win\b/.test(location.search), REEF: true || /[?&]reef\b/.test(location.search), WEIGHT: true || /[?&]weight\b/.test(location.search), bad: false, off: false, cap: 0, id: 0,
+  ON: true || /[?&]paint\b/.test(location.search), SHARK: true || /[?&]shark\b/.test(location.search), WHALE: true || /[?&]whale\b/.test(location.search), RIVAL: true || /[?&]rival\b/.test(location.search), WIN: true || /[?&]win\b/.test(location.search), REEF: true || /[?&]reef\b/.test(location.search), WEIGHT: true || /[?&]weight\b/.test(location.search), SOUND: false || /[?&]sound\b/.test(location.search), bad: false, off: false, cap: 0, id: 0,
   can(kind) { return this.ON && !this.bad && !this.off && (kind === 'kraken' || (kind === 'shark' && this.SHARK) || (kind === 'whale' && this.WHALE) || (kind === 'rival' && this.RIVAL) || (kind === 'triumph' && this.WIN) || (kind === 'reef' && this.REEF)) && !REDUCED; },
   ship(k) { return k || Object.keys(IMG_BOATS_BIG).find(b => IMG_BOATS_BIG[b] === boatBig()) || 'world'; },
-  ahead(kind) { if (this.can(kind)) Paint.load().catch(() => { }); },
+  ahead(kind) { if (this.can(kind)) { Paint.load().catch(() => { }); if (this.SOUND) Sound.real.load(); } },
   without(fn) { this.off = true; try { fn(); } finally { this.off = false; } },      // just this once, the film
   // play it if its two files are here or arrive in time; otherwise the film
   when(ms, yes, no) { const free = Medal.hold(() => { }); let over = false; const go = f => { if (over) return; over = true; clearTimeout(t); free(); f(); }, t = setTimeout(() => go(no), ms); Paint.load().then(() => go(yes), () => go(no)); },
@@ -6945,8 +6970,8 @@ const Painted = {
   play(hero, run, done, key, opt, film) {
     if (cutLive) cutLive(); Paint.free(); Paint.mates = !O_(opt) && Mates.play ? Mates.alive.slice() : Mates.want || O_(opt) ? [1, 1, 1] : null; const O = opt || {}, mine = ++this.id, B = Paint.B, ov = document.createElement('div'); ov.className = 'cut painted'; ov.style.setProperty('--dark', 0); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', { shark: 'The shark takes the ship', whale: 'The whale lands on the ship', rival: 'The other ship lands on yours', triumph: 'Your ship lands on theirs', reef: 'The ship breaks on the rocks' }[O.beast] || 'The kraken takes the ship');
     ov.innerHTML = '<canvas></canvas><button class="cut-skip" type="button">Skip</button>'; document.body.appendChild(ov); const cv = $('canvas', ov); let raf = 0, over = false;
-    const off = () => { over = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); cutLive = null; }, lost = e => { if (over) return; if (e) e.preventDefault(); off(); this.bad = true; Paint.free(); ov.remove(); film(); };
-    const close = fast => { if (over) return; off(); Sound.water(false); done(); ov.classList.add('out'); setTimeout(() => { ov.remove(); if (this.id === mine) Paint.free(); }, fast ? 180 : 420); if (!O.alone) Launch.after(hero, run); };
+    const off = () => { over = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); cutLive = null; Sound.real.stop(); }, lost = e => { if (over) return; if (e) e.preventDefault(); off(); this.bad = true; Paint.free(); ov.remove(); film(); };
+    const close = fast => { if (over) return; off(); Sound.real.stop(); Sound.water(false); done(); ov.classList.add('out'); setTimeout(() => { ov.remove(); if (this.id === mine) Paint.free(); }, fast ? 180 : 420); if (!O.alone) Launch.after(hero, run); };
     const onKey = e => { if (e.key === 'Escape') close(true); }; document.addEventListener('keydown', onKey); cutLive = () => close(true); $('.cut-skip', ov).onclick = () => close(true); if (O.tap) ov.onclick = () => close(true); O.el = ov;
     this.set(this.cap); try { const mine_ = this.ship(key), rest = Object.keys(IMG_BOATS_BIG).filter(k => k !== mine_); Paint.heavy = this.WEIGHT; Paint.init(cv, mine_, O.beast, O.other || rest[Math.random() * rest.length | 0]); if (!Paint.gl || Paint.gl.isContextLost()) throw 'lost'; Paint.draw(); } catch (e) { lost(); return; }
     cv.addEventListener('webglcontextlost', lost); let last = 0, si = 0, bi = 0, wet = false, n = 0, sum = 0, wait = 6, was = 0, held = false; const log = this.log = { ms: [], from: this.cap };
@@ -6956,8 +6981,8 @@ const Painted = {
       if (n >= 18) { const m = sum / n; n = sum = 0; if (was && m > was * .95 && m > 31 && m < 35.5) { held = true; this.set(Math.max(0, this.cap - 1)); }      // no faster for being smaller: the phone itself is holding it back (Low Power Mode), so keep the better picture
         was = 0; if (m > 19.6 && !held && this.cap < this.STEPS.length - 1) { was = m; this.set(this.cap + 1); wait = 3; } }
       try { Paint.run(Math.min(.05, gap / 1000)); Paint.size(); Paint.draw(); } catch (e) { lost(); return; } const t = Paint.s.t;
-      while (si < Paint.SND.length && Paint.SND[si][0] <= t) { const s = Paint.SND[si++]; Sound.play(s[1], s[2]); } while (bi < Paint.BUZZ.length && Paint.BUZZ[bi][0] <= t) buzz(Paint.BUZZ[bi++][1]);
-      if (!wet && t > .02) { wet = true; Sound.water(true); } if (O.tick) O.tick(gap, t); if (t >= B.end) close();
+      while (si < Paint.SND.length && Paint.SND[si][0] <= t) { const s = Paint.SND[si++]; if (this.SOUND && s[1] === 'pop' && s[0] === B.lamp) continue; if (this.SOUND) Sound.real.play(Paint.who === 'triumph' && s[1] === 'burst' ? 'fire' : s[1], s[2] < .33 && s[1] === 'burst' ? 1 : s[2]); else Sound.play(s[1], s[2]); } while (bi < Paint.BUZZ.length && Paint.BUZZ[bi][0] <= t) buzz(Paint.BUZZ[bi++][1]);
+      if (!wet && t > .02) { wet = true; if (this.SOUND) { Sound.music.duck(true); Sound.real.start(); } else Sound.water(true); } if (O.tick) O.tick(gap, t); if (t >= B.end) close();
     };
     requestAnimationFrame(() => { ov.classList.add('in'); raf = requestAnimationFrame(frame); });
   },
@@ -7387,6 +7412,36 @@ const TryEnd = {
 };
 // which song belongs to what is on the screen now
 Sound.music.by(() => current === 'run' ? (Grab.g ? 'grab' : [Chase, Clock, Race].includes(Stage.who) ? 'trial' : 'home') : current === 'duel' ? 'duel' : current === 'ladder' ? 'ladder' : current === 'trek' ? 'voyage' : (current === 'game' || current === 'results') && R && R.daily ? 'daily' : 'home');
+/* ---------- opening a mode ----------
+   Tap a picture: it grows to fill the screen (tall versions of the Home paintings), the mode loads behind it while it stands still, then it dissolves into the mode.
+   Order matters. The old zoom and the loading ran at once, the loading won, and all you saw was a freeze and a jump. Only transform and opacity move here, so the phone's picture chip does it, not the busy part. */
+const Entrance = {
+  ON: false || /[?&]songs\b/.test(location.search), P: { trialBtn: 'trial', duelBtn: 'duel', ladderBtn: 'alone', dailyBtn: 'daily', pracBtn: 'voyage' }, SONG: { trialBtn: 'trial', duelBtn: 'duel', ladderBtn: 'ladder', dailyBtn: 'daily' }, im: {}, busy: false, pass: false, GROW: 380, OUT: 320,
+  // the pictures come in once Home has settled, one after another
+  async warm() { if (!this.ON || REDUCED) return; for (const n of Object.values(this.P)) { const i = new Image(); i.src = `films/door_${n}.webp`; try { await i.decode(); this.im[n] = i; } catch (e) { } } },
+  // what moves a w0 by h0 picture so it covers the growing window without being squashed
+  track(r, w0, h0, own) {
+    const W = innerWidth, H = innerHeight, ks = []; for (let i = 0; i <= 24; i++) {
+      const t = i / 24, p = 1 - Math.pow(1 - t, 3), l = r.left * (1 - p), y = r.top * (1 - p), w = r.width + (W - r.width) * p, h = r.height + (H - r.height) * p, sx = w / W, sy = h / H;
+      if (own) { ks.push({ transform: `translate(${l}px, ${y}px) scale(${sx}, ${sy})` }); continue; }
+      const k = Math.max(w / w0, h / h0); ks.push({ transform: `translate(${(w - k * w0) / 2 / sx}px, ${(h - k * h0) / 2 / sy}px) scale(${k / sx}, ${k / sy})` });
+    } return ks;
+  },
+  go(b, e) {
+    if (this.pass || REDUCED || current !== 'play') return; e.stopImmediatePropagation(); e.preventDefault(); if (this.busy) return; this.busy = true; if (Sound.music.want && this.SONG[b.id]) Sound.music.want(this.SONG[b.id]);
+    const r = b.getBoundingClientRect(), W = innerWidth, H = innerHeight, o = document.createElement('div'), st = getComputedStyle(b, '::before'), mk = (w, h) => { const i = document.createElement('i'); i.style.cssText = `width:${w}px;height:${h}px`; o.appendChild(i); return i; }; o.className = 'en'; o.setAttribute('aria-hidden', 'true');
+    const tall = this.im[this.P[b.id]], opt = { duration: this.GROW, easing: 'linear', fill: 'both' }; if (tall) { const a = mk(W, H); a.style.backgroundImage = `url(films/door_${this.P[b.id]}.webp)`; a.animate(this.track(r, W, H), opt); }
+    const c = mk(r.width, r.height); c.style.backgroundImage = st.backgroundImage; c.style.backgroundPosition = st.backgroundPosition; c.animate(this.track(r, r.width, r.height), opt); if (tall) c.animate([{ opacity: 1 }, { opacity: 1, offset: .04 }, { opacity: 0, offset: .4 }, { opacity: 0 }], opt);
+    document.body.appendChild(o); let gone = false; const an = o.animate(this.track(r, 0, 0, true), opt), next = () => { if (gone) return; gone = true; this.load(b, o); }; an.onfinish = next; setTimeout(next, this.GROW + 250);
+  },
+  // the mode opens under the picture; three easy frames in a row mean it is ready to be seen
+  load(b, o) {
+    this.pass = true; try { b.click(); } finally { this.pass = false; } let was = performance.now(), easy = 0; const t0 = was;
+    const see = now => { easy = now - was < 90 ? easy + 1 : 0; was = now; if ((easy >= 3 && now - t0 > 160) || now - t0 > 1500) return this.out(o); requestAnimationFrame(see); }; requestAnimationFrame(see); setTimeout(() => this.out(o), 2500);
+  },
+  out(o) { if (o.gone) return; o.gone = true; this.busy = false; o.style.pointerEvents = 'none'; HomeGlobe.kick(); const a = o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: this.OUT, easing: 'ease-out', fill: 'forwards' }); a.onfinish = () => o.remove(); setTimeout(() => o.remove(), this.OUT + 400); }
+};
+setTimeout(function wait() { if (!$('#splash').hidden || $('.cut')) return setTimeout(wait, 500); setTimeout(() => { Entrance.warm(); HomeGlobe.warm && HomeGlobe.warm(); }, 700); }, 500);
 /* ---------- boot ---------- */
 $$('#tabs button').forEach(b => b.onclick = () => showScreen(b.dataset.tab));
 Prefs.load();
@@ -7700,7 +7755,7 @@ const Doors = {
   on: true || /[?&]home\b/.test(location.search),
   init() {
     if (!this.on) return; const s = $('#scr-play'); s.classList.add('art'); $('.front', s).insertAdjacentHTML('beforeend', '<div id="bgStrip"><button id="bgNext"></button><button id="bgAll" aria-label="All badges"></button></div>'); $('#bgAll').onclick = () => showScreen('badges'); { const o = Badges.open; Badges.open = function (b, f) { this.home = f === 'play'; o.call(this, b, f === 'play' ? 'badges' : f); }; $('#bgBack').onclick = () => showScreen(Badges.home ? 'play' : 'badges'); }
-    ['duelBtn', 'ladderBtn', 'dailyBtn', 'pracBtn', 'trialBtn'].forEach(id => $('#' + id).addEventListener('click', e => this.into(e.currentTarget), true));
+    ['duelBtn', 'ladderBtn', 'dailyBtn', 'pracBtn', 'trialBtn'].forEach(id => $('#' + id).addEventListener('click', e => Entrance.ON ? Entrance.go(e.currentTarget, e) : this.into(e.currentTarget), true));
     // no bottom bar: Explore and Progress sit in the empty corners beside the globe, the leaderboard joins the badges, and the arrow top left goes Home
     window.DoorsUp = true; document.body.classList.add('solo'); const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     $('.hero', s).insertAdjacentHTML('beforeend', `<button class="hc l" data-go="explore"><i>${ic('<circle cx="12" cy="12" r="9.2"/><path d="m15.8 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"/>')}</i>Explore</button><button class="hc r" data-go="progress"><i>${ic('<path d="M3 15.500h18l-2.600 5H5.600zM12 15V3M12 4.500c4 1.500 6 4.500 6.300 8H12M9.500 7C7.300 8.500 6.300 10.500 6 12.500h3.500z"/>')}</i>Progress</button>`); $$('.hc', s).forEach(b => b.onclick = () => showScreen(b.dataset.go));
@@ -7735,7 +7790,7 @@ window.__atlas = { Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clo
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: '1ef6bf2ade', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: '7aced01f06', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
