@@ -985,6 +985,15 @@ body:has(#scr-run.chase:not([hidden])) .topbar { display: none; } body:has(#scr-
 #chG { position: absolute; z-index: 3; right: 18px; top: calc(var(--sat) + 52px); display: flex; align-items: center; gap: 8px; color: #cfeaff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 8px rgba(20, 8, 36, .8); } #chG:empty, #scr-run.end #chG { display: none; } #chG b { font: 700 22px/1 var(--font-display); font-variant-numeric: tabular-nums; min-width: 14px; text-align: right; }
 /* the end buttons fill the row again (Skip had pushed them to the right) */
 #scr-run.chase.go.end #rnFoot { display: grid; }
+/* the grab */
+#gbVeil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 62% 62%, transparent 34%, rgba(40, 0, 14, .72)); animation: gbin .5s ease-out; } @keyframes gbin { from { opacity: 0; } }
+#gbBar { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 9px; background: rgba(8, 10, 34, .6); } #gbBar i { position: absolute; inset: 0; background: #ff7a5c; transform: scaleX(var(--k, 1)); transform-origin: 0 50%; } #gbBar.low i { background: #ffd23e; }
+.gb-q { display: block; font-size: clamp(22px, 6.4vw, 29px); line-height: 1.12; text-wrap: balance; } #scr-run.chase.grab #rnFb { padding: 6px 16px 8px; min-height: 40px; }
+.gb-s { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto; } .gb-s b { height: 34px; border-radius: 10px; box-shadow: inset 0 0 0 2px #46568c; display: block; text-align: center; text-overflow: ellipsis; min-width: 0; font: 700 16px/34px var(--font-display); color: #0b1a10; padding: 0 8px; overflow: hidden; white-space: nowrap; } .gb-s b.on { background: #53d86e; box-shadow: none; }
+.gb-no { animation: gbno .3s; } @keyframes gbno { 25% { transform: translateX(-7px); } 60% { transform: translateX(6px); } }
+#scr-run.grab #rnFoot, #scr-run.grab #chN, #scr-run.grab #chG { visibility: hidden; } #scr-run.chase.grab .rn-t { color: #ffb3a0; }
+#scr-run.chase.grab #rnMain { order: 1; } @media (prefers-reduced-motion: reduce) { #gbVeil, .gb-no { animation: none; } }
+@media (max-height: 640px) { .gb-q { font-size: 21px; } .gb-s b { height: 28px; font-size: 14px; line-height: 28px; } #scr-run.chase.grab #rnFb { min-height: 34px; padding: 4px 16px 4px; } }
 #scr-trial { gap: 0 !important; } #scr-explore.globe .ex-tools { flex-wrap: nowrap; }
 @media (max-height: 640px) { #scr-explore.globe .zoomctl #eZin, #scr-explore.globe .zoomctl #eZout { display: none; } #scr-explore.globe #exInfo { max-height: 32%; } }
 body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6; background: none; box-shadow: none; border-color: transparent; backdrop-filter: none; } body:has(#scr-run.clock:not([hidden])) .topbar::before { opacity: 0; }
@@ -5841,7 +5850,7 @@ const ChaseScene = (() => {
     pb = { a: gl.createVertexArray(), b: gl.createBuffer() }; gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); [0, 1].forEach(i => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, i * 16); }); gl.bindVertexArray(null);
   }
   // ---- the state of the chase. `left` is the only number the game gives it ----
-  const reset = () => { S = { t: 0, left: 60, gap: 28, scroll: 0, sp: 1, push: 0, slow: 0, x: 0, y: 0, vy: 0, z: 0, vz: 0, roll: 0, vr: 0, pitch: 0, vp: 0, shake: 0, storm: 0, ev: [], ps: [], st: [], yh: new Float32Array(16), rage: 0, end: -1, turn: Math.floor(Math.random() * 4), streak: 0, drip: 0, rise: 0, gx: 0, gw: 0, ga: 0, gb: 0, gs: 0, gd: false }; };
+  const reset = () => { S = { t: 0, left: 60, gap: 28, scroll: 0, sp: 1, push: 0, slow: 0, x: 0, y: 0, vy: 0, z: 0, vz: 0, roll: 0, vr: 0, pitch: 0, vp: 0, shake: 0, storm: 0, ev: [], ps: [], st: [], yh: new Float32Array(16), rage: 0, end: -1, turn: Math.floor(Math.random() * 4), streak: 0, drip: 0, rise: 0, hold: 0, hg: 0, hu: 0, hk: 0, hq: 0, hl: 0, hw: 0, gx: 0, gw: 0, ga: 0, gb: 0, gs: 0, gd: false }; };
   const rnd = (a, b) => a + Math.random() * (b - a), cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
   function spray(x, y, z, n, pow, sp = 1, col = [.95, .98, 1]) { for (let i = 0; i < n && S.ps.length < 420; i++) { const a = rnd(0, 6.283), r = rnd(.2, 1.6) * sp; S.ps.push({ x, y, z, vx: Math.cos(a) * r, vy: Math.sin(a) * r, vz: rnd(.45, 1) * pow, r: rnd(.05, .15), l: 0, m: rnd(.6, 1.1), c: col }); } }
   function streaks(n) { for (let i = 0; i < n; i++) S.st.push({ x: rnd(1, 6), y: rnd(-3.2, 3), z: rnd(.3, 3.6), v: rnd(24, 36), len: rnd(1.4, 3.2), l: 0 }); }
@@ -5852,8 +5861,9 @@ const ChaseScene = (() => {
   function surface() { if (!S || !S.calm) return; S.calm = 0; S.rage = 1; jolt(.2); for (let i = 0; i < 3; i++) spray(-S.gap + rnd(-1.5, 2), S.yh[15] * .6 + rnd(-2, 2), 0, 36, 7.5, 2.4); }
   function jolt(p) { S.shake = Math.max(S.shake, p); }
   function step(dt) {
-    S.t += dt; const E = S.end >= 0; if (E) S.end += dt; const want = E ? 1.9 - .5 * sm(0, .5, S.end) + 5.2 * sm(1.7, 3.2, S.end) : 2.7 + .42 * Math.min(S.left, 90); S.gap += (want - S.gap) * (1 - Math.exp(-dt * (E ? 7 : S.rage > .3 ? 4.2 : 3)));
-    S.push *= Math.exp(-dt * 2.1); S.slow *= Math.exp(-dt * 2.6); S.rage *= Math.exp(-dt * 1.5); S.shake *= Math.exp(-dt * 5.5); S.storm += (1 - sm(6, 42, E ? 0 : S.left) - S.storm) * (1 - Math.exp(-dt * 1.6)); if (!S.calm) S.rise = Math.min(1, S.rise + dt * .8);
+    { const r = dt; S.hu = S.hold ? S.hu + r : 0; S.hg += ((S.hold ? 1 : 0) - S.hg) * (1 - Math.exp(-r * (S.hold ? 5.5 : 4))); S.hw += (S.hk - S.hw) * (1 - Math.exp(-r * 5)); S.hq *= Math.exp(-r * 4); S.hl *= Math.exp(-r * 2.2); if (S.end < 0) dt *= 1 - .80 * S.hg * sm(.25, .7, S.hold ? S.hu : 1); }
+    S.t += dt; const E = S.end >= 0; if (E) S.end += dt; const want = E ? 1.9 - .5 * sm(0, .5, S.end) + 5.2 * sm(1.7, 3.2, S.end) : S.hold ? 4.6 : 2.7 + .42 * Math.min(S.left, 90); S.gap += (want - S.gap) * (1 - Math.exp(-dt * (E ? 7 : S.rage > .3 ? 4.2 : 3)));
+    S.push *= Math.exp(-dt * 2.1); S.slow *= Math.exp(-dt * 2.6); S.rage *= Math.exp(-dt * 1.5); S.shake *= Math.exp(-dt * 5.5); S.storm += (Math.max(S.hg * .92, 1 - sm(6, 42, E ? 0 : S.left)) - S.storm) * (1 - Math.exp(-dt * 1.6)); if (!S.calm) S.rise = Math.min(1, S.rise + dt * .8);
     const v = (E ? 1.2 * Math.exp(-S.end * 4) : (5.4 + .16 * Math.min(S.streak, 12) + 9 * S.push) * (1 - .85 * S.slow)); S.sp = v; S.scroll += v * dt; if (S.scroll > 4000) S.scroll -= 4000;
     S.x += (1.05 * S.push - .75 * S.slow - S.x) * (1 - Math.exp(-dt * 6)); const aim = .55 * Math.sin(S.t * .9) * (1 - S.push); S.vy += ((aim - S.y) * 7 - S.vy * 3.6) * dt; S.y += S.vy * dt; S.vz += (-S.z * 60 - S.vz * 7) * dt; S.z += S.vz * dt;
     S.vr += ((-.16 - S.vy * .16 + .07 * Math.sin(S.t * 2.1) - S.roll) * 38 - S.vr * 5) * dt; S.roll += S.vr * dt; S.vp += ((.05 * Math.sin(S.t * 3.3) + .13 * S.push - S.pitch) * 46 - S.vp * 5.5) * dt; S.pitch += S.vp * dt;
@@ -5874,7 +5884,7 @@ const ChaseScene = (() => {
   function draw() {
     if (!gl || gl.isContextLost()) return; const w = cv.width, h = cv.height, asp = w / h, k = cl((S.gap - 2) / 20), E = S.end;
     // she always sits low on the right; the lens goes with the space, and comes in as it closes
-    const sh = S.shake, j = [sh * Math.sin(S.t * 71), sh * Math.cos(S.t * 63) * .7], fov = (asp > 1.6 ? .50 : .64) + .10 * S.push, eye = [7.9 + .5 * k, -4.15 - .35 * k + j[0] * .6, 1.75 + .35 * k + j[1] * .6], at = [-3.4 + j[0] * .3, -.75, 2.02 + j[1] * .4];
+    const sh = S.shake, j = [sh * Math.sin(S.t * 71), sh * Math.cos(S.t * 63) * .7], fov = ((asp > 1.6 ? .50 : .64) + .10 * S.push) * (1 - .20 * S.hg * (S.end >= 0 ? 0 : 1)), zg = S.hg * (E >= 0 ? 0 : 1), eye = [7.9 + .5 * k, -4.15 - .35 * k + j[0] * .6, 1.75 + .35 * k + j[1] * .6], at = [-3.4 + 1.5 * zg + j[0] * .3, -.75 + 1.25 * zg, 2.02 - .45 * zg + j[1] * .4];
     const F = nrm(at.map((v, i) => v - eye[i])), R = nrm(X(F, [0, 0, 1])), U = X(R, F), ty = Math.tan(fov / 2), tx = ty * asp, n = .3, f = 90, P = [1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0], L = [R[0], U[0], -F[0], 0, R[1], U[1], -F[1], 0, R[2], U[2], -F[2], 0, -D(R, eye), -D(U, eye), D(F, eye), 1], V = mul(P, L);
     const mx = (a, b) => a.map((v, i) => v + (b[i] - v) * S.storm), s0 = mx([.15, .17, .40], [.035, .035, .10]), s1 = mx([.62, .34, .52], [.26, .07, .15]), s2 = mx([.99, .66, .44], [.66, .18, .17]);
     gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT);
@@ -5883,7 +5893,7 @@ const ChaseScene = (() => {
     gl.uniform3fv(q.u.eye, eye); gl.uniform3fv(q.u.F, F); gl.uniform3fv(q.u.R, R); gl.uniform3fv(q.u.U, U); gl.uniform3f(q.u.kr, kx, ky, up); gl.uniform3fv(q.u.sk0, s0); gl.uniform3fv(q.u.sk1, s1); gl.uniform3fv(q.u.sk2, s2); gl.uniform3fv(q.u.ob, ob); gl.uniform1fv(q.u.yh, S.yh); gl.uniform2f(q.u.tan_, tx, ty); gl.uniform1f(q.u.t, S.t); gl.uniform1f(q.u.scroll, S.scroll); gl.uniform1f(q.u.storm, S.storm); gl.uniform1f(q.u.push, S.push); gl.uniform1f(q.u.boat, S.x + .9); gl.uniform1f(q.u.wk, E >= 0 ? 1 - sm(.5, 1.6, E) : 1); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const base = p => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.V, false, V); gl.uniform3fv(p.u.eye, eye); gl.uniform3fv(p.u.fog, s2); gl.uniform1f(p.u.storm, S.storm); gl.uniform1f(p.u.wave, 0); gl.uniform1f(p.u.t, S.t); };
     base(pr.m); const put = (m, M, sq = 1) => { gl.uniformMatrix4fv(pr.m.u.M, false, M); gl.uniform1f(pr.m.u.squash, sq); gl.bindVertexArray(md[m].a); gl.drawElements(gl.TRIANGLES, md[m].n, gl.UNSIGNED_SHORT, 0); };
-    const sink = E >= 0 ? sm(.75, 1.7, E) : 0; put('ship', pose(S.x, S.y, -.02 + S.z * .5 + .06 * Math.sin(S.t * 2.7) - 3.4 * sink * sink, S.vy * .13, S.pitch - .5 * sink, S.roll + (E >= 0 ? .5 * sm(.35, 1.2, E) : 0)));
+    const sink = E >= 0 ? sm(.75, 1.7, E) : 0; put('ship', pose(S.x, S.y, -.02 + S.z * .5 + .06 * Math.sin(S.t * 2.7) - 3.4 * sink * sink - .20 * S.hg * S.hw, S.vy * .13, S.pitch - .5 * sink + .10 * S.hg * S.hw, S.roll + S.hg * (.10 + .26 * S.hw + .10 * S.hq * Math.sin(S.t * 60)) + (E >= 0 ? .5 * sm(.35, 1.2, E) : 0)));
     const lunge = .16 * S.rage + .05 * Math.sin(S.t * 2.4) + (E >= 0 ? .22 * sm(0, .4, E) : 0); put('kraken', pose(kx, ky, kz - 1.1 * sink * (1 - sm(1.7, 2.6, E)), 0, -lunge, .05 * Math.sin(S.t * 1.7), 1.25), 1 + .035 * Math.sin(S.t * 4.8) + .05 * S.rage);
     for (const e of S.ev) { if (e.k === 'rock') put(e.m, pose(e.x, e.y, 0, e.side * 2, 0, 0, 1)); if (e.k === 'shark') put('shark', pose(e.x, e.y, e.z, Math.PI, Math.atan2(6.6 - 14 * e.t, 8.6), .35, 1.15)); if (e.k === 'whale') { const u = e.t, z = -3.2 + 3.1 * sm(0, .34, u) - 3.4 * sm(.62, 1.2, u), sl = 1.15 * sm(.34, .52, u); put('whale', pose(e.x, e.y, z, -1.9, -sl * .9, 0, 1.05)); } }
     // ---- arms: a base, a way to bend, and an angle that runs along them ----
@@ -5901,6 +5911,11 @@ const ChaseScene = (() => {
     for (const e of S.ev) if (e.k === 'arm') { const u0 = e.t, e0 = 1 - Math.pow(1 - cl(u0 / .3), 3), s = sm(.26, .48, u0), dn = sm(.75, 1.25, u0); bend(e.x, e.y, -3.6 + 3.3 * e0 - 4.2 * dn, -.35, .94, 3.7, .30, u => -.45 * (1 - s) * u * 2 + (.15 + 2.3 * Math.pow(u, 1.2)) * s + 1.8 * sm(.6, 1, u) * (1 - s) * -1 + .2 * Math.sin(6 * u - T * 6) * u); }
     if (E >= 0) for (const [bx, by, hx, hy, ph] of [[.9, -1.3, -.3, .95, 0], [-.8, 1.4, .2, -.98, 2]]) { const e0 = 1 - Math.pow(1 - cl((E - .1) / .35), 3); bend(S.x + bx, S.y + by, -3.4 + 3.1 * e0 - 3.4 * sink * sink, hx, hy, 3.8, .30, u => -.3 * (1 - G) + (.1 + 2.7 * Math.pow(u, 1.15)) * G + .25 * Math.sin(6 * u - T * 5 + ph) * u); }
     spook();
+    if (S.hg > .01 && !sink) {
+      base(pr.a); gl.bindVertexArray(arm.a); const up = S.hold ? 1 - Math.pow(1 - cl(S.hu / .30), 3) : S.hg, wr = S.hold ? sm(.18, .62, S.hu) : S.hg, R = (.80 - .13 * S.hw - .06 * S.hq + .16 * S.hl) * (1 + .5 * (1 - wr)), cz = .30 - .2 * S.hw, L = 6.9, len = .055 * L; let x = S.x + .42, y = S.y - R, z = cz - 2.6 - 3.2 * (1 - up), a = 0;
+      for (let i = 0; i < 22; i++) { const u = i / 21, q = sm(.30, .42, u); Z.set([x, y, z, a], i * 4); const st = L / 21, da = q * wr * st / R * 1.02 + .05 * Math.sin(8 * u - S.t * 9) * (1 - wr); x -= st * .16 * q * wr; y += st * Math.sin(a + da / 2); z += st * Math.cos(a + da / 2); a += da; }
+      gl.uniform4fv(pr.a.u.P, Z); gl.uniform3f(pr.a.u.H, 0, 1, 0); gl.uniform1f(pr.a.u.r0, .27); gl.uniform1f(pr.a.u.len, L); gl.drawElements(gl.TRIANGLES, arm.n, gl.UNSIGNED_SHORT, 0);
+    }
     // ---- spray, splinters and wind ----
     specks(V, h / ty);
     gl.bindVertexArray(null);
@@ -5933,7 +5948,10 @@ const ChaseScene = (() => {
       gl.bindVertexArray(pb.a); gl.bindBuffer(gl.ARRAY_BUFFER, pb.b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(B), gl.DYNAMIC_DRAW); gl.uniform1f(g.u.dots, 1); if (N) gl.drawArrays(gl.POINTS, 0, N); gl.uniform1f(g.u.dots, 0); if (S.st.length) gl.drawArrays(gl.TRIANGLES, N, S.st.length * 3); gl.depthMask(true); gl.disable(gl.BLEND);
   }
   function size() { const r = cv.parentNode.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (S && S.lo ? .7 : 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
-  return { ghost(d, gone) { S.gw = Math.max(-34, Math.min(1, .42 * d)); S.gb = .68 - .16 * cl(S.gw); if (gone && !S.gd) { S.gd = true; spray(S.gx, -2.1, .05, 26, 3, 1.2, [.72, .9, 1]); } if (REDUCED) { S.gx = S.gw; S.ga = gone ? 0 : S.gb; } }, tack() { S.slow = Math.max(S.slow, .45); S.vy += 2.6; S.vr -= 2.4; spray(S.x + .6, S.y - .3, .05, 14, 2.6, 1); }, surface, load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
+  return {
+    grab(on) { S.hold = on ? 1 : 0; S.hu = 0; if (on) { S.hk = S.hw = S.hq = S.hl = 0; S.ev = []; S.rage = 1; jolt(.3); spray(S.x + .4, S.y - .8, 0, 60, 5.2, 1.5); } else { S.push = 1.3; S.vp += 2; S.rage = 0; jolt(.22); streaks(24); spray(S.x + .2, S.y - .5, .2, 70, 5.4, 1.8); } if (REDUCED) { S.hg = S.hold; S.hu = S.hold ? 2 : 0; } },
+    hold(k) { S.hk = k; if (REDUCED) S.hw = k; }, squeeze() { S.hq = 1; jolt(.24); spray(S.x, S.y - .4, .5, 18, 3.4, 1.2, [.52, .32, .18]); }, loosen() { S.hl = 1; jolt(.12); spray(S.x + .3, S.y - .7, .1, 26, 3.6, 1.2); },
+    ghost(d, gone) { S.gw = Math.max(-34, Math.min(1, .42 * d)); S.gb = .68 - .16 * cl(S.gw); if (gone && !S.gd) { S.gd = true; spray(S.gx, -2.1, .05, 26, 3, 1.2, [.72, .9, 1]); } if (REDUCED) { S.gx = S.gw; S.ga = gone ? 0 : S.gb; } }, tack() { S.slow = Math.max(S.slow, .45); S.vy += 2.6; S.vr -= 2.4; spray(S.x + .6, S.y - .3, .05, 14, 2.6, 1); }, surface, load, init, add, YARD, ready, slip, drawSlip, get a() { return A; }, reset, good, miss, step, draw, size, get s() { return S; }, set left(v) { S.left = v; }, end() { if (S.end < 0) { S.end = 0; S.left = 0; S.rage = 1; spray(S.x, S.y, 0, 40, 4, 1.6); } }, free() { if (gl) { const x = gl.getExtension('WEBGL_lose_context'); gl = null; if (x) x.loseContext(); } cv = null; } };
 })();
 /* ---------- a finished ship is launched: the same model that stood on the stand, down the ways and into the sea ---------- */
 const Launch3 = {
@@ -5974,6 +5992,64 @@ const Ghost = {
   end() { const n = Chase.n, G = this.g; if (n > 0 && (!G || G.sample || n > G.n)) try { localStorage.setItem(this.KEY, JSON.stringify({ n, ev: this.log })); } catch (e) { } },
   short(n, best) { const k = best + 1 - n; return n && k > 0 && k <= 3 ? `${k} more beats your best` : `Your best is ${best}`; }
 };
+/* One clue, several right answers: find 2. [clue, every country that fits, easy?]  Every list is complete, so a fair answer is never called wrong.
+   Checked by checkclues.py: borders against the game's own map, and every code against its 197 countries. */
+const CLUES = [
+  ['Touches Brazil', 'ARG BOL COL FRA GUY PRY PER SUR URY VEN', 1], ['Touches Germany', 'DNK POL CZE AUT CHE FRA LUX BEL NLD', 1], ['Touches China', 'AFG BTN IND KAZ KGZ LAO MNG MMR NPL PRK PAK RUS TJK VNM', 1],
+  ['Touches Russia', 'AZE BLR CHN EST FIN GEO KAZ LVA LTU MNG PRK NOR POL UKR', 1], ['Touches South Africa', 'NAM BWA ZWE MOZ SWZ LSO', 1], ['Touches Argentina', 'BOL BRA CHL PRY URY', 1],
+  ['Touches Iran', 'AFG ARM AZE IRQ PAK TUR TKM'], ['Touches Thailand', 'KHM LAO MYS MMR'], ['Touches Ukraine', 'BLR HUN MDA POL ROU RUS SVK'], ['Touches Kenya', 'ETH SOM SSD TZA UGA'], ['Touches Libya', 'DZA TCD EGY NER SDN TUN'],
+  ['Touches Iraq', 'IRN JOR KWT SAU SYR TUR'], ['Touches DR Congo', 'AGO BDI CAF COG RWA SSD TZA UGA ZMB'], ['Touches Austria', 'CZE DEU HUN ITA LIE SVK SVN CHE'], ['Touches Mali', 'DZA BFA CIV GIN MRT NER SEN'], ['Touches India', 'BGD BTN CHN MMR NPL PAK', 1],
+  ['On the Mediterranean Sea', 'ESP FRA MCO ITA SVN HRV BIH MNE ALB GRC TUR SYR LBN ISR PSE EGY LBY TUN DZA MAR MLT CYP', 1], ['On the Black Sea', 'BGR GEO ROU RUS TUR UKR'], ['On the Caspian Sea', 'AZE IRN KAZ RUS TKM'], ['On the Baltic Sea', 'DNK EST FIN DEU LVA LTU POL RUS SWE'],
+  ['On the Red Sea', 'DJI EGY ERI ISR JOR SAU SDN YEM'], ['On the Persian Gulf', 'BHR IRN IRQ KWT OMN QAT SAU ARE'], ['On Lake Victoria', 'KEN TZA UGA'], ['South America, on the Pacific', 'CHL COL ECU PER', 1],
+  ['The Amazon rainforest grows here', 'BOL BRA COL ECU FRA GUY PER SUR VEN', 1], ['The Andes run through it', 'ARG BOL CHL COL ECU PER VEN', 1], ['Part of it is the Sahara', 'DZA TCD EGY LBY MLI MRT MAR NER SDN TUN', 1],
+  ['The Nile runs through it', 'EGY ETH SSD SDN UGA', 1], ['The Danube runs through it', 'AUT BGR HRV DEU HUN MDA ROU SRB SVK UKR'], ['The Mekong runs through it', 'KHM CHN LAO MMR THA VNM'], ['The Rhine runs through it', 'AUT FRA DEU LIE NLD CHE'],
+  ['The equator crosses it', 'BRA COL COG COD ECU GAB IDN KEN KIR MDV STP SOM UGA', 1], ['Mount Everest sits on its border', 'CHN NPL', 1], ['Niagara Falls is on its border', 'CAN USA', 1], ['Victoria Falls is on its border', 'ZMB ZWE'], ['Iguazu Falls is on its border', 'ARG BRA'], ['Lake Titicaca is on its border', 'BOL PER'], ['K2 sits on its border', 'CHN PAK'],
+  ['Africa, with no coast', 'BWA BFA BDI CAF TCD SWZ ETH LSO MWI MLI NER RWA SSD UGA ZMB ZWE'], ['Europe, with no coast', 'AND AUT BLR CZE HUN XKX LIE LUX MDA MKD SMR SRB SVK CHE VAT'], ['An island country in the Caribbean', 'ATG BHS BRB CUB DMA DOM GRD HTI JAM KNA LCA VCT TTO', 1],
+  ['Shares an island with another country', 'ARG BRN CHL DOM FRA GBR HTI IDN IRL MYS NLD PNG TLS'], ['One of the five biggest countries', 'BRA CAN CHN RUS USA', 1], ['Over 200 million people', 'BRA CHN IND IDN NGA PAK USA', 1],
+  ['Nordic cross on its flag', 'DNK FIN ISL NOR SWE', 1], ['Portuguese is an official language', 'AGO BRA CPV GNQ GNB MOZ PRT STP TLS'], ['Central America, speaks Spanish', 'CRI SLV GTM HND NIC PAN', 1], ['Europe, drives on the left', 'CYP GBR IRL MLT'],
+  ['Was part of the Soviet Union', 'ARM AZE BLR EST GEO KAZ KGZ LVA LTU MDA RUS TJK TKM UKR UZB', 1], ['Was part of Yugoslavia', 'BIH HRV XKX MNE MKD SRB SVN'], ['Has hosted the men\'s World Cup', 'ARG BRA CAN CHL FRA DEU GBR ITA JPN KOR MEX QAT RUS ZAF ESP SWE CHE URY USA', 1],
+  ['Name ends in "stan"', 'AFG KAZ KGZ PAK TJK TKM UZB', 1], ['"Guinea" is in its name', 'GNQ GIN GNB PNG'], ['North or South is in its name', 'PRK KOR MKD ZAF SSD', 1]
+].map(([q, ids, easy]) => ({ q, ids: ids.split(' '), easy: !!easy }));
+/* ---------- the grab (Dec 29): now and then the kraken gets an arm round you ----------
+   The clock stops and time runs slow. One clue, several right answers: find two before it pulls you under. Found: it lets go and you gain 5. Not found: the run is over, the score stands. */
+const Grab = {
+  on: false || /[?&]grab\b/.test(location.search), EARLY: !false, NEED: 2, TIME: 10000, LEAST: 8000, READ: 900, GAIN: 5000, LOSS: 2000, KEY: 'atlas-grab-seen', g: null, due: 0, times: 0,
+  get practice() { return this.on && this.EARLY; },
+  // the first comes after 5 to 8 found, then every 5 to 8 more. (While it is only a preview, the first comes after 2.)
+  ready() { this.g = null; this.times = 0; this.due = this.EARLY ? 2 : 5 + Chase.pick(4); this.off(); },
+  seen() { try { const l = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
+  clue() {      // the first one of a run is an easy one; nothing you had lately
+    const old = new Set(this.seen()), all = CLUES.filter(c => this.times || c.easy), l = all.filter(c => !old.has(c.q)), c = (l.length ? l : all)[Chase.pick((l.length ? l : all).length)];
+    try { localStorage.setItem(this.KEY, JSON.stringify([c.q, ...this.seen().filter(x => x !== c.q)].slice(0, 24))); } catch (e) { } return c;
+  },
+  check() { if (!this.on || this.g || Chase.over || Chase.n < this.due) return false; this.start(); return true; },
+  start() {
+    const c = this.clue(), run = Stage.run; this.g = { c, got: [], fresh: [], t: Math.max(this.LEAST, this.TIME - 1000 * this.times), read: this.READ, run }; this.g.all = this.g.t; this.times++; Hint.next(); Stage.clear(); Stage.live = false; HomeGlobe.ease();
+    $('#scr-run').classList.add('grab'); $('#rnBars').insertAdjacentHTML('beforeend', '<div id="gbVeil"></div><div id="gbBar"><i></i></div>'); $('#rnMain').innerHTML = `<span class="gb-q">${esc(c.q)}</span>`; again($('#rnMain'), 'swap'); this.slots();
+    Sound.play('burst', .9); Sound.play('roar', 1, .1); Sound.play('crack', .7, .35); buzz([50, 30, 90]); if (ChaseScene.s) ChaseScene.grab(true); this.paint();
+  },
+  slots() { const g = this.g; $('#rnFb').className = 'p-fb'; $('#rnFb').innerHTML = `<span class="gb-s">${Array.from({ length: this.NEED }, (_, i) => `<b class="${g.got[i] ? 'on' : ''}">${g.got[i] ? esc(item('world', g.got[i]).name) : ''}</b>`).join('')}</span>`; },
+  // the chase's own clock is stopped for as long as this returns true
+  tick(dt) {
+    const g = this.g; if (!g) return false; if (g.read > 0) { g.read -= dt; if (g.read <= 0) Stage.live = true; return true; }
+    g.t -= dt; const s = Math.ceil(g.t / 1000); if (s !== g.s) { g.s = s; if (s > 0) { Sound.play('slam', .3 + (10 - s) * .05); buzz(s <= 3 ? 20 : 8); } } this.paint(); if (g.t <= 0) this.lose(); return true;
+  },
+  paint() { const g = this.g, e = $('#gbBar'); if (!e || !g) return; const k = clamp(g.t / g.all, 0, 1); e.style.setProperty('--k', k); e.classList.toggle('low', k < .35); const t = $('#rnTop .rn-t'), s = String(Math.max(0, Math.ceil(g.t / 1000))); if (t && t.textContent !== s) { t.textContent = s; again(t, 'thump'); } if (ChaseScene.s) ChaseScene.hold(1 - k); },
+  tap(id) {
+    const g = this.g; if (g.got.includes(id)) return;
+    if (!g.c.ids.includes(id)) { g.t -= this.LOSS; Stage.miss(id); Stage.fly('-2', false); Sound.play('crack', .6); Sound.fell(); buzz([30, 20, 30]); if (ChaseScene.s) ChaseScene.squeeze(); const f = $('#rnFb'); again(f, 'gb-no'); this.paint(); return; }
+    if (!Stage.stateOf(id)) g.fresh.push(id); g.got.push(id); Stage.mark(id, 'ok'); Sound.right(g.got.length + 2); Sound.play('splash', .5); buzz(16); this.slots(); if (ChaseScene.s) ChaseScene.loosen(); if (g.got.length >= this.NEED) this.win();
+  },
+  off() { $('#scr-run').classList.remove('grab'); ['#gbVeil', '#gbBar'].forEach(q => { const e = $(q); if (e) e.remove(); }); },
+  win() {
+    const g = this.g, C = Chase; this.g = null; Stage.live = false; this.due = C.n + 5 + C.pick(4); C.left += this.GAIN; Ghost.jump(); C.beat = 11; this.off(); const t = $('#rnTop .rn-t'); if (t) t.textContent = Math.ceil(C.left / 1000);
+    Stage.fly('+5', true); Stage.main(''); Stage.say('It let go', 'ok'); Sound.play('burst', 1); Sound.play('splash', 1, .1); buzz([20, 20, 60]); if (ChaseScene.s) ChaseScene.grab(false);
+    setTimeout(() => { if (g.run !== Stage.run || C.over) return; g.fresh.forEach(id => Stage.mark(id, null)); Stage.say(''); C.ask(); }, 700); C.rest = 700;      // a breath, and the clock waits for it
+  },
+  lose() {
+    const g = this.g, C = Chase; this.g = null; this.off(); $('#rnMain').textContent = ''; const left = g.c.ids.filter(x => !g.got.includes(x)); this.told = `${g.c.q}: ${left.slice(0, 2).map(x => item('world', x).name).join(', ')}`; C.end();
+  }
+};
 /* ---------- the time trial (Dec 29): a minute's start on the kraken ----------
    60 seconds. A country found is +3, a wrong tap is -5. The seconds left are the water between you and it. */
 const Chase = {
@@ -5983,7 +6059,7 @@ const Chase = {
   seen() { try { const l = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
   draw() { const l = ITEMS.world.map(i => i.id); for (let i = l.length - 1; i > 0; i--) { const j = this.pick(i + 1); [l[i], l[j]] = [l[j], l[i]]; } const old = new Set(this.seen()); return [...l.filter(x => !old.has(x)), ...l.filter(x => old.has(x))]; },
   open() {
-    this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = this.draw(); this.skips = this.SKIPS; this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; const best = Times.load().clock || 0;
+    this.over = true; this.phase = 'wait'; this.n = 0; this.left = this.START; this.ids = this.draw(); this.skips = this.SKIPS; this.i = 0; this.streak = 0; this.used = 0; this.beat = 11; this.rest = 0; Grab.ready(); const best = Times.load().clock || 0;
     Stage.open(this, 'chase').then(run => { Stage.look(15, 15, 1); this.lead(run); $('#rnFoot').innerHTML = '<button class="btn primary" id="chGo">Go</button>'; $('#chGo').onclick = () => this.go(run); });
     $('#rnTop').innerHTML = ''; $('#rnBars').innerHTML = `<canvas id="chSea" aria-hidden="true"></canvas><div class="ch-n" id="chN"></div><div id="chG"></div>`; Stage.main(''); $('#rnMain').innerHTML = '<span class="ch-k good">Right <b>+3</b></span><span class="ch-k bad">Wrong <b>-5</b></span>'; Stage.say(''); this.best(best); this.scene(); Ghost.ready();
   },
@@ -6003,25 +6079,25 @@ const Chase = {
   ask() { this.cur = this.ids[this.i]; this.tries = 0; Ladder.met(this.cur); try { localStorage.setItem(this.KEY, JSON.stringify([this.cur, ...this.seen().filter(x => x !== this.cur)].slice(0, 90))); } catch (e) { } Stage.clear(); Stage.main(item('world', this.cur).name); Stage.live = true; },
   dots() { const b = $('#chSkip'); if (!b) return; b.innerHTML = `Skip <b>-2</b><span>${[0, 1, 2].map(i => `<i class="${i < this.skips ? 'on' : ''}"></i>`).join('')}</span>`; b.disabled = !this.skips; b.setAttribute('aria-label', `Skip, costs 2 seconds, ${this.skips} left`); },
   skip() {      // she tacks away: two seconds gone, and that country goes to the back of the line
-    if (this.over || !this.skips) return; Hint.next(); this.skips--; this.left -= this.SKIP; Ghost.jump(); this.dots(); Stage.fly('-2', false); Sound.play('splash', .35); buzz(12); if (!REDUCED && ChaseScene.s) ChaseScene.tack(); Stage.say(''); this.ids.push(this.cur); this.i++; this.ask();
+    if (this.over || !this.skips || Grab.g || this.rest > 0) return; Hint.next(); this.skips--; this.left -= this.SKIP; Ghost.jump(); this.dots(); Stage.fly('-2', false); Sound.play('splash', .35); buzz(12); if (!REDUCED && ChaseScene.s) ChaseScene.tack(); Stage.say(''); this.ids.push(this.cur); this.i++; this.ask();
   },
   tick(run) {
-    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); Hint.paint(); Ghost.show(this.used); this.clock(); requestAnimationFrame(() => this.tick(run));
+    if (run !== Stage.run || this.over) return; const now = performance.now(), dt = now - this.last; this.last = now; if (Grab.tick(dt)) { if (!this.over) requestAnimationFrame(() => this.tick(run)); return; } if (this.rest > 0) { this.rest -= dt; requestAnimationFrame(() => this.tick(run)); return; } this.left -= dt; this.used += dt; if (this.left <= 0) return this.end(); Hint.paint(); Ghost.show(this.used); this.clock(); requestAnimationFrame(() => this.tick(run));
   },
   clock() {
     const s = Math.ceil(this.left / 1000), t = $('#rnTop .rn-t'); if (t && t.textContent !== String(s)) { t.textContent = s; t.classList.toggle('low', s <= 10); if (s <= 10 && s < this.beat) { Sound.play('slam', .35 + (10 - s) * .05); buzz(8); again(t, 'thump'); if (s === 10) Sound.play('roar', 1); } this.beat = s; }
     if (this.flat) $('#rnBars').style.setProperty('--g', clamp(this.left / 60000, 0, 1));
   },
   tap(id) {
-    if (this.over) return;
+    if (this.over) return; if (Grab.g) return Grab.tap(id);
     if (id !== this.cur) { this.tries++; Hint.wrong(id); this.streak = 0; this.left -= this.LOSS; Ghost.jump(); Stage.fly('-5', false); Stage.miss(id); Stage.say(`That's ${item('world', id).name}`, 'bad'); if (!REDUCED && ChaseScene.s) ChaseScene.miss(); if (this.tries === 3) { Stage.show(this.cur); Stage.say('Tap the blue one', 'bad'); } return; }
-    const clean = this.tries < 3; Hint.next(); Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } if (clean) Sound.right(this.streak); else Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); if (clean) Ghost.found(); this.i++; if (this.i >= this.ids.length) return this.end(true); this.ask();
+    const clean = this.tries < 3; Hint.next(); Stage.mark(id, clean ? 'ok' : 'retry'); if (clean) { this.left += this.GAIN; this.n++; this.streak++; Stage.fly('+3', true); $('#chN').innerHTML = `<span>Found</span><b>${this.n}</b>`; again($('#chN'), 'pop'); if (!REDUCED && ChaseScene.s) ChaseScene.good(this.streak); } if (clean) Sound.right(this.streak); else Sound.play('pop'); if (clean) Sound.play('splash', .28); buzz(14); Stage.say(''); if (clean) Ghost.found(); this.i++; if (this.i >= this.ids.length) return this.end(true); if (Grab.check()) return; this.ask();
   },
   end(away) {
-    if (this.over) return; this.over = true; Hint.gone(); Ghost.end(); this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
+    if (this.over) return; this.over = true; Hint.gone(); if (!Grab.practice) Ghost.end(); this.phase = 'done'; Stage.live = false; $('#rnFoot').innerHTML = ''; if (!away) this.left = 0; const n = this.n, best = Times.load().clock || 0, nu = n && !Grab.practice && Times.keep('clock', n), run = Stage.run, used = this.used, t = $('#rnTop .rn-t'); if (t) t.textContent = away ? Math.ceil(this.left / 1000) : 0;
     if (!away) { if (ChaseScene.s && !REDUCED) ChaseScene.end(); Sound.play('roar', 1); Sound.play('boom', .9, .35); Sound.play('crack', 1, .45); Sound.play('bubbles', 1, 1.1); buzz([60, 40, 90]); } else Sound.play('win');
     Stage.main(away ? 'You got away' : 'It got you'); Stage.say('');
-    setTimeout(() => { if (run !== Stage.run) return; $('#scr-run').classList.add('end'); $('#rnTop').innerHTML = ''; $('#chN').innerHTML = ''; HomeGlobe.ease(); Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : best ? Ghost.short(n, best) : ''); $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Home</button>'; $('#rnAgain').onclick = () => this.open(); $('#rnOther').onclick = () => showScreen('play'); if (n) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu)); }, away ? 600 : 1900);
+    setTimeout(() => { if (run !== Stage.run) return; $('#scr-run').classList.add('end'); $('#rnTop').innerHTML = ''; $('#chN').innerHTML = ''; HomeGlobe.ease(); Stage.main(`${n} found`); Stage.say(nu ? (best ? `Your best yet, up from ${best}` : 'Your first score') : best ? Ghost.short(n, best) : ''); if (Grab.told) { Stage.say(Grab.told); Grab.told = ''; } $('#rnFoot').innerHTML = '<button class="btn primary" id="rnAgain">Again</button><button class="btn" id="rnOther">Home</button>'; $('#rnAgain').onclick = () => this.open(); $('#rnOther').onclick = () => showScreen('play'); if (n && !Grab.practice) Times.send('clock', n, used).then(r => tellLead(r, 'clock', run, nu)); }, away ? 600 : 1900);
   },
   shut() { this.over = true; clearInterval(this.still); this.flat = false; const run = Stage.run; setTimeout(() => { if (Stage.who !== Chase || (current !== 'run')) ChaseScene.free(); }, 60); }
 };
