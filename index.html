@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html><!-- build 1b2b2feae0 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -1075,6 +1075,10 @@ body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6;
 #scr-ladder.rise #ldField { opacity: 0; pointer-events: none; transition: opacity .4s; } #scr-ladder.rise #ldRungs { visibility: hidden; }
 #scr-ladder.grows.rise #ldFoot { background: none; } #scr-ladder.rise #ldFoot .gap { text-shadow: 0 1px 6px rgba(4, 14, 20, .9); }
 #ldFoot:not(:has(#ldShare)) #ldAgain { grid-column: 1 / -1; }
+</style>
+<style>
+#upPill { position: absolute; z-index: 5; left: 50%; top: 6px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 6px 5px 16px; border: 0; border-radius: 22px; background: #fff; color: #0b1430; font: 600 15px/1 var(--font-body, inherit); white-space: nowrap; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); cursor: pointer; animation: upIn .45s cubic-bezier(.2, .9, .3, 1.2) both; } #upPill b { background: #fab219; border-radius: 17px; padding: 10px 14px; font-weight: 700; } #upPill[disabled] b { opacity: .6; }
+@keyframes upIn { from { opacity: 0; transform: translate(-50%, -30px); } } @media (prefers-reduced-motion: reduce) { #upPill { animation: none; } }
 </style>
 <div id="splash"><canvas id="splashC"></canvas><div class="sp-t">Atlas Recall</div></div>
 <div id="app">
@@ -7650,6 +7654,25 @@ Doors.init();
 const FIRST = location.hash; Share.open(LINKED); Daily.fromLink(); Duel.fromLink(); Ladder.fromLink(); Badges.check(); Daily.flush(); Next.start(FIRST || LINKED || Grab.NOW || TryEnd.NOW); Grab.direct(); TryEnd.start();
 window.__atlas = { Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clock, Race, Tour, Routes, Piece, Trek, Names, Board, Badges, Duel, Ladder, Streak, globe: HomeGlobe, item, Store, GEO, startRound, matches, norm, Share, Daily };
 // installable app: cache everything for offline use (skipped where service workers are not allowed)
+/* ---------- UPDATE READY (Dec 30) ----------
+   A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
+   Only ever on Home, never in the middle of a game. No signal: nothing happens. */
+const Update = {
+  on: false, demo: /[?&]update\b/.test(location.search), me: '1b2b2feae0', at: 0, KEY: 'atlas-update-tried',
+  tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+  async look() {
+    if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
+    if (this.demo) { if (!this.tried().b) this.show('demo'); return; }
+    try { const r = await fetch('./index.html?look=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-199' } }); if (!r.ok) return; const d = r.body.getReader(), { value } = await d.read(); d.cancel().catch(() => { }); const m = /build ([0-9a-f]{10})/.exec(new TextDecoder().decode(value.slice(0, 400))), t = this.tried(); if (m && m[1] !== this.me && !(t.b === m[1] && Date.now() - t.t < 600000)) this.show(m[1]); } catch (e) { }
+  },
+  show(b) { const e = document.createElement('button'); e.id = 'upPill'; e.innerHTML = 'New version <b>Update</b>'; e.onclick = () => this.go(b, e); $('#scr-play .hero').appendChild(e); },
+  // the new page is fetched past every cache first, so the reload cannot land on the old one
+  async go(b, e) {
+    e.disabled = true; $('b', e).textContent = 'Loading'; try { const r = await fetch(location.pathname, { cache: 'reload' }); if (!r.ok) throw 0; await r.arrayBuffer(); try { sessionStorage.setItem(this.KEY, JSON.stringify({ b, t: Date.now() })); } catch (x) { } location.reload(); } catch (x) { e.disabled = false; $('b', e).textContent = 'Try again'; }
+  },
+  init() { if (!this.on && !this.demo) return; document.addEventListener('visibilitychange', () => setTimeout(() => this.look(), 800)); setInterval(() => this.look(), 600000); setTimeout(() => this.look(), this.demo ? 2500 : 15000); }
+};
+Update.init();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { try { navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
 })();
 
