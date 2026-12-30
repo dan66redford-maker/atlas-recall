@@ -6361,7 +6361,7 @@ runSplash();
 /* ---------- Home: every game shown as its own picture, and the badge you are closest to ----------
    Pictures are drawn with the game's own ships, sea and kraken (make_art.py). Tapping one opens it up to fill the screen, so you land in the place you tapped. */
 const Doors = {
-  on: false || /[?&]home\b/.test(location.search),
+  on: true || /[?&]home\b/.test(location.search),
   init() {
     if (!this.on) return; const s = $('#scr-play'); s.classList.add('art'); $('.front', s).insertAdjacentHTML('beforeend', '<div id="bgStrip"><button id="bgNext"></button><button id="bgAll" aria-label="All badges"></button></div>'); $('#bgAll').onclick = () => showScreen('badges'); { const o = Badges.open; Badges.open = function (b, f) { this.home = f === 'play'; o.call(this, b, f === 'play' ? 'badges' : f); }; $('#bgBack').onclick = () => showScreen(Badges.home ? 'play' : 'badges'); }
     ['duelBtn', 'ladderBtn', 'dailyBtn', 'pracBtn', 'trialBtn'].forEach(id => $('#' + id).addEventListener('click', e => this.into(e.currentTarget), true));
