@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build f528a9003b -->
+<!DOCTYPE html><!-- build 1f89095fba -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6917,7 +6917,7 @@ const Paint = (() => {
    Off by default: only at ?paint until Daniel's yes. If anything goes wrong (no 3D on this phone, a file missing, the picture lost), the old film plays instead. */
 const O_ = o => !!(o && o.alone);
 const Painted = {
-  ON: true || /[?&]paint\b/.test(location.search), SHARK: true || /[?&]shark\b/.test(location.search), WHALE: true || /[?&]whale\b/.test(location.search), RIVAL: true || /[?&]rival\b/.test(location.search), WIN: false || /[?&]win\b/.test(location.search), REEF: false || /[?&]reef\b/.test(location.search), WEIGHT: false || /[?&]weight\b/.test(location.search), bad: false, off: false, cap: 0, id: 0,
+  ON: true || /[?&]paint\b/.test(location.search), SHARK: true || /[?&]shark\b/.test(location.search), WHALE: true || /[?&]whale\b/.test(location.search), RIVAL: true || /[?&]rival\b/.test(location.search), WIN: true || /[?&]win\b/.test(location.search), REEF: true || /[?&]reef\b/.test(location.search), WEIGHT: true || /[?&]weight\b/.test(location.search), bad: false, off: false, cap: 0, id: 0,
   can(kind) { return this.ON && !this.bad && !this.off && (kind === 'kraken' || (kind === 'shark' && this.SHARK) || (kind === 'whale' && this.WHALE) || (kind === 'rival' && this.RIVAL) || (kind === 'triumph' && this.WIN) || (kind === 'reef' && this.REEF)) && !REDUCED; },
   ship(k) { return k || Object.keys(IMG_BOATS_BIG).find(b => IMG_BOATS_BIG[b] === boatBig()) || 'world'; },
   ahead(kind) { if (this.can(kind)) Paint.load().catch(() => { }); },
@@ -7718,7 +7718,7 @@ window.__atlas = { Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage, Times, Clo
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: 'f528a9003b', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: '1f89095fba', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
