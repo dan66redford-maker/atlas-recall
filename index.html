@@ -1006,6 +1006,12 @@ body:has(#scr-run.clock:not([hidden])) .topbar { position: relative; z-index: 6;
 .dz { position: fixed; inset: 0; z-index: 300; background-size: cover; background-position: center; pointer-events: none; will-change: transform, opacity; }
 @media (max-height: 720px) { #scr-play.art #goBtn { min-height: 48px !important; } #scr-play.art #trialBtn, #scr-play.art #duelBtn { min-height: 92px !important; } #scr-play.art #ladderBtn, #scr-play.art #dailyBtn, #scr-play.art #pracBtn { min-height: 78px !important; } #bgStrip button { min-height: 52px; } #bgStrip canvas { width: 40px; height: 40px; } }
 @media (max-height: 620px) { #scr-play.art { gap: 6px; } #scr-play.art .front { gap: 6px; } #scr-play.art #goBtn { min-height: 44px !important; } #scr-play.art #trialBtn, #scr-play.art #duelBtn { min-height: 78px !important; } #scr-play.art #ladderBtn, #scr-play.art #dailyBtn, #scr-play.art #pracBtn { min-height: 64px !important; font-size: 15px; } #bgStrip button { min-height: 46px; } #bgAll canvas { display: none; } #bgAll span { margin-left: 5px; } }
+/* no bottom bar: its two doors sit beside the globe */
+.solo #tabs { border: 0; min-height: 6px; } .solo #tabs button { display: none; } #scr-play.art .hero { position: relative; }
+.hc { position: absolute; bottom: 2px; z-index: 3; width: 60px; padding: 0; border: 0; background: none; color: var(--text); font: 600 12px/1 var(--font-body, inherit); display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; -webkit-tap-highlight-color: transparent; } .hc.l { left: -6px; } .hc.r { right: -6px; } .hc i { width: 46px; height: 46px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; } .hc:active i { transform: scale(.94); }
+#bgStrip #leadBar { width: auto; flex: none; min-height: 60px; padding: 6px 13px; border: 0; background: var(--panel); border-radius: 16px; justify-content: center; } #bgStrip #leadBar .lb-1 { display: block; text-align: left; } #bgStrip #leadBar b { display: block; margin: 0; font: 700 17px/1.15 var(--font-display); } #bgStrip #leadBar i { display: block; font-style: normal; font-size: 13px; color: #fab219; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+#bgNext i { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #bgNext u { text-decoration: none; } @media (max-width: 392px) { #bgNext u, #bgAll canvas { display: none; } #bgAll > span:last-child { margin-left: 5px; } } @media (max-height: 720px) { #bgStrip #leadBar { min-height: 52px; } .hc i { width: 44px; height: 44px; } } @media (max-height: 620px) { #bgStrip #leadBar { min-height: 46px; } #bgStrip button { padding-left: 6px; padding-right: 8px; gap: 7px; } }
+.brand #hmBack[hidden] { display: none; } .brand #hmBack { margin-right: 4px; }
 :root { --sat: env(safe-area-inset-top); } html.under { --sat: calc(env(safe-area-inset-top) + 24px); }
 </style>
 </head>
@@ -2919,7 +2925,7 @@ function showScreen(name) {
   current = name;
   ['play', 'trial', 'run', 'duel', 'ladder', 'trek', 'badge', 'badges', 'board', 'practice', 'game', 'results', 'explore', 'progress'].forEach(s => { $('#scr-' + s).hidden = s !== name; });
   const tabName = name === 'game' || name === 'results' ? null : name === 'practice' || name === 'board' || name === 'trial' ? 'play' : name === 'run' ? null : name === 'badge' || name === 'badges' || name === 'trek' ? null : name;
-  $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder' || name === 'trek' || name === 'run';
+  if (window.DoorsUp) Doors.at(name); $('#tabs').hidden = name === 'game' || name === 'duel' || name === 'ladder' || name === 'trek' || name === 'run';
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tabName));
   if (name === 'progress') { PR.track = null; renderProgress(); }
   if (name === 'badges') Badges.shelf();
@@ -6061,7 +6067,7 @@ const Atlas = {
 const Next = {
   on: true || /[?&]next\b/.test(location.search),
   // who is first, on Home: read once when the game opens
-  bar() { const t = Board.data && Board.data.ok !== false && Board.data.top && Board.data.top[0], e = $('#leadBar .lb-1'); e.innerHTML = t ? `${t.me ? 'You are first' : esc(Names.of(t))}<b>${t.m}</b>` : ''; },
+  bar() { const t = Board.data && Board.data.ok !== false && Board.data.top && Board.data.top[0], e = $('#leadBar .lb-1'); if (window.DoorsUp && Doors.lead(t)) return; e.innerHTML = t ? `${t.me ? 'You are first' : esc(Names.of(t))}<b>${t.m}</b>` : ''; },
   start(hash) {
     if (!this.on) return; $('#rankBtn').hidden = true; $('#trialBtn').hidden = false; $('#leadBar').hidden = false; $('#nmHow').hidden = false; $('#pracBtn span').textContent = 'Voyage'; $('#weakBtn').textContent = 'Weak spots'; $('#prWeakBtn').textContent = 'Play these'; document.body.classList.add('next');
     $('#trialBtn').onclick = () => Times.open(); $('#leadBar').onclick = () => showScreen('board'); $('#trBack').onclick = () => showScreen('play'); $('#trClock').onclick = () => Clock.open(); $('#trRace').onclick = () => Race.open(); $('#rnBack').onclick = () => (Stage.who === Tour || Stage.who === Chase ? showScreen('play') : Times.open()); $('#rnSkip').onclick = () => showScreen('play'); $('#nmHow').onclick = () => { $('#nameDlg').hidden = true; Tour.open(); };
@@ -6090,14 +6096,21 @@ const Doors = {
   on: false || /[?&]home\b/.test(location.search),
   init() {
     if (!this.on) return; const s = $('#scr-play'); s.classList.add('art'); $('.front', s).insertAdjacentHTML('beforeend', '<div id="bgStrip"><button id="bgNext"></button><button id="bgAll" aria-label="All badges"></button></div>'); $('#bgAll').onclick = () => showScreen('badges'); { const o = Badges.open; Badges.open = function (b, f) { this.home = f === 'play'; o.call(this, b, f === 'play' ? 'badges' : f); }; $('#bgBack').onclick = () => showScreen(Badges.home ? 'play' : 'badges'); }
-    ['duelBtn', 'ladderBtn', 'dailyBtn', 'pracBtn', 'trialBtn'].forEach(id => $('#' + id).addEventListener('click', e => this.into(e.currentTarget), true)); this.paint();
+    ['duelBtn', 'ladderBtn', 'dailyBtn', 'pracBtn', 'trialBtn'].forEach(id => $('#' + id).addEventListener('click', e => this.into(e.currentTarget), true));
+    // no bottom bar: Explore and Progress sit in the empty corners beside the globe, the leaderboard joins the badges, and the arrow top left goes Home
+    window.DoorsUp = true; document.body.classList.add('solo'); const ic = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    $('.hero', s).insertAdjacentHTML('beforeend', `<button class="hc l" data-go="explore"><i>${ic('<circle cx="12" cy="12" r="9.2"/><path d="m15.8 8.200-2.300 5.300-5.300 2.300 2.300-5.300z"/>')}</i>Explore</button><button class="hc r" data-go="progress"><i>${ic('<path d="M3 15.500h18l-2.600 5H5.600zM12 15V3M12 4.500c4 1.500 6 4.500 6.300 8H12M9.500 7C7.300 8.500 6.300 10.500 6 12.500h3.500z"/>')}</i>Progress</button>`); $$('.hc', s).forEach(b => b.onclick = () => showScreen(b.dataset.go));
+    $('#bgStrip').appendChild($('#leadBar')); $('#leadBar').setAttribute('aria-label', 'Leaderboard'); const br = $('.topbar .brand'); br.insertAdjacentHTML('afterbegin', `<button class="icon-btn" id="hmBack" aria-label="Home" hidden>${ic('<path d="M15 4 7 12l8 8"/>')}</button>`); $('#hmBack').onclick = () => showScreen('play'); this.lead(); if (window.Next || typeof Next !== 'undefined') Next.bar(); this.paint();
   },
+  // the arrow shows on the screens that only had the bottom bar to get home by
+  at(name) { const b = $('#hmBack'); if (!b) return; b.hidden = !['explore', 'progress', 'results'].includes(name); $('.topbar .brand .logo').style.display = b.hidden ? '' : 'none'; },
+  lead(t) { if (!this.on) return false; $('#leadBar').innerHTML = `<span class="lb-1">${t ? `<b>${t.m}</b><i>${t.me ? 'You lead' : esc(Names.of(t)) + ' leads'}</i>` : '<b>Leaders</b>'}</span>`; return true; },
   // a best to beat on the games that keep one, and the badge with the least left to do
   paint() {
     if (!this.on || !$('#bgStrip')) return; const best = (id, n) => { const e = $(id); const o = $('.hd-best', e); if (o) o.remove(); if (n) e.insertAdjacentHTML('beforeend', `<small class="hd-best">Best ${n}</small>`); }; best('#trialBtn', Times.load().clock || 0); best('#ladderBtn', Ladder.best());
     if (!Badges.on) { $('#bgStrip').hidden = true; return; } const L = Badges.list, own = L.filter(b => Badges.has(b)), open = L.filter(b => !Badges.has(b) && b.of).map(b => { const n = Badges.lands(b).length, l = Badges.left(b).length; return { b, n, l }; }).sort((a, b) => a.l / a.n - b.l / b.n || a.l - b.l);
-    const next = open[0] ? open[0].b : L.find(b => !Badges.has(b)), last = [...own].sort((a, b) => (Badges.store().on[b.id] > Badges.store().on[a.id] ? 1 : -1)).slice(0, 3), n = $('#bgNext'), a = $('#bgAll'); n.hidden = !next;
-    if (next) { n.innerHTML = `<canvas aria-hidden="true"></canvas><span><b>${esc(next.n)}</b><i>${open[0] ? `${open[0].l} ${open[0].l === 1 ? 'country' : 'countries'} to go` : esc(next.do)}</i></span>`; n.onclick = () => Badges.open(next, 'play'); }
+    const next = open[0] ? open[0].b : L.find(b => !Badges.has(b)), last = [...own].sort((a, b) => (Badges.store().on[b.id] > Badges.store().on[a.id] ? 1 : -1)).slice(0, 1), n = $('#bgNext'), a = $('#bgAll'); n.hidden = !next;
+    if (next) { n.innerHTML = `<canvas aria-hidden="true"></canvas><span><b>${esc(next.n)}</b><i>${open[0] ? `${open[0].l} <u>${open[0].l === 1 ? 'country' : 'countries'} </u>to go` : esc(next.do)}</i></span>`; n.onclick = () => Badges.open(next, 'play'); }
     a.innerHTML = last.map(() => '<canvas aria-hidden="true"></canvas>').join('') + `<span><b>${own.length}</b> of ${L.length}</span>`;
     Badges.ready().then(() => { if (current !== 'play') return; if (next && $('canvas', n)) Badges.draw($('canvas', n), next); $$('canvas', a).forEach((c, i) => Badges.draw(c, last[i])); }).catch(() => { });
   },
