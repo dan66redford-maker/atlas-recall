@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- build 0be9d2479b -->
+<!DOCTYPE html><!-- build 22731a29e4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8029,6 +8029,17 @@ const Modes = {
   }
 };
 Modes.init();
+/* ---------- no score gets lost (Dec 31) ----------
+   up: the best time trial this board is known to hold for this phone. A best above it has not gone out yet. */
+{ const T = Times, send = T.send; let busy = null;
+  const put = f => { const l = T.load(); f(l); try { localStorage.setItem(T.KEY, JSON.stringify(l)); } catch (e) { } };
+  T.send = async function (k, v, ms, pace) { if (k === 'clock') put(l => { if (v >= (l.clock || 0)) { l.ms = Math.round(ms); l.msv = v; } }); const r = await send.call(this, k, v, ms, pace), m = k === 'clock' && r && r.clock.me; if (m) put(l => { l.up = m.v; }); return r; };
+  T.owed = () => { const l = T.load(), v = l.clock | 0; return v > 0 && v <= 197 && v > (l.up | 0) && !Daily.load().off ? { v, ms: l.msv === v && l.ms > 0 ? l.ms : 57000 + 3000 * v } : null; };      // an old best kept no clock: a full run's worth
+  T.resend = () => { const o = T.owed(); if (!o) return Promise.resolve(); return busy || (busy = T.send('clock', o.v, o.ms).catch(() => { }).then(() => { busy = null; })); };
+  const f = Daily.flush; Daily.flush = function (...a) { T.resend(); Board.sync(); return f.apply(this, a); }; window.addEventListener('online', () => Daily.flush());
+  const load = Modes.load; Modes.load = async function (k) { if (k === 'trial') await T.resend(); return load.call(this, k); };
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#bdLeave')) put(l => { l.up = 0; }); }, true);
+}
 const LINKED = Share.read();
 showScreen('play');
 loadScope('world').catch(() => { });
@@ -8077,7 +8088,7 @@ window.__atlas = { Lap, Modes, Rungs, Grow, Air, Scene, Rise, Next, Atlas, Stage
    A Home Screen app can sit open for days on an old version. When it comes back to the front it reads the first line of the page on the site; if that is newer, Home shows a pill, and one tap loads it.
    Only ever on Home, never in the middle of a game. No signal: nothing happens. */
 const Update = {
-  on: true, demo: /[?&]update\b/.test(location.search), me: '0be9d2479b', at: 0, KEY: 'atlas-update-tried',
+  on: true, demo: /[?&]update\b/.test(location.search), me: '22731a29e4', at: 0, KEY: 'atlas-update-tried',
   tried() { try { return JSON.parse(sessionStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
   async look() {
     if (document.hidden || $('#upPill') || Date.now() - this.at < 60000) return; this.at = Date.now();
